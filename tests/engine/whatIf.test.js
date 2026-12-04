@@ -2,14 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { defaults } from '../../src/state/defaults.js';
 import { expirationDate, vestingSchedule } from '../../src/engine/vesting.js';
 import { applyEvents, sortEvents } from '../../src/engine/whatIf.js';
-import { rulesForYear } from '../../src/engine/reference.js';
+import { rulesForYear, yearOf } from '../../src/engine/reference.js';
 
 const schedule = vestingSchedule(defaults);
 const expiration = expirationDate(defaults.grant);
-const rules = rulesForYear(2027).values;
+const rulesFor = (date) => rulesForYear(yearOf(date)).values;
 
 const run = (events, settings = defaults.settings) =>
-  applyEvents({ state: { ...defaults, settings, events }, schedule, expiration, rules });
+  applyEvents({ state: { ...defaults, settings, events }, schedule, expiration, rulesFor });
 
 const termination = (date, reason = 'withoutCause', id = 'e2') => ({ id, type: 'termination', date, reason });
 const cic = { id: 'e1', type: 'changeInControl', date: '2027-06-01', treatment: 'assumed', dealPrice: 30 };

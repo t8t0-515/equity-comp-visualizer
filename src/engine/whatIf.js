@@ -34,7 +34,7 @@ function closeDate(lastDay, window) {
  * Returns the outcome for every option, the exercise window and the
  * Rule 144 lookback, plus notModeled reasons.
  */
-export function applyEvents({ state, schedule, expiration, rules }) {
+export function applyEvents({ state, schedule, expiration, rulesFor }) {
   const { grant, settings } = state;
   const notModeled = [];
   const out = {
@@ -107,7 +107,7 @@ export function applyEvents({ state, schedule, expiration, rules }) {
       cappedAtExpiration: uncapped > expiration,
     };
     if (settings.filings.affiliate) {
-      out.affiliateUntil = addCalendarMonths(event.date, rules.rule144LookbackMonths); // 7.2.10
+      out.affiliateUntil = addCalendarMonths(event.date, rulesFor(event.date).rule144LookbackMonths); // 7.2.10
     }
     out.events.push(event);
   }

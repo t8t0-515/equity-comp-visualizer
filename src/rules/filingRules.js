@@ -5,14 +5,20 @@
 // ctx: { tx (transactions by type), insiderOn(date), affiliateOn(date),
 //        rulesFor(date), addBusinessDays(date, n) }
 
-const form4 = (ctx, id, date, codes) => ({
-  id,
-  form: 'form4',
-  codes,
-  date,
-  due: ctx.addBusinessDays(date, ctx.rulesFor(date).form4BusinessDays),
-  cite: 'Exchange Act §16(a); Rule 16a-3',
-});
+// ctx.rulesFor(date) is null for a year before the earliest rule file:
+// the item is then not modeled and carries no due date (CLAUDE.md 7.2.13).
+const form4 = (ctx, id, date, codes) => {
+  const rules = ctx.rulesFor(date);
+  return {
+    id,
+    form: 'form4',
+    status: rules ? 'ok' : 'notModeled',
+    codes,
+    date,
+    due: rules ? ctx.addBusinessDays(date, rules.form4BusinessDays) : null,
+    cite: 'Exchange Act §16(a); Rule 16a-3',
+  };
+};
 
 export const filingRules = [
   {
@@ -49,12 +55,16 @@ export const filingRules = [
     applies: (ctx) => {
       const sale = ctx.tx.sale;
       if (!sale || !ctx.affiliateOn(sale.date)) return false;
-      const t = ctx.rulesFor(sale.date).form144;
+      const rules = ctx.rulesFor(sale.date);
+      if (!rules) return true; // shown as not modeled
+      const t = rules.form144;
       return sale.shares > t.shares || sale.value > t.dollars;
     },
     make: (ctx) => ({
       id: 'form144',
       form: 'form144',
+      status: ctx.rulesFor(ctx.tx.sale.date) ? 'ok' : 'notModeled',
+      thresholds: ctx.rulesFor(ctx.tx.sale.date)?.form144 ?? null,
       date: ctx.tx.sale.date,
       due: ctx.tx.sale.date, // no later than placing the sale order
       saleValue: ctx.tx.sale.value,

@@ -56,7 +56,7 @@ describe('Form 4 and Form 144 (CLAUDE.md 7.5, section 8)', () => {
     const tx = { ...defaultTx, sameDaySale: true, sale: { date: '2028-03-02', shares: 2000, value: 50000 } };
     const items = filingItems({ tx, ...officer, rulesFor });
     expect(items.map((i) => i.id)).toEqual(['form4Grant', 'form4ExerciseAndSale']);
-    expect(items[1]).toMatchObject({ codes: ['M', 'S'], due: '2028-03-06' });
+    expect(items[1]).toMatchObject({ status: 'ok', codes: ['M', 'S'], due: '2028-03-06' });
   });
 
   it('needs a Form 144 at $50,001 or 5,001 shares', () => {
@@ -115,5 +115,16 @@ describe('coolingOff (CLAUDE.md 7.2.9, section 8)', () => {
   it('is capped at day 120', () => {
     // Adopted Oct 1, 2028: 10-K for 2028 filed Mar 1, 2029 (provisional); day 120 = Jan 29, 2029.
     expect(coolingOff({ adoptionDate: '2028-10-01', fiscalYearEnd: '12-31' }).through).toBe('2029-01-29');
+  });
+});
+
+describe('years before the earliest rule file (CLAUDE.md 7.2.13)', () => {
+  it('shows the Form 4 as not modeled, with no due date', () => {
+    const rulesForOrNull = (date) => {
+      const r = rulesForYear(yearOf(date));
+      return r.status === 'ok' ? r.values : null;
+    };
+    const tx = { ...defaultTx, grant: { date: '2025-06-02' } };
+    expect(filingItems({ tx, ...officer, rulesFor: rulesForOrNull })[0]).toMatchObject({ id: 'form4Grant', status: 'notModeled', due: null });
   });
 });
