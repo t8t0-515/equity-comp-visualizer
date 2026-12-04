@@ -1,8 +1,28 @@
-// The answer key's shape is checked now. Each expected figure is listed as a
-// pending test until the engine exists (milestone 1), when these become real.
+// Every answer-key figure the engine can produce is checked here against the
+// fixture. Figures without a resolver yet stay pending (it.todo).
 
 import { describe, expect, it } from 'vitest';
 import answerKey from './fixtures/answer-key.json';
+import { defaults } from '../src/state/defaults.js';
+import { expirationDate, vestedOn, vestingSchedule } from '../src/engine/vesting.js';
+
+// Resolvers by scenario id, then figure. Each takes the scenario and returns
+// the engine's value. They move to compute(state) once the pipeline exists.
+const resolvers = {
+  default: {
+    expiration: () => expirationDate(defaults.grant),
+    cliffVest: () => {
+      const { date, shares } = vestingSchedule(defaults).tranches[0];
+      return { date, shares };
+    },
+    monthlyVestSizes: () =>
+      [...new Set(vestingSchedule(defaults).tranches.slice(1).map((t) => t.shares))].sort((a, b) => a - b),
+    vestedOnExerciseDate: () => {
+      const date = defaults.plan.exercise.date;
+      return { date, shares: vestedOn(vestingSchedule(defaults), date) };
+    },
+  },
+};
 
 describe('answer key fixture', () => {
   it('has unique scenario ids, each with a source and expected values', () => {
@@ -23,8 +43,10 @@ describe('answer key fixture', () => {
 
 for (const scenario of answerKey.scenarios) {
   describe(`answer key: ${scenario.title}`, () => {
-    for (const figure of Object.keys(scenario.expected)) {
-      it.todo(`${figure} (engine arrives in milestone 1)`);
+    for (const [figure, expected] of Object.entries(scenario.expected)) {
+      const resolve = resolvers[scenario.id]?.[figure];
+      if (resolve) it(figure, () => expect(resolve(scenario)).toEqual(expected));
+      else it.todo(figure);
     }
   });
 }

@@ -2,7 +2,7 @@
 // (CLAUDE.md 7.2.1): parse with parseISO, format with date-fns, never toISOString.
 // Holidays are passed in as a predicate so lib/ doesn't depend on rules/.
 
-import { addDays, format, isWeekend, parseISO } from 'date-fns';
+import { addDays, addMonths, addYears, format, isWeekend, parseISO } from 'date-fns';
 
 export function toIsoDate(date) {
   return format(date, 'yyyy-MM-dd');
@@ -10,6 +10,16 @@ export function toIsoDate(date) {
 
 export function addCalendarDays(isoDate, n) {
   return toIsoDate(addDays(parseISO(isoDate), n));
+}
+
+/** Keeps the day of the month and clamps at month end (CLAUDE.md 7.2.3). */
+export function addCalendarMonths(isoDate, n) {
+  return toIsoDate(addMonths(parseISO(isoDate), n));
+}
+
+/** The anniversary of Feb 29 is Feb 28 (CLAUDE.md 7.2.12). */
+export function addCalendarYears(isoDate, n) {
+  return toIsoDate(addYears(parseISO(isoDate), n));
 }
 
 export function isBusinessDay(isoDate, isHoliday) {

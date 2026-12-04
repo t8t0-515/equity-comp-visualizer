@@ -42,6 +42,13 @@ These questions came from comparing CLAUDE.md with the docs. Each one is settled
 19. **Fix date.** Which date does "Exercise 1,666 by Dec 30" write? The walkthrough and section 8 use Dec 1, 2027.
 20. **Change in control.** "Cash-out" and "Cancel" appear on the event card, but there are rules only for "Assumed". Build them, or show them as Not modeled?
 
+## Raised in milestone 1 (vesting)
+
+23. **Typed cliff percent.** When a cliff percent is typed, how do the remaining options vest after the cliff? The engine shows it as Not modeled for now.
+24. **"Round each vest and settle the remainder at the end."** Is each vest rounded half up, rounded down, or something else? Shown as Not modeled for now.
+25. **"All at once" vesting date.** The engine vests everything at the start plus the length (Jan 15, 2030 by default). Confirm.
+26. **Months that vest 0 shares** (a small grant over many periods). The engine shows no vest that month. Confirm.
+
 ## Minor
 
 21. **Partial crossings.** Does "partial crossings show as Not modeled" (CLAUDE.md 7.4.3) mean the spread itself crosses the threshold? The engine can't see other wages.
