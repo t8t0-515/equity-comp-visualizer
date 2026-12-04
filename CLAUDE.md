@@ -1,0 +1,634 @@
+# Equity Comp Visualizer: build brief
+
+Read this file at the start of every coding session. It is the contract for how the tool is built. When this brief, the design documents and your own judgment disagree, this brief wins. When it says nothing, stop and ask instead of guessing.
+
+Last updated Dec 4, 2026. Owner: Alex.
+
+---
+
+## 1. What we're building
+
+A browser tool that puts one nonqualified stock option (NSO) grant on one timeline and shows what it means for tax, SEC filings and accounting. It shows the participant's side and the company's side, through four lenses: Tax, Filings, Accounting and What-if.
+
+- **Who it's for:** CEP candidates, stock plan administrators and participants. It's also Alex's portfolio piece, so correctness and clarity matter more than features.
+- **What it is not:** advice. It teaches the rules; it never advises on a person's own situation.
+
+### Sources of truth, in order
+
+1. **This brief:** scope, stack, conventions and working rules.
+2. **`docs/Equity-Comp-Visualizer-Rules-Settings-Conflicts.pdf`:** the 8-stage pipeline, rule families, the conflict catalog and severity levels.
+3. **`docs/Equity-Comp-Visualizer-How-Its-Built.pdf`:** architecture, tools and file structure.
+4. **`docs/NSO-Wireframes-How-It-Works.pdf`** (24 sheets), **`docs/NSO-Wireframes-Participant-vs-Admin.pdf`** (8 screens) and **`docs/Equity-Comp-Visualizer-Walkthrough.pdf`** (21 pages): what each screen shows, and when.
+   - For the Settings editor: **`docs/Settings-Editor-Design-and-Fit.pdf`** (the design), **`docs/NSO-Wireframes-Settings-Editor.pdf`** (7 screens of how it behaves) and **`docs/NSO-Wireframes-Settings-Editor-Groups.pdf`** (one screen per group, every field).
+5. **`src/content/content.json`:** every user-facing word.
+6. **`tests/fixtures/answer-key.json`** (to be built; seeded by section 8 below): expected outputs. Code is correct when it matches the answer key.
+
+If two sources disagree on a figure, the conventions in section 7 decide. Section 7.9 lists the known cases.
+
+---
+
+## 2. Scope of version 1
+
+**Build:**
+
+- One NSO grant at a US public company, with any vesting schedule.
+- One exercise and one sale. Methods: cash, sell-to-cover, same-day sale, net exercise.
+- Two views, Participant and Administrator, with the same numbers in both.
+- Four lenses, at most three open at once.
+- Federal tax: withholding, FICA, the deduction, gains and NIIT. State tax is a flat rate only.
+- Filings: Form 4, Rule 144 and Form 144, trading windows, 10b5-1 plans, pre-clearance, and proxy rows for a named executive officer.
+- Accounting: ASC 718 and IFRS 2, Black-Scholes, straight-line or graded attribution, forfeitures as they occur or estimated, journal entries, and the excess tax benefit.
+- What-if events: termination and change in control.
+- Conflict banners with one-click fixes, Undo, a shareable link, and Reset.
+- A Settings editor: one dialog that holds every setting in eight groups, opened from the grant strip. It edits a draft, previews the impact, and applies all changes as one Undo step (section 4).
+
+**Show but don't build:**
+
+- **Next** items appear dimmed with a "Next" label. These are seven more events (death, disability, leave, stock split, repricing, divorce transfer, gift) and the lattice model.
+- **Later** items appear as disabled tabs with a "Coming later" tooltip. These are the ISO, RSU, RSA, SAR and ESPP vehicles, and private companies.
+
+**Never build:** accounts or logins, a server, real account data, filing with the SEC or IRS, or analytics.
+
+---
+
+## 3. Stack and constraints
+
+| Tool | Use |
+|---|---|
+| Vite | Dev server and build |
+| React | UI, one component folder per wireframe section |
+| JavaScript now, TypeScript later | Engine first, typed once it settles |
+| date-fns | Date math |
+| d3-scale | Dates to pixel positions on the timeline |
+| Vitest | Tests |
+| GitHub Actions and GitHub Pages | Test, build and publish on every push |
+
+**Constraints:**
+
+- No other dependency without asking first.
+- No network requests at runtime.
+- Scenario state lives in the URL only, not in cookies or localStorage. localStorage is allowed only for UI conveniences, such as a dismissed tip.
+- Desktop first, at 1,100px wide and up. At about 1,100px the vehicle tabs fold into a select, and the Settings editor goes full screen. The phone layout comes later.
+- Current Chrome, Edge, Safari and Firefox.
+- Accessibility:
+  - Everything is reachable by keyboard, with visible focus.
+  - Color never carries meaning alone: every lens color is paired with its name.
+  - Chips and markers have accessible names.
+  - Text meets WCAG AA contrast.
+
+---
+
+## 4. Architecture
+
+These six rules hold everything together.
+
+1. **One state object.** Every choice the reader makes lives in `state`, and nothing calculated is stored there. Components never keep their own copy of a value.
+2. **A pure engine.** `engine/` and `rules/` are plain functions: state and rules go in, results come out.
+   - They never import React, touch the DOM, read the clock (`Date.now()`, `new Date()` without arguments) or use randomness.
+   - The same state always gives the same results.
+3. **Rules as data.**
+   - Rates, thresholds and holidays live in `rules/years/us-YYYY.js` and `rules/holidays.js`, each with its source.
+   - Trigger logic lives in rule lists: `filingRules`, `conflictRules`, `lockRules`.
+   - Adding a form or a check means adding one entry, not new engine code.
+4. **Render everything.** Every change updates state, reruns the whole pipeline and redraws. Nothing on screen is patched by hand.
+5. **Imports run one way.** Components → fields → engine → rules. Rules import nothing.
+6. **One definition per setting.** Every setting the reader can change has exactly one entry in `src/fields/registry.js`. The side panel, the Scenario tab and the Settings editor all draw their fields from it, so a label, limit, lock or check can't differ between them.
+
+### The pipeline (`engine/compute.js`)
+
+Each stage reads only what earlier stages produced.
+
+| # | Stage | Produces |
+|---|---|---|
+| 1 | Reference values | Year files for every event date, or "not modeled" |
+| 2 | Validation | Input errors: too many shares exercised, dates outside the grant's life, a sale before the exercise |
+| 3 | Locks | Forced settings with reasons, such as IFRS 2 forcing graded attribution and an estimate |
+| 4 | Baseline | Vesting schedule, exercise, sale |
+| 5 | What-if events | Applied in date order. On the same date, a change in control comes before a termination |
+| 6 | Calculations and triggers | Tax, filings, expense, journal entries, timeline items with due dates |
+| 7 | Conflict checks | Conflicts, warnings and notices, each with a fix |
+| 8 | Invariants | Model errors when the engine disagrees with itself |
+
+### Every finding has one shape
+
+```js
+{
+  id: 'saleInBlackout',               // the key in content.json → banner.messages
+  level: 'conflict',                  // inputError | modelError | notModeled | conflict | warning | notice | locked
+  items: ['sale'],                    // timeline items to mark
+  values: { saleDate: '2029-04-10' }, // fills the message placeholders
+  cite: 'Company insider trading policy',
+  fix: { label: 'moveSale', change: { 'plan.sale.date': '2029-04-26' } },
+}
+```
+
+- Words come from `content.json` by the finding's level and `id`:
+  - Conflicts and warnings: `banner.messages.{id}`.
+  - Notices: `details.topics.{id}`.
+  - Input errors: `scenarioTab.errors.{id}`.
+- A fix is always a change to state, never to a result. Applying it reruns all eight stages.
+- Undo restores the previous state exactly.
+- `inputError`, `modelError` and `notModeled` never show a number for the affected item or lens. A wrong number does more harm than a missing one.
+
+### Editing: the field registry and the draft
+
+**The registry (`src/fields/registry.js`).** One entry per setting:
+
+```js
+{
+  path: 'plan.exercise.shares',     // where it lives in state
+  group: 'plan',                    // grant | vest | plan | holder | tax | fil | acct | wi
+  control: 'number',                // number | money | percent | date | select | segment | toggle
+  options: null,                    // for select and segment: values whose labels come from content.json
+  limits: { min: 1, max: 'vestedOnExerciseDate' },  // a number, or the name of an engine helper
+  default: 2000,                    // read from state/defaults.js, never typed twice
+  owner: 'both',                    // both | admin; admin-owned fields are read-only in the Participant view
+  lenses: ['timeline', 'tax', 'filings', 'accounting'],  // from the dependency matrix, How It Works sheet 11
+  lock: null,                       // the lockRules id that can force it, if any
+  more: false,                      // true = folded under "More" (vesting start, rounding, window days)
+  key: 'fields.sharesExercised',    // label, hint and errors in content.json
+}
+```
+
+- Fixed values (the Form 4 deadline, the Form 144 thresholds, the year's rates) have entries with `control: 'fixed'` and a `source`. They show as locked rows and are never written to state.
+- A derived value shown beside its inputs (expiration, fair value) has `control: 'derived'` and reads from the results.
+- Validation and limits live in the engine (pipeline stage 2), not in the registry. The registry only names which check applies.
+
+**The editor works on a draft.**
+
+- Opening the editor copies `state` into a draft. The draft is the one copy of state a component may hold, and only while the editor is open. It's never written to the URL.
+- Every edit reruns `compute(draft)`, about 150 ms after typing stops, and compares the result with the current results. The impact preview lists only values, dates and findings that differ, grouped by lens.
+- Input errors in the draft mark their field and group and block Apply. Conflicts, warnings and notices don't block Apply.
+- Apply replaces `state` with the draft in one change: one pipeline pass, one Undo step. Applying a draft must give the same results as making the same changes one at a time.
+- Cancel and Escape discard the draft, asking first if anything changed.
+- Locks are applied by the pipeline (stage 3), not saved into the draft. Switching IFRS 2 off brings back the reader's own attribution and forfeiture choices.
+- The editor follows the view: in the Participant view, `owner: 'admin'` fields are read-only, and their group offers "Edit as Administrator", which switches `ui.view` and keeps the draft.
+- Which group is open, the search text and "Show only changed" are component state. They're not saved in the URL.
+
+**Words.** Two new sections in `content.json`, added in milestone 2 and grown with each lens: `fields` (each setting's label, hint, options and error messages, read by every editing surface) and `editor` (the dialog's title, group names and summaries, buttons, search and impact phrases). Field wording moves out of `scenarioTab` and `lensSettings` into `fields` as each field joins the registry.
+
+**Tests (`tests/fields/`).**
+- Every registry entry has a content key that exists, a valid state path, and lens tags that match the dependency matrix.
+- Every field round-trips through the URL.
+- The side panel and the editor render the same label, limits and lock for each field.
+- Applying a draft equals applying the same changes one at a time, and Undo restores the state before Apply exactly.
+
+### View, focus and lenses never change a number
+
+`state.ui` holds the view, the open lenses, the lens in focus and the selection. The engine ignores `ui`. Components read it to pick wording and panels.
+
+---
+
+## 5. File structure
+
+```
+equity-comp-visualizer/
+├── CLAUDE.md                  this brief
+├── docs/                      the PDFs listed in section 1
+├── index.html
+├── package.json · vite.config.js · README.md
+├── .github/workflows/deploy.yml
+├── src/
+│   ├── main.jsx · App.jsx
+│   ├── state/       defaults.js · useAppState.js · urlSync.js · migrations.js
+│   ├── engine/      compute.js · vesting.js · tax.js · filings.js · accounting.js
+│   │                valuation.js · whatIf.js · conflicts.js · locks.js · invariants.js
+│   ├── rules/       years/us-2026.js … · holidays.js · filingRules.js · conflictRules.js · lockRules.js
+│   ├── fields/      registry.js · groups.js
+│   ├── vehicles/    nso.js
+│   ├── lib/         dates.js · money.js · format.js · text.js · layout.js
+│   ├── content/     content.json
+│   ├── components/  Header/ SettingsPanel/ GrantStrip/ LensBar/ ConflictBanner/
+│   │                Timeline/ DetailsPanel/ panels/participant/ panels/admin/
+│   │                SettingsEditor/
+│   └── styles/      tokens.css · app.css
+└── tests/
+    ├── engine/ · rules/ · fields/ · content.test.js · invariants.test.js
+    └── fixtures/answer-key.json
+```
+
+This differs from the How It's Built doc in four places:
+
+- `content/explanations.js` is replaced by `content.json`.
+- `lib/format.js` (value formatting) and `lib/text.js` (template filling) are new.
+- `state/migrations.js` is new, for old share links.
+- `tests/content.test.js` is new. It checks that every placeholder used is registered and every key the code reads exists.
+
+### Using content.json
+
+- Vite imports JSON directly: `import content from '../content/content.json'`.
+- `lib/text.js` exports `t(key, values)`. It looks up the key, picks the participant or admin voice, picks the plural form from `values.count`, fills `{placeholders}`, and throws in development if a placeholder is missing.
+- Values reach `t()` already formatted by `lib/format.js`, using the formats named in `content._placeholders`.
+
+---
+
+## 6. State model
+
+`src/state/defaults.js` holds the default example. Every number on the wireframes comes from it.
+
+```js
+export const STATE_VERSION = 1;
+
+export const defaults = {
+  version: STATE_VERSION,
+  vehicle: 'nso',
+  grant:   { date: '2026-01-15', options: 4000, strike: 10.00, fmvAtGrant: 10.00, termYears: 10 },  // term: 5 | 7 | 10
+  vesting: { schedule: 'cliffThenPeriodic',   // cliffThenPeriodic | periodic | allAtOnce
+             start: null,                     // null = grant date
+             lengthMonths: 48, cliffMonths: 12, cliffPercent: null,   // null = follows the length
+             frequency: 'month',              // month | quarter | year
+             rounding: 'cumulativeFloor' },   // cumulativeFloor | roundEachSettleLast
+  plan: {
+    exercise: { enabled: true, date: '2028-03-02', shares: 2000, fmv: 25.00, method: 'cash' },  // cash | sellToCover | sameDaySale | netExercise
+    sale:     { enabled: true, date: '2029-04-10', shares: 2000, price: 32.00 },
+  },
+  holder:  { type: 'employee', country: 'US' },   // employee | director | consultant
+  company: { type: 'public', fiscalYearEnd: '12-31' },
+  settings: {
+    tax: { withholdingMethod: 'flat', over1M: false, underSSWageBase: true, additionalMedicare: false,
+           covered162m: true, corporateRate: 0.21,
+           participant: { bracket: 0.32, ltRate: 0.15, niit: true, stateRate: null } },
+    filings: { section16: true, affiliate: true, showWindows: true, windowCloseDay: 15, windowClosedThroughDay: 25,
+               tenb51: { enabled: false, adoptionDate: null },
+               companyFilesForm4: true, preClearance: true, proxy: true },   // proxy = holder is a named executive officer
+    accounting: { standard: 'usgaap', attribution: 'straight', forfeitures: 'asOccur', forfeitureRate: 0.05,
+                  model: 'blackScholes', expectedTerm: { method: 'simplified', years: null },
+                  volatility: 0.40, riskFreeRate: 0.04, dividendYield: 0, plainLanguage: true },
+    whatIf: { windows: { voluntaryOrWithoutCause: { days: 90 }, deathOrDisability: { months: 12 }, forCause: null },
+              extendWindow: null, acceleration: { type: 'double', windowMonths: 12 }, showBaseline: true },
+  },
+  events: [],   // e.g. { id: 'e1', type: 'termination', date: '2027-10-01', reason: 'withoutCause' }
+  ui: { view: 'participant', lenses: ['tax'], focus: 'tax', selection: null },
+};
+```
+
+**Input limits** (from How It Works sheets 4 to 6):
+
+- Options granted: 1 to 10,000,000.
+- Prices: above $0.
+- Vesting length: 1 to 120 months.
+- Cliff: 0 to 24 months.
+- Forfeiture rate: 0% to 50% a year.
+- Volatility: 5% to 150%. Risk-free rate and dividend yield: 0% to 10%.
+- Corporate rate: 0% to 40%.
+- Acceleration window: 3 to 24 months.
+- Event dates fall within the grant's life.
+
+**One definition per setting:**
+
+- Each setting has one registry entry (section 4). It may be edited in more than one place, the side panel and the Settings editor, but both read the same entry.
+- The side panel still shows settings owned by another lens read-only, with a "Change in…" link.
+- Section 16 turns Affiliate on, and Affiliate can then be turned off.
+- The editor adds no fields to state. `STATE_VERSION` doesn't change for it.
+
+**The URL:**
+
+- The state is stored as `#s=` plus base64url-encoded JSON. `ui.selection` is left out.
+- A link with an older `version` runs through `migrations.js`.
+- An unknown version resets to the defaults with a notice.
+- Any change to the shape of state bumps `STATE_VERSION` and adds a migration.
+
+---
+
+## 7. Conventions
+
+These are the judgment calls. Each one is decided here so the engine, the tests and the screens agree. If a new judgment call comes up, add it to this section in the same change.
+
+### 7.1 Money and rounding
+
+1. Compute in full precision. Round only at the points listed here, half up.
+2. **Per-share prices and fair value:** shown and stored to the cent ($4.55, $25.00).
+3. **Tax amounts:** round each component to whole dollars, then add the rounded parts. A displayed total always equals the sum of its displayed parts.
+   - Example: on a $24,990 spread, $5,498 + $1,549 + $362 = $7,409 withheld.
+4. **Expense and deferred tax use running-balance rounding:**
+   - Compute the cumulative amount by day, round the cumulative balance, and post the difference between balances.
+   - So quarters always add up to exactly options × fair value, and balances return exactly to zero.
+5. **Money on screen:** whole dollars with comma grouping. Per-share prices show cents.
+
+### 7.2 Dates and calendars
+
+1. **Store dates as calendar dates**, `'YYYY-MM-DD'` strings, with no time and no time zone.
+   - Parse with date-fns `parseISO` and format with date-fns.
+   - Never use `toISOString()` on a local date: it can shift the day.
+2. **"N days after"** adds calendar days. Oct 1, 2027 + 90 days = Dec 30, 2027.
+3. **"N months after"** uses `addMonths`, which keeps the day of the month and clamps at month end.
+4. **Windows include their last day.** An exercise on the close date is allowed.
+5. **Business days** skip Saturdays, Sundays and US federal holidays. Holidays on a weekend move to the observed Friday or Monday.
+   - Holidays are generated by rule for any year, with a manual list for one-off closures.
+6. **Form 4** is due 2 business days after the transaction.
+   - Jan 15, 2026 → Jan 20, 2026, because MLK Day is Jan 19.
+7. **Holder tax forms:**
+   - W-2 and 1099-NEC are furnished by Jan 31 of the next year.
+   - 1099-B is furnished by Feb 15 of the next year.
+   - A due date on a weekend or holiday moves to the next business day.
+8. **Trading windows:**
+   - Closed from the close day of each fiscal quarter's last month through the closed-through day of the next month, inclusive.
+   - The first open day is the day after. With the defaults, the blackout is Mar 15 – Apr 25 and the first open day is Apr 26.
+9. **10b5-1 cooling-off for officers and directors:**
+   - The later of day 90 after adoption, or 2 business days after the 10-Q or 10-K for the fiscal quarter of adoption, capped at day 120.
+   - The first permitted trade is the day after it ends. Day 1 is the day after adoption.
+   - Mar 1, 2029 → cooling off through May 30, 2029, first sale May 31.
+10. **Rule 144 lookback:** a holder stays an affiliate through the last day of employment plus 3 months (`addMonths`).
+11. **Form 144** is required when sales in the 3 months ending on the sale date are more than 5,000 shares or more than $50,000. Exactly $50,000 does not need one.
+12. **Long-term holding:**
+    - The holding period starts the day after exercise.
+    - Long-term means sold after the one-year anniversary. For a Mar 2, 2028 exercise, long-term starts Mar 3, 2029.
+    - The anniversary of Feb 29 is Feb 28.
+13. **Years with no rule file:**
+    - An event in a year after the latest `rules/years/us-YYYY.js` uses that latest file.
+    - Every figure it produces is labeled "projected from {year}" wherever it shows (2026 today).
+    - A year before the earliest file stays Not modeled.
+    - This replaces the Rules doc's "a missing year shows Not modeled" for later years.
+
+### 7.3 Vesting
+
+1. **Vest dates** fall on the vesting start's day of the month. A vest is in hand from the start of its date.
+2. **Cumulative floor:**
+   - Vested after period *k* = floor(options × *k* ÷ total periods).
+   - The cliff vests floor(options × cliff months ÷ length) unless a percent is typed.
+   - The last vest brings the total to the grant.
+3. **Termination:** vests dated on or before the last day count. Everything later is forfeited.
+4. **Change in control, double trigger:** a qualifying termination within the window, counted with `addMonths` from closing, accelerates every unvested option on the termination date.
+
+### 7.4 Tax
+
+1. **Spread** = shares × (FMV at exercise − exercise price). For an employee it's wages; for a director or consultant it's 1099-NEC income, with no withholding and no FICA.
+2. **Withholding:**
+   - Federal: the supplemental flat rate from the year file (22%).
+   - Social Security: 6.2% when the "under the wage base" setting is on.
+   - Medicare: 1.45%.
+3. **Thresholds apply to the excess only:**
+   - "Over $1M" withholds 37% federal on supplemental wages over $1M for the year, and the flat rate on the rest.
+   - "Additional Medicare" adds 0.9% on wages over $200,000 for the year, employee side only.
+   - "Under the wage base" applies 6.2% to the whole spread.
+   - The settings are on/off, so turning one on means the year's wages had already passed the threshold before the exercise. The whole spread is then the excess.
+   - A spread that itself crosses a threshold shows as Not modeled.
+4. **Employer FICA** matches the employee's Social Security and Medicare, with no Additional Medicare match.
+5. **Participant estimates:**
+   - Extra at filing = round(spread × bracket) − rounded federal withheld. A negative result reads "less at filing".
+     - Default: $9,600 − $6,600 = $3,000. With 2,083 shares: $9,998 − $6,874 = $3,124 (editor screens 2 and 4).
+   - Long-term gain tax = gain × (long-term rate + NIIT if on).
+   - Short-term gain tax = gain × (bracket + NIIT if on).
+   - A loss has no tax and gets the capital-loss note.
+6. **State, when set:** a flat rate on the spread and on any gain, shown as its own line and marked Not modeled.
+7. **Cost basis** = exercise cost + spread. The 1099-B basis shown for comparison is the exercise cost only.
+8. **Cash needed:**
+   - Cash method: exercise cost + total withheld.
+   - Same-day sale: $0.
+
+### 7.5 Filings
+
+1. **Form 4 codes:**
+   - A: grant.
+   - M: exercise.
+   - S: sale. A same-day sale reports M and S on one Form 4.
+   - F: shares withheld for the price or tax.
+   - D: options converted or cancelled in a merger.
+2. **Proxy rows** apply only when `proxy` is on, meaning the holder is a named executive officer. The grant appears in the Summary Compensation Table of the proxy filed after the fiscal year of the grant.
+3. **Blackouts and pre-clearance** apply while the holder is an insider, and through the end of any blackout already in progress when employment ends. After that they stop. The Rule 144 lookback continues for its 3 months.
+4. **A conflict shows even when its lens is closed:**
+   - The lens button gets a red count.
+   - The banner still appears.
+   - Its fix works without opening the band.
+
+### 7.6 Accounting
+
+1. **Fair value:**
+   - Black-Scholes with the expected term rounded to 2 decimals before valuation.
+   - Fair value per option rounded to the cent.
+   - Total = options × rounded fair value.
+   - With the defaults: 6.08 years and $4.55.
+2. **Simplified expected term** = (average time to vest + contractual term) ÷ 2, with average time to vest weighted by tranche. The source is SEC SAB Topic 14.D.2.
+3. **Service period:** expense runs by day from the grant date to the last vest date. A vesting start before the grant date moves the vest dates, not the start of expense.
+   - Cost recognized at the start of day d = total × (d − grant date) ÷ (last vest date − grant date), counting calendar days. The default has 1,461 days.
+   - A quarter's balance is read at the start of the day after the quarter ends.
+   - Checks: Q1 2026 = 76 days → $947; Mar 15, 2027 = 424 days → $5,281.86; change in control on Jun 1, 2027 = 502 days → $6,254; termination on Oct 1, 2027 = 624 days → $7,773.
+4. **Straight-line floor:** cumulative cost recognized is never below the grant-date value of the options vested to date (ASC 718-10-35-8).
+   - With the defaults the floor applies on 44 days, by up to $23, always on or just after a vest date.
+   - It never applies on a quarter-end or on any date the wireframes show. The answer key tests it on Mar 15, 2027.
+5. **Graded attribution:** each vesting tranche is expensed by day over its own period. IFRS 2 locks graded attribution and an estimated forfeiture rate.
+6. **Quarters:**
+   - Fiscal quarters from the fiscal year end. A Jan 15 grant with 4-year vesting touches 17 calendar quarters, and the first and last are partial.
+   - Bars and journal entries use running-balance rounding (7.1).
+7. **Forfeitures as they occur:**
+   - On termination, reverse cumulative cost recognized − (vested options × fair value).
+   - The deferred tax balance moves to the rounded deferred tax on the remaining cost.
+8. **Deferred tax asset:** balance = round(cumulative cost recognized × corporate rate). Quarterly entries are differences of balances.
+9. **At exercise:**
+   - Book expense for the exercised options = shares × fair value.
+   - The excess or shortfall = (deduction − book expense) × corporate rate. Under US GAAP it goes to income tax expense; under IFRS (IAS 12) it goes to equity.
+10. **Vested options that expire:**
+    - No expense reverses.
+    - The remaining deferred tax asset is written off to income tax expense.
+11. **Change in control, assumed:**
+    - The target's expense stops at closing.
+    - The acquirer's cost uses its own fair value under ASC 805-30-30-9 to 30-13. The tool flags this as Not modeled and shows no amount.
+    - Acceleration under the original terms is not a modification.
+
+### 7.7 Events
+
+1. Events apply in date order. On the same date, a change in control applies before a termination.
+2. Exercise windows:
+   - Voluntary, without cause or retirement: 90 days.
+   - Death or disability: 12 months.
+   - For cause: none.
+   - All three are settings.
+3. Extending a window is a modification (ASC 718-20-35-3). The window can't run past the original expiration.
+4. Assumed options are shown in the original share terms.
+
+### 7.8 Display
+
+1. Lens colors:
+
+   | Lens | Line | Fill | Text |
+   |---|---|---|---|
+   | Tax | #2563EB | #DBEAFE | #1E3A8A |
+   | Filings | #C2410C | #FFEDD5 | #7C2D12 |
+   | Accounting | #3F3F46 | #E4E4E7 | #18181B |
+   | What-if | #6D28D9 | #EDE9FE | #4C1D95 |
+
+2. Banners:
+
+   | Banner | Fill | Border | Text |
+   |---|---|---|---|
+   | Conflict | #FEF2F2 | #FCA5A5 | #7F1D1D, red #B91C1C |
+   | Warning | #FFFBEB | #FCD34D | #78350F |
+   | Fixed | #F0FDF4 | #86EFAC | #14532D |
+
+3. Neutrals are #18181B, #3F3F46, #52525B, #A1A1AA, #D4D4D8, #E4E4E7, #F4F4F5 and #FFFFFF. The font is Inter, then system-ui.
+4. Timeline marks:
+   - Filled dot: an event.
+   - Hollow dot: a milestone.
+   - Dashed and struck through: cancelled by a what-if.
+   - Red: a conflict.
+   - Purple diamond below the spine: a what-if.
+   - Hatched: flagged and not modeled.
+5. **At most three bands** are open at once. The fourth lens button goes dashed with a tooltip.
+6. **Focus** follows the lens touched last: turning a lens on, clicking its band label, or clicking a chip or bar. Baseline events on the spine fill Details but don't move focus.
+7. **Banner order:**
+   - Conflicts come before warnings.
+   - Only the first finding shows in full, and the rest stay as one-line rows.
+   - "Fixed" fades after a few seconds, with Undo.
+8. **Input errors:**
+   - The bad value stays in the field.
+   - The rest of the screen keeps the last valid result, dimmed.
+   - The grant strip shows a red "needs a fix" pill.
+9. **Details** is never blank. With nothing selected it suggests three things to click.
+
+### 7.9 Known differences from the wireframes
+
+Running-balance rounding (7.1) moves two figures by $1. The wireframes still show the old values, and the answer key uses the new ones.
+
+| Figure | Wireframes show | Under this brief | Where it appears |
+|---|---|---|---|
+| Q2 2027 straight-line expense | $1,134 | $1,133 | Admin Accounting screen, sheet 9, sheet 24 |
+| Deferred tax reversal on termination | $41 | $40 | Sheet 23, card I |
+
+With $40, the deferred tax account closes to exactly zero: $1,632 booked, then $40 reversed and $1,592 written off. With $41 it would be off by $1.
+
+One severity also differs. The rules doc lists "withholding below the estimated tax" as a warning, but the screens show it only in Details, as the withholding gap. Treat it as a notice, so the default screen has no amber banner.
+
+### 7.10 Open decisions (settle before building the affected part)
+
+1. **Sell-to-cover and net exercise.** The wireframes show neither.
+   - Decide whether shares sold or withheld cover the price, the tax or both.
+   - Decide the rounding: whole shares, rounded up.
+   - Decide where the leftover cash goes.
+2. **Earnings report dates.** Cooling-off and the Item 402(x) check need 10-Q and 10-K filing dates.
+   - Proposal: the large accelerated filer deadlines (10-Q 40 days, 10-K 60 days after period end), editable in Filings settings.
+3. **Forfeiture estimate method.** The Settings editor wireframes assume the annual rate compounds to each tranche's vest date, `(1 − rate)^(years to vest)`, and that each tranche is trued up to actual when it vests. That gives 2026 expense of $9,461 under IFRS 2 at 5%, against $4,372 straight-line. Confirm before the Accounting lens.
+4. **Shares sold following shares exercised.** Today they're separate numbers, so raising the exercise leaves the sale behind. Proposal: an "All exercised shares" option for the sale, on by default. This would change the state shape.
+5. **IFRS 2 and one fair value.** IFRS 2 values each tranche on its own expected term, and the simplified expected term is SEC guidance. Version 1 uses one fair value for every tranche. Decide whether to show a notice under IFRS 2 saying so.
+
+Everything else open is listed in `docs/open-questions.md`, each with the milestone it blocks.
+
+---
+
+## 8. Reference figures (seed for the answer key)
+
+Every build must reproduce these. They are the default example and its variations, checked by hand.
+
+| Scenario | Figure | Expected |
+|---|---|---|
+| Default | Expiration | Jan 15, 2036 |
+| Default | Cliff vest | 1,000 on Jan 15, 2027; then 83 or 84 a month |
+| Default | Vested on Mar 2, 2028 | 2,083 |
+| Default | Spread | $30,000 |
+| Default | Withheld | $8,895 = $6,600 + $1,860 + $435 |
+| Default | Employer FICA | $2,295 |
+| Default | Extra at filing (32%) | $3,000 |
+| Default | Long-term gain, tax | $14,000; $2,632 |
+| Default | Net to participant; cash needed | $29,473; $28,895 |
+| Default | Cost basis; 1099-B basis | $50,000; $20,000 |
+| Default | Form 4 due | Jan 20, 2026 · Mar 6, 2028 · Apr 12, 2029 |
+| Default | Form 144 | Required ($64,000 > $50,000) |
+| Default | Blackout conflict | Apr 10, 2029 in Mar 15 – Apr 25; fix moves the sale to Apr 26, 2029 |
+| After fix | Form 4 for the sale | Due Apr 30, 2029 (Thursday sale) |
+| Default | W-2; 1099-B | By Jan 31, 2029; by Feb 15, 2030 |
+| Default | Expected term; fair value; total | 6.08 years; $4.55; $18,200 |
+| Default | Quarterly expense | Q1 2026 $947 · Q2 2027 $1,133 · Q4 2027 $1,146 · Q1 2030 $174 · 17 quarters sum to $18,200 |
+| Default | Graded, Q2 2027 | $1,258 |
+| Default | Deferred tax, Q4 2027 | $241 |
+| Default | Exercise entries | Cash $20,000 + APIC $9,100 / Common stock and APIC $29,100; Taxes payable $6,300 / DTA $1,911 + Income tax expense $4,389 |
+| Default | Floor check | Mar 15, 2027: recognized = vested value $5,305.30, not straight-line $5,281.86 |
+| Termination Oct 1, 2027 | Kept; forfeited | 1,666; 2,334 |
+| Termination | Window closes; affiliate until | Dec 30, 2027; Jan 1, 2028 |
+| Termination | Booked; vested value; reversal | $7,773; $7,580; $193 |
+| Termination | Deferred tax reversal | $40 (balance $1,632 → $1,592) |
+| Termination | If the 1,666 expire | DTA write-off $1,592; no expense reversal |
+| Termination, exercise Dec 1, 2027 | Income; withheld | $24,990; $7,409 = $5,498 + $1,549 + $362 |
+| Same | Employer FICA; cash needed | $1,911; $24,069 |
+| Same | Extra at filing; gain; gain tax; net | $2,499; $11,662; $2,192; $24,552 |
+| Same | Excess tax benefit; W-2 | $3,656; for 2027, by Jan 31, 2028 |
+| Change in control Jun 1, 2027, assumed, double trigger 12 months | Booked before closing; Form 4 code D | $6,254; due Jun 3, 2027 |
+| Let go Sep 1, 2027 | Vested; accelerated; window | 1,583; 2,417; closes Nov 30, 2027 |
+| Let go Aug 1, 2028 | Vested; forfeited; window | 2,500; 1,500; closes Oct 30, 2028; warning for 500 unexercised |
+| Same-day sale at $25, Mar 2, 2028 | Proceeds; net; Form 144 | $50,000; $18,105; not required (exactly $50,000) |
+| Same-day sale | Form 4; 1099-B | Codes M and S, due Mar 6, 2028; by Feb 15, 2029 |
+| Sale Nov 1, 2028 at $32 | Short-term tax; net | $5,012; $27,093; long-term from Mar 3, 2029 saves $2,380 |
+| Sale Apr 26, 2029 at $18 | Proceeds; net; loss | $36,000; $4,105; $14,000 long-term (1099-B could show a $16,000 gain) |
+| Non-employee director | 1099-NEC; withholding | $30,000; none; furnished by Jan 31, 2029 |
+| 10b5-1 adopted Dec 8, 2028 | Cooling-off | Through Mar 8, 2029 |
+| 10b5-1 adopted Mar 1, 2029 | Cooling-off; first sale | Through May 30, 2029; May 31, 2029 |
+| Exercise price $9.00, FMV $10.00 | Finding | Section 409A warning |
+
+### Edge cases the answer key must add
+
+- A termination on a vest date.
+- A grant on Jan 31, so monthly vests clamp to the end of the month.
+- An exercise on Feb 29, for the holding period.
+- A Form 4 due date that crosses a holiday that falls on a weekend.
+- A sale of exactly $50,000, and one of $50,001.
+- A change in control and a termination on the same day.
+- An exercise on the window's close date.
+- A short-term loss.
+- A cliff of 0 months.
+- Vesting all at once.
+- IFRS 2 with a 5% forfeiture estimate.
+- A year with no reference file.
+
+### Invariants (`tests/invariants.test.js`, run for every answer-key scenario)
+
+- Vested on schedule + accelerated + forfeited = options granted.
+- Quarterly expense sums to options × fair value, less reversals.
+- Cumulative cost recognized ≥ the grant-date value of vested options, on every day.
+- The deferred tax balance ends at zero once every option is exercised, forfeited or expired.
+- No due date falls on a weekend or a federal holiday.
+- Every displayed total equals the sum of its displayed parts.
+- Every chip, banner and Details topic has a `cite` and a content key that exists.
+- The view never changes a number: compute with each view and compare the results.
+
+---
+
+## 9. Build order
+
+Each milestone ends with every test passing and a short note in `CHANGELOG.md`.
+
+0. **Setup.**
+   - Repo, Vite, React, Vitest, the deploy workflow.
+   - `docs/` with the PDFs; `content.json` in place.
+   - `rules/years/us-2026.js` with sources, and `holidays.js`.
+   - `answer-key.json` seeded from section 8.
+1. **Engine for one NSO, no UI.** Vesting, exercise tax, Black-Scholes, both attribution methods, journal entries and invariants. Done when every default and termination figure in section 8 passes.
+2. **Bare interface.** State, URL sync and migrations; the header, grant strip and lens bar; the timeline with the spine and vesting row; Details with nothing selected.
+   - Create `src/fields/registry.js` with the Scenario fields, and draw the Scenario tab from it.
+   - From here on, every milestone that adds a setting adds its registry entry, and its side panel draws from the registry.
+3. **Tax lens,** both views, with its settings, bottom panels and Details topics.
+4. **Filings lens,** with windows, conflicts, the banner, fixes and Undo.
+5. **Accounting lens,** with bars, the compare outline, IFRS 2 locks and journal entries.
+6. **What-if lens,** with termination, change in control, the baseline ghost and admin tasks.
+7. **Settings editor.** The dialog, the eight groups, search and "Show only changed", the draft, the impact preview, Apply, Cancel and Undo, and links from each part of the grant strip. Done when the 15 editor wireframe screens match, and the draft tests pass.
+8. **Design pass.** Tokens, chip stacking (`lib/layout.js` so labels never collide), keyboard and screen-reader checks, and the 1,100px layout.
+9. **Ship.** README with assumptions and sources, an About page, GitHub Pages, and a short case study.
+
+---
+
+## 10. Working rules for every session
+
+1. **Start by restating the task and how you'll know it's done:** the tests or answer-key rows it must pass.
+2. **Small steps.** One engine function or one component per change, with its tests. No drive-by refactors.
+3. **Never invent a rule.**
+   - Tax, securities and accounting logic must trace to this brief, the rules doc or the answer key.
+   - If a rule you need isn't there, stop and ask. Don't fill the gap from memory.
+   - Every rule result carries a `cite`.
+4. **No hard-coded words.**
+   - User-facing text goes in `content.json`, and new placeholders go in its `_placeholders` registry.
+   - Follow `content.meta.style`.
+5. **No hard-coded rule values.** Rates, thresholds, deadlines and holidays live in `rules/`.
+6. **Keep the engine pure:** no React, DOM, clock or randomness in `engine/` or `rules/`.
+7. **Ask before** adding a dependency, changing the state shape, or changing a convention in section 7.
+8. **Tests decide.**
+   - Run `npm test` before calling anything done, and report what ran and the result.
+   - If an answer-key test fails, fix the code.
+   - If you believe the answer key is wrong, say why and stop. Don't edit the expected value yourself.
+9. **Keep this brief current.** A new judgment call adds a line to section 7, and a settled open decision moves out of 7.10, in the same change.
+10. **Commits:** one change each, with an imperative subject, for example "Add Form 144 trigger with 3-month aggregation".
+
+### Definition of done for any change
+
+- `npm test` passes: unit tests, answer key, invariants and the content check.
+- Every new number has a test, every new chip has a citation, and every new string is in `content.json`.
+- Every new setting has one registry entry, with a content key and its lens tags.
+- There are no console errors or warnings.
+- New UI is reachable by keyboard.
+- New UI was compared against its wireframe sheet, and differences are noted in the change.

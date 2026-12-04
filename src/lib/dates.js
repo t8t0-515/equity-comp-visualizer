@@ -1,0 +1,35 @@
+// Calendar-date helpers. Dates are 'YYYY-MM-DD' strings with no time zone
+// (CLAUDE.md 7.2.1): parse with parseISO, format with date-fns, never toISOString.
+// Holidays are passed in as a predicate so lib/ doesn't depend on rules/.
+
+import { addDays, format, isWeekend, parseISO } from 'date-fns';
+
+export function toIsoDate(date) {
+  return format(date, 'yyyy-MM-dd');
+}
+
+export function addCalendarDays(isoDate, n) {
+  return toIsoDate(addDays(parseISO(isoDate), n));
+}
+
+export function isBusinessDay(isoDate, isHoliday) {
+  return !isWeekend(parseISO(isoDate)) && !isHoliday(isoDate);
+}
+
+/** The date n business days after isoDate (CLAUDE.md 7.2.6). */
+export function addBusinessDays(isoDate, n, isHoliday) {
+  let date = isoDate;
+  let left = n;
+  while (left > 0) {
+    date = addCalendarDays(date, 1);
+    if (isBusinessDay(date, isHoliday)) left -= 1;
+  }
+  return date;
+}
+
+/** isoDate itself if it is a business day, otherwise the next one (CLAUDE.md 7.2.7). */
+export function onOrNextBusinessDay(isoDate, isHoliday) {
+  let date = isoDate;
+  while (!isBusinessDay(date, isHoliday)) date = addCalendarDays(date, 1);
+  return date;
+}

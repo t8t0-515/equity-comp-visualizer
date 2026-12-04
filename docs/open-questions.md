@@ -1,0 +1,48 @@
+# Open questions
+
+These questions came from comparing CLAUDE.md with the docs. Each one is settled before the milestone it blocks. A settled answer moves into CLAUDE.md section 7, and its item is deleted from here. Items 1–4 and 9 were settled on Dec 4, 2026.
+
+## Before milestone 2 (state and URL)
+
+5. **Shares sold following shares exercised** (CLAUDE.md 7.10). Add an "All exercised shares" option for the sale, on by default? This changes the state shape. *Recommended: yes.*
+6. **Fixes that don't change state.**
+   - "Try a 10b5-1 plan" only opens settings.
+   - "Add to the notice" and "Deny it" are admin actions.
+   - "Keep $9.00" dismisses the 409A warning.
+
+   Are these fixes? Where does a dismissal live? It isn't in state today.
+7. **Reset.** Should it return to the default example (How It Works sheet 4), or to the shared link the page was opened from (sheet 17E)?
+8. **Who owns two settings.** Who owns "Under the Social Security wage base" and "Additional Medicare"? Editor screen 5 shows them as participant estimates. Groups sheet 5 and the admin Tax panel show them as company payroll. *Recommended: `owner: 'admin'`.*
+
+## Before milestone 3 (Tax)
+
+10. **The "Aggregate" withholding method** appears in sheets 5 and 18B, but there's no rule for it. *Recommended: show it as Not modeled, or label it Next.*
+11. **Sell-to-cover and net exercise** (CLAUDE.md 7.10).
+    - Do the shares cover the price, the tax or both?
+    - Are shares rounded up to whole shares?
+    - Where does leftover cash go?
+
+## Before milestone 4 (Filings)
+
+12. **Earnings dates** (CLAUDE.md 7.10).
+    - Is the 10-Q filed 40 days after quarter end, or on May 3 as sheet 21E assumes?
+    - What counts as an "MNPI 8-K" date for the Item 402(x) check?
+13. **Proxy date.** What date places the proxy row on the timeline? The wireframes only say "Spring 2027".
+14. **Pre-clearance banner.** What severity and fix does the admin "Pre-clearance:" wording of `saleInBlackout` get?
+15. **Form 4 after leaving.** Should we model the rule that a matched trade can need a Form 4 for up to 6 months after leaving (sheet 14)? CLAUDE.md 7.5.3 doesn't mention it.
+
+## Before milestone 5 (Accounting)
+
+16. **Forfeiture estimate** (CLAUDE.md 7.10). Confirm the method: the rate compounds to each tranche's vest date, then is trued up at vest. That gives $9,461 of 2026 expense under IFRS 2 at 5%.
+17. **IFRS 2 fair value** (CLAUDE.md 7.10). Should IFRS 2 show a notice that every tranche uses one fair value?
+
+## Before milestone 6 (What-if)
+
+18. **Exercise after the window: input error or conflict?** content.json has both `scenarioTab.errors.afterWindow` and `banner.messages.exerciseAfterWindow`. *Recommended:* stage 2 checks only the baseline vesting schedule, and anything a what-if causes is a stage-7 conflict. That includes exercising 2,000 shares when only 1,666 are kept.
+19. **Fix date.** Which date does "Exercise 1,666 by Dec 30" write? The walkthrough and section 8 use Dec 1, 2027.
+20. **Change in control.** "Cash-out" and "Cancel" appear on the event card, but there are rules only for "Assumed". Build them, or show them as Not modeled?
+
+## Minor
+
+21. **Partial crossings.** Does "partial crossings show as Not modeled" (CLAUDE.md 7.4.3) mean the spread itself crosses the threshold? The engine can't see other wages.
+22. **Export and proxy preview.** "Export CSV" and "Preview the table row" appear in the wireframes, but sheet 16 lists both as Next. Leave them out of v1?

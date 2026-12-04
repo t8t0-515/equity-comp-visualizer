@@ -1,0 +1,280 @@
+{
+  "_about": "Expected outputs. Code is correct when it matches these. Seeded from CLAUDE.md section 8; the 2,083-share row comes from CLAUDE.md 7.4.5. Never edit an expected value to make a test pass: if one looks wrong, stop and raise it. 'changes' are state paths applied to the defaults, in the same shape as a fix.",
+  "scenarios": [
+    {
+      "id": "default",
+      "title": "Default example",
+      "source": "CLAUDE.md section 8",
+      "changes": {},
+      "events": [],
+      "expected": {
+        "expiration": "2036-01-15",
+        "cliffVest": { "date": "2027-01-15", "shares": 1000 },
+        "monthlyVestSizes": [83, 84],
+        "vestedOnExerciseDate": { "date": "2028-03-02", "shares": 2083 },
+        "spread": 30000,
+        "withheld": { "total": 8895, "federal": 6600, "socialSecurity": 1860, "medicare": 435 },
+        "employerFica": 2295,
+        "extraAtFiling": 3000,
+        "longTermGain": 14000,
+        "gainTax": 2632,
+        "netToParticipant": 29473,
+        "cashNeeded": 28895,
+        "costBasis": 50000,
+        "basis1099B": 20000,
+        "form4Due": { "grant": "2026-01-20", "exercise": "2028-03-06", "sale": "2029-04-12" },
+        "form144": { "required": true, "saleValue": 64000, "thresholdDollars": 50000 },
+        "blackoutConflict": {
+          "findingId": "saleInBlackout",
+          "level": "conflict",
+          "saleDate": "2029-04-10",
+          "blackoutStart": "2029-03-15",
+          "blackoutEnd": "2029-04-25",
+          "fix": { "plan.sale.date": "2029-04-26" }
+        },
+        "w2By": "2029-01-31",
+        "form1099BBy": "2030-02-15",
+        "expectedTermYears": 6.08,
+        "fairValuePerOption": 4.55,
+        "totalExpense": 18200,
+        "quarterlyExpense": { "2026Q1": 947, "2027Q2": 1133, "2027Q4": 1146, "2030Q1": 174 },
+        "quarterCount": 17,
+        "quarterlyExpenseSum": 18200,
+        "gradedExpense2027Q2": 1258,
+        "deferredTax2027Q4": 241,
+        "exerciseEntries": {
+          "equity": { "debit": { "cash": 20000, "apicStockOptions": 9100 }, "credit": { "commonStockAndApic": 29100 } },
+          "tax": { "debit": { "incomeTaxesPayable": 6300 }, "credit": { "deferredTaxAsset": 1911, "incomeTaxExpense": 4389 } }
+        },
+        "floorCheck": { "date": "2027-03-15", "recognized": 5305.30, "straightLine": 5281.86 }
+      }
+    },
+    {
+      "id": "afterBlackoutFix",
+      "title": "Default after the blackout fix",
+      "source": "CLAUDE.md section 8",
+      "changes": { "plan.sale.date": "2029-04-26" },
+      "events": [],
+      "expected": {
+        "form4Due": { "sale": "2029-04-30" },
+        "findings": { "saleInBlackout": false }
+      }
+    },
+    {
+      "id": "termination",
+      "title": "Termination without cause, Oct 1, 2027",
+      "source": "CLAUDE.md section 8",
+      "changes": {},
+      "events": [{ "id": "e1", "type": "termination", "date": "2027-10-01", "reason": "withoutCause" }],
+      "expected": {
+        "kept": 1666,
+        "forfeited": 2334,
+        "windowCloses": "2027-12-30",
+        "affiliateUntil": "2028-01-01",
+        "bookedToDate": 7773,
+        "vestedValue": 7580,
+        "reversal": 193,
+        "deferredTaxReversal": 40,
+        "deferredTaxBalance": { "before": 1632, "after": 1592 }
+      }
+    },
+    {
+      "id": "terminationThenExpire",
+      "title": "Termination, then the 1,666 vested options expire unexercised",
+      "source": "CLAUDE.md section 8",
+      "changes": { "plan.exercise.enabled": false, "plan.sale.enabled": false },
+      "events": [{ "id": "e1", "type": "termination", "date": "2027-10-01", "reason": "withoutCause" }],
+      "expected": {
+        "dtaWriteOff": 1592,
+        "expenseReversalOnExpiry": 0
+      }
+    },
+    {
+      "id": "terminationExerciseDec1",
+      "title": "Termination Oct 1, 2027; exercise 1,666 on Dec 1, 2027; sell 1,666 at $32 on Apr 10, 2029",
+      "source": "CLAUDE.md section 8",
+      "changes": {
+        "plan.exercise.date": "2027-12-01",
+        "plan.exercise.shares": 1666,
+        "plan.sale.shares": 1666
+      },
+      "events": [{ "id": "e1", "type": "termination", "date": "2027-10-01", "reason": "withoutCause" }],
+      "expected": {
+        "income": 24990,
+        "withheld": { "total": 7409, "federal": 5498, "socialSecurity": 1549, "medicare": 362 },
+        "employerFica": 1911,
+        "cashNeeded": 24069,
+        "extraAtFiling": 2499,
+        "longTermGain": 11662,
+        "gainTax": 2192,
+        "netToParticipant": 24552,
+        "excessTaxBenefit": 3656,
+        "w2": { "taxYear": 2027, "by": "2028-01-31" }
+      }
+    },
+    {
+      "id": "changeInControl",
+      "title": "Change in control Jun 1, 2027, assumed, double trigger 12 months",
+      "source": "CLAUDE.md section 8",
+      "changes": {},
+      "events": [{ "id": "e1", "type": "changeInControl", "date": "2027-06-01", "treatment": "assumed", "dealPrice": 30 }],
+      "expected": {
+        "bookedBeforeClosing": 6254,
+        "form4CodeD": { "code": "D", "due": "2027-06-03" }
+      }
+    },
+    {
+      "id": "changeInControlLetGoSep1",
+      "title": "Change in control Jun 1, 2027, then let go without cause Sep 1, 2027",
+      "source": "CLAUDE.md section 8",
+      "changes": {},
+      "events": [
+        { "id": "e1", "type": "changeInControl", "date": "2027-06-01", "treatment": "assumed", "dealPrice": 30 },
+        { "id": "e2", "type": "termination", "date": "2027-09-01", "reason": "withoutCause" }
+      ],
+      "expected": {
+        "vested": 1583,
+        "accelerated": 2417,
+        "forfeited": 0,
+        "windowCloses": "2027-11-30"
+      }
+    },
+    {
+      "id": "changeInControlLetGoAug1",
+      "title": "Change in control Jun 1, 2027, then let go without cause Aug 1, 2028",
+      "source": "CLAUDE.md section 8",
+      "changes": {},
+      "events": [
+        { "id": "e1", "type": "changeInControl", "date": "2027-06-01", "treatment": "assumed", "dealPrice": 30 },
+        { "id": "e2", "type": "termination", "date": "2028-08-01", "reason": "withoutCause" }
+      ],
+      "expected": {
+        "vested": 2500,
+        "accelerated": 0,
+        "forfeited": 1500,
+        "windowCloses": "2028-10-30",
+        "warning": { "findingId": "unexercisedWillLapse", "level": "warning", "count": 500 }
+      }
+    },
+    {
+      "id": "sameDaySale",
+      "title": "Same-day sale at $25 on Mar 2, 2028",
+      "source": "CLAUDE.md section 8",
+      "changes": {
+        "plan.exercise.method": "sameDaySale",
+        "plan.sale.date": "2028-03-02",
+        "plan.sale.price": 25
+      },
+      "events": [],
+      "expected": {
+        "proceeds": 50000,
+        "netToParticipant": 18105,
+        "cashNeeded": 0,
+        "form144": { "required": false, "saleValue": 50000 },
+        "form4": { "codes": ["M", "S"], "due": "2028-03-06" },
+        "form1099BBy": "2029-02-15"
+      }
+    },
+    {
+      "id": "shortTermSale",
+      "title": "Sale Nov 1, 2028 at $32 (short-term)",
+      "source": "CLAUDE.md section 8",
+      "changes": { "plan.sale.date": "2028-11-01" },
+      "events": [],
+      "expected": {
+        "shortTermGainTax": 5012,
+        "netToParticipant": 27093,
+        "longTermFrom": "2029-03-03",
+        "longTermSaving": 2380
+      }
+    },
+    {
+      "id": "saleAt18",
+      "title": "Sale Apr 26, 2029 at $18",
+      "source": "CLAUDE.md section 8",
+      "changes": { "plan.sale.date": "2029-04-26", "plan.sale.price": 18 },
+      "events": [],
+      "expected": {
+        "proceeds": 36000,
+        "netToParticipant": 4105,
+        "longTermLoss": 14000,
+        "apparentGainOn1099B": 16000
+      }
+    },
+    {
+      "id": "nonEmployeeDirector",
+      "title": "Non-employee director",
+      "source": "CLAUDE.md section 8",
+      "changes": { "holder.type": "director" },
+      "events": [],
+      "expected": {
+        "nonemployeeComp1099NEC": 30000,
+        "withheld": { "total": 0 },
+        "form1099NECBy": "2029-01-31"
+      }
+    },
+    {
+      "id": "tenb51AdoptedDec8",
+      "title": "10b5-1 plan adopted Dec 8, 2028",
+      "source": "CLAUDE.md section 8",
+      "changes": { "settings.filings.tenb51.enabled": true, "settings.filings.tenb51.adoptionDate": "2028-12-08" },
+      "events": [],
+      "expected": {
+        "coolingOffThrough": "2029-03-08"
+      }
+    },
+    {
+      "id": "tenb51AdoptedMar1",
+      "title": "10b5-1 plan adopted Mar 1, 2029",
+      "source": "CLAUDE.md section 8",
+      "changes": { "settings.filings.tenb51.enabled": true, "settings.filings.tenb51.adoptionDate": "2029-03-01" },
+      "events": [],
+      "expected": {
+        "coolingOffThrough": "2029-05-30",
+        "firstSaleDate": "2029-05-31"
+      }
+    },
+    {
+      "id": "discountedOption",
+      "title": "Exercise price $9.00, FMV at grant $10.00",
+      "source": "CLAUDE.md section 8",
+      "changes": { "grant.strike": 9 },
+      "events": [],
+      "expected": {
+        "finding": { "findingId": "discountedOption", "level": "warning" }
+      }
+    },
+    {
+      "id": "exercise2083",
+      "title": "Exercise and sell all 2,083 vested options; sale moved to May 1, 2029",
+      "source": "CLAUDE.md 7.4.5 (Settings editor screens 2 and 4)",
+      "changes": {
+        "plan.exercise.shares": 2083,
+        "plan.sale.shares": 2083,
+        "plan.sale.date": "2029-05-01"
+      },
+      "events": [],
+      "expected": {
+        "spread": 31245,
+        "withheld": { "total": 9264, "federal": 6874, "socialSecurity": 1937, "medicare": 453 },
+        "federalAtBracket": 9998,
+        "extraAtFiling": 3124
+      }
+    }
+  ],
+  "edgeCases": [
+    { "id": "terminationOnVestDate", "title": "A termination on a vest date", "expected": null },
+    { "id": "grantJan31", "title": "A grant on Jan 31, so monthly vests clamp to the end of the month", "expected": null },
+    { "id": "exerciseFeb29", "title": "An exercise on Feb 29, for the holding period", "expected": null },
+    { "id": "form4AcrossWeekendHoliday", "title": "A Form 4 due date that crosses a holiday that falls on a weekend", "expected": null },
+    { "id": "saleExactly50000", "title": "A sale of exactly $50,000", "expected": null },
+    { "id": "sale50001", "title": "A sale of $50,001", "expected": null },
+    { "id": "cicAndTerminationSameDay", "title": "A change in control and a termination on the same day", "expected": null },
+    { "id": "exerciseOnWindowClose", "title": "An exercise on the window's close date", "expected": null },
+    { "id": "shortTermLoss", "title": "A short-term loss", "expected": null },
+    { "id": "cliffZero", "title": "A cliff of 0 months", "expected": null },
+    { "id": "allAtOnce", "title": "Vesting all at once", "expected": null },
+    { "id": "ifrs2Estimate5", "title": "IFRS 2 with a 5% forfeiture estimate", "expected": null },
+    { "id": "yearWithNoFile", "title": "A year with no reference file", "expected": null }
+  ]
+}
