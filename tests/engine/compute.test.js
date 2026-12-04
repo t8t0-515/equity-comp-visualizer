@@ -140,3 +140,21 @@ describe('10b5-1', () => {
     expect(f.fix.change).toEqual({ 'plan.sale.date': '2029-05-31' });
   });
 });
+
+describe('edge cases from CLAUDE.md section 8', () => {
+  const term = [{ id: 'e1', type: 'termination', date: '2027-10-01', reason: 'withoutCause' }];
+
+  it('allows an exercise on the window close date, and not the day after (7.2.4)', () => {
+    const on = run({ 'plan.exercise.date': '2027-12-30', 'plan.exercise.shares': 1666, 'plan.sale.shares': 1666 }, term);
+    expect(ids(on, 'conflict')).not.toContain('exerciseAfterWindow');
+    const after = run({ 'plan.exercise.date': '2027-12-31', 'plan.exercise.shares': 1666, 'plan.sale.shares': 1666 }, term);
+    expect(ids(after, 'conflict')).toContain('exerciseAfterWindow');
+  });
+
+  it('has no tax on a short-term loss', () => {
+    // Exercise 2,000 at $25 on Mar 2, 2028; sell Nov 1, 2028 at $20: a $10,000 short-term loss.
+    const r = run({ 'plan.sale.date': '2028-11-01', 'plan.sale.price': 20 });
+    expect(r.tax.sale).toMatchObject({ longTerm: false, gain: -10000, capitalLoss: 10000, gainTax: { total: 0 } });
+    expect(r.tax.cash.net).toBe(40000 - 20000 - 8895 - 3000);
+  });
+});
