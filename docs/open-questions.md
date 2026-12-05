@@ -1,18 +1,6 @@
 # Open questions
 
-These questions came from comparing CLAUDE.md with the docs. Each one is settled before the milestone it blocks. A settled answer moves into CLAUDE.md section 7, and its item is deleted from here. Items 1–4 and 9 were settled on Dec 4, 2026.
-
-## Before milestone 2 (state and URL)
-
-5. **Shares sold following shares exercised** (CLAUDE.md 7.10). Add an "All exercised shares" option for the sale, on by default? This changes the state shape. *Recommended: yes.*
-6. **Fixes that don't change state.**
-   - "Try a 10b5-1 plan" only opens settings.
-   - "Add to the notice" and "Deny it" are admin actions.
-   - "Keep $9.00" dismisses the 409A warning.
-
-   Are these fixes? Where does a dismissal live? It isn't in state today.
-7. **Reset.** Should it return to the default example (How It Works sheet 4), or to the shared link the page was opened from (sheet 17E)?
-8. **Who owns two settings.** Who owns "Under the Social Security wage base" and "Additional Medicare"? Editor screen 5 shows them as participant estimates. Groups sheet 5 and the admin Tax panel show them as company payroll. *Recommended: `owner: 'admin'`.*
+These questions came from comparing CLAUDE.md with the docs. Each one is settled before the milestone it blocks. A settled answer moves into CLAUDE.md section 7, and its item is deleted from here. Items 1–9 were settled on Dec 4, 2026. Items 5–8 are now CLAUDE.md 7.11, so nothing blocks milestone 2.
 
 ## Before milestone 3 (Tax)
 

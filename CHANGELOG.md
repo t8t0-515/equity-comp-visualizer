@@ -10,6 +10,12 @@
   - Straight-line with an estimate is Not modeled until 7.10.5 is settled.
 
 - **Edge cases:** all 13 from section 8 are in the answer key with confirmed values, plus a $50,000.40 sale and the all-at-once schedule with the default exercise (an input error).
+- **Milestone 2 blockers settled** (CLAUDE.md 7.11, open questions 5–8):
+  - The sale follows the exercise by default (`plan.sale.allExercised`).
+  - Banner buttons that don't change state are `open` actions or dismissals (`ui.dismissed`).
+  - Reset returns to the default example.
+  - The wage-base, Additional Medicare and over-$1M settings are admin-owned.
+  - Version 1 of the state shape is fixed at the first deploy. `defaults.js` and the engine pick up the two new fields in milestone 2.
 - **Conventions settled** (CLAUDE.md section 7):
   - Years to vest = days ÷ 365 everywhere (7.6.2). The wireframe's IFRS 2 figure of $9,461 is listed in 7.9.
   - A weekend or holiday transaction counts the next business day as day 1 (7.2.6).

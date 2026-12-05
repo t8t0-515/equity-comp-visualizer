@@ -127,6 +127,7 @@ Each stage reads only what earlier stages produced.
   - Notices: `details.topics.{id}`.
   - Input errors: `scenarioTab.errors.{id}`.
 - A fix is always a change to state, never to a result. Applying it reruns all eight stages.
+- A banner button that doesn't change state isn't a fix. It's either `{ kind: 'open', … }`, which opens the Settings editor at a field, or a dismissal, which writes to `ui.dismissed` (7.11.2).
 - Undo restores the previous state exactly.
 - `inputError`, `modelError` and `notModeled` never show a number for the affected item or lens. A wrong number does more harm than a missing one.
 
@@ -175,7 +176,7 @@ Each stage reads only what earlier stages produced.
 
 ### View, focus and lenses never change a number
 
-`state.ui` holds the view, the open lenses, the lens in focus and the selection. The engine ignores `ui`. Components read it to pick wording and panels.
+`state.ui` holds the view, the open lenses, the lens in focus, the selection and the dismissed warnings. The engine ignores `ui`. Components read it to pick wording and panels.
 
 ---
 
@@ -240,7 +241,7 @@ export const defaults = {
              rounding: 'cumulativeFloor' },   // cumulativeFloor | roundEachSettleLast
   plan: {
     exercise: { enabled: true, date: '2028-03-02', shares: 2000, fmv: 25.00, method: 'cash' },  // cash | sellToCover | sameDaySale | netExercise
-    sale:     { enabled: true, date: '2029-04-10', shares: 2000, price: 32.00 },
+    sale:     { enabled: true, date: '2029-04-10', allExercised: true, shares: 2000, price: 32.00 },  // shares is used only when allExercised is off
   },
   holder:  { type: 'employee', country: 'US' },   // employee | director | consultant
   company: { type: 'public', fiscalYearEnd: '12-31' },
@@ -258,7 +259,7 @@ export const defaults = {
               extendWindow: null, acceleration: { type: 'double', windowMonths: 12 }, showBaseline: true },
   },
   events: [],   // e.g. { id: 'e1', type: 'termination', date: '2027-10-01', reason: 'withoutCause' }
-  ui: { view: 'participant', lenses: ['tax'], focus: 'tax', selection: null },
+  ui: { view: 'participant', lenses: ['tax'], focus: 'tax', selection: null, dismissed: [] },
 };
 ```
 
@@ -287,6 +288,7 @@ export const defaults = {
 - A link with an older `version` runs through `migrations.js`.
 - An unknown version resets to the defaults with a notice.
 - Any change to the shape of state bumps `STATE_VERSION` and adds a migration.
+- Version 1 is fixed at the first deploy, not before. No share link exists until the site is published, so changes to the shape before then edit version 1 directly, with no migration. `plan.sale.allExercised` and `ui.dismissed` were added this way.
 
 ---
 
@@ -506,11 +508,30 @@ One severity also differs. The rules doc lists "withholding below the estimated 
    - Decide where the leftover cash goes.
 2. **Earnings report dates.** Cooling-off and the Item 402(x) check need 10-Q and 10-K filing dates.
    - Proposal: the large accelerated filer deadlines (10-Q 40 days, 10-K 60 days after period end), editable in Filings settings.
-3. **Shares sold following shares exercised.** Today they're separate numbers, so raising the exercise leaves the sale behind. Proposal: an "All exercised shares" option for the sale, on by default. This would change the state shape.
+3. *Settled Dec 4, 2026: see 7.11.1. The number is kept so references to 7.10.4 and 7.10.5 stay valid.*
 4. **IFRS 2 and one fair value.** IFRS 2 values each tranche on its own expected term, and the simplified expected term is SEC guidance. Version 1 uses one fair value for every tranche. Decide whether to show a notice under IFRS 2 saying so.
 5. **Straight-line with an estimate.** US GAAP allows straight-line attribution with estimated forfeitures, but 7.6.12 sets the estimate per tranche. Decide how the estimate applies to a single straight line (for example, the award's expected cost recognized straight-line, trued up at each vest), and whether the 7.6.4 floor still applies.
 
 Everything else open is listed in `docs/open-questions.md`, each with the milestone it blocks.
+
+### 7.11 Scenario and editing
+
+1. **The sale follows the exercise.**
+   - `plan.sale.allExercised` is on by default. While it's on, the sale is every share still held from the exercise. Stage 4 calculates that number, and it's never stored.
+   - "Held" means after any shares sold or withheld at exercise. Today that's every share exercised. Sell-to-cover and net exercise (7.10.1) will make it fewer.
+   - Turning it off uses `plan.sale.shares`, the reader's own number, which was kept while the setting was on. The `tooManySold` check applies only then.
+   - Same-day sale forces it on.
+2. **Buttons that don't change state.**
+   - "Try a 10b5-1 plan" is `{ kind: 'open', group: 'fil', field: 'settings.filings.tenb51.enabled' }`. It opens the Settings editor at that field, and the impact preview shows the effect. The tool doesn't pick an adoption date.
+   - "Add to the notice" is an admin task outside the model. It shows dimmed with the "Next" label.
+   - "Deny it" stays in the admin text only, with no button. "Suggest {date}" shows what happens.
+   - "Keep {strike}" dismisses the warning. It adds `'{id}:{values as JSON}'` to `ui.dismissed`, which is saved in the URL. If the values change, the key no longer matches and the warning shows again, so nothing has to clean up old keys.
+   - Only warnings can be dismissed, never conflicts. The engine still produces the finding. Details shows it as one line with "Show again". Dismissing is one Undo step.
+3. **Reset** returns to the default example (How It Works sheet 4) in one Undo step. It keeps `ui.view`. It doesn't return to the shared link the page was opened from: the address bar history and Undo cover that.
+4. **Owner of the withholding settings.**
+   - `underSSWageBase`, `additionalMedicare` and `over1M` are `owner: 'admin'`. They decide withholding, which depends on wages this employer has paid during the year (IRC §3102(f) for Additional Medicare).
+   - What the participant actually owes in Additional Medicare depends on filing status and is settled on the return. That would be a separate participant setting, and it isn't in version 1.
+   - Editor screen 5 shows these settings as participant estimates. Follow this item, not the screen.
 
 ---
 
