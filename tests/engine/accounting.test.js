@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { defaults } from '../../src/state/defaults.js';
-import { vestingSchedule } from '../../src/engine/vesting.js';
+import { vestedOn, vestingSchedule } from '../../src/engine/vesting.js';
 import {
   baselineCurve,
   daysBetween,
@@ -134,5 +134,45 @@ describe('exerciseAccounting (CLAUDE.md 7.6.9)', () => {
   it('sends the excess to equity under IFRS 2, and flags a shortfall', () => {
     expect(exerciseAccounting({ shares: 2000, perOption: 4.55, exerciseCost: 20000, deduction: 30000, corporateRate: 0.21, standard: 'ifrs2' }).excessTo).toBe('equity');
     expect(exerciseAccounting({ shares: 2000, perOption: 4.55, exerciseCost: 20000, deduction: 2000, corporateRate: 0.21, standard: 'usgaap' }).kind).toBe('shortfall');
+  });
+});
+
+describe('forfeitures estimated, IFRS 2 at 5% (CLAUDE.md 7.6.12)', () => {
+  const estimated = baselineCurve({ ...base, attribution: 'graded', forfeitureRate: 0.05 });
+  const rows = expenseByQuarter({ curve: estimated, quarters, corporateRate: 0.21 });
+  const year = (y) => rows.filter((r) => r.fiscalYear === y).reduce((s, r) => s + r.expense, 0);
+
+  it('books $9,460 in 2026, against $10,310 graded with no estimate', () => {
+    expect(year(2026)).toBe(9460);
+    const plain = expenseByQuarter({ curve: graded, quarters, corporateRate: 0.21 });
+    expect(plain.filter((r) => r.fiscalYear === 2026).reduce((s, r) => s + r.expense, 0)).toBe(10310);
+  });
+
+  it('scales the cliff tranche by 0.95^(365/365) until it vests', () => {
+    // At the start of Jan 14, 2027 the cliff tranche is 364/365 through its period.
+    const cliffOnly = { ...schedule, tranches: [schedule.tranches[0]] };
+    const c = baselineCurve({ ...base, schedule: cliffOnly, attribution: 'graded', forfeitureRate: 0.05 });
+    expect(c('2027-01-14')).toBeCloseTo(4550 * 0.95 * (364 / 365), 9);
+  });
+
+  it('trues the cliff tranche up to its full cost on the vest date', () => {
+    const cliffOnly = { ...schedule, tranches: [schedule.tranches[0]] };
+    const c = baselineCurve({ ...base, schedule: cliffOnly, attribution: 'graded', forfeitureRate: 0.05 });
+    expect(c('2027-01-15')).toBe(4550);
+  });
+
+  it('ends at exactly options × fair value when nothing is forfeited', () => {
+    expect(rows.reduce((s, r) => s + r.expense, 0)).toBe(18200);
+    expect(estimated('2030-01-15')).toBeCloseTo(18200, 6);
+  });
+
+  it('never falls below the vested value', () => {
+    for (let d = '2026-01-16'; d <= '2030-01-15'; d = addCalendarDays(d, 1)) {
+      expect(estimated(d) + 1e-9).toBeGreaterThanOrEqual(vestedOn(schedule, d) * 4.55);
+    }
+  });
+
+  it('is only defined with graded attribution', () => {
+    expect(() => baselineCurve({ ...base, attribution: 'straight', forfeitureRate: 0.05 })).toThrow();
   });
 });

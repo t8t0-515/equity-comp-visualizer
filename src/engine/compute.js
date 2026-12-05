@@ -248,17 +248,19 @@ function computeAccounting({ working, schedule, outcome, tx, tax, findings }) {
     findings.push(notModeled(fv.reason, ['accounting']));
     return { status: 'notModeled', reasons: [fv.reason] };
   }
-  if (a.forfeitures === 'estimate') {
-    // The estimate method is open question 16.
-    findings.push(notModeled('forfeitureEstimate', ['accounting'], { rate: a.forfeitureRate }));
-    return { status: 'notModeled', reasons: ['forfeitureEstimate'], fairValue: fv };
+  const estimate = a.forfeitures === 'estimate' ? a.forfeitureRate : null;
+  if (estimate != null && a.attribution === 'straight') {
+    // Straight-line with an estimate isn't defined yet (CLAUDE.md 7.10.5).
+    findings.push(notModeled('straightLineEstimate', ['accounting'], { rate: estimate }));
+    return { status: 'notModeled', reasons: ['straightLineEstimate'], fairValue: fv };
   }
 
   const grantDate = working.grant.date;
   const perOption = fv.perOption;
+  // With an estimate only graded is defined, so there's no straight-line compare.
   const curves = {
-    straight: baselineCurve({ grantDate, schedule, perOption, attribution: 'straight' }),
-    graded: baselineCurve({ grantDate, schedule, perOption, attribution: 'graded' }),
+    graded: baselineCurve({ grantDate, schedule, perOption, attribution: 'graded', forfeitureRate: estimate }),
+    ...(estimate == null ? { straight: baselineCurve({ grantDate, schedule, perOption, attribution: 'straight' }) } : {}),
   };
   const lastVest = schedule.tranches.at(-1).date;
   const cic = outcome.changeInControl;
@@ -285,7 +287,7 @@ function computeAccounting({ working, schedule, outcome, tx, tax, findings }) {
 
   const quarters = fiscalQuarters(working.company.fiscalYearEnd, grantDate, endDate);
   const byAttribution = {};
-  for (const name of ['straight', 'graded']) {
+  for (const name of Object.keys(curves)) {
     const curve = shape(curves[name]);
     const r =
       !cic && outcome.lastDay
@@ -334,7 +336,9 @@ function computeAccounting({ working, schedule, outcome, tx, tax, findings }) {
     fairValue: fv,
     serviceEnds: lastVest,
     quarters: chosen.quarters,
-    compare: byAttribution[a.attribution === 'straight' ? 'graded' : 'straight'].quarters,
+    forfeitures: a.forfeitures,
+    forfeitureRate: estimate,
+    compare: byAttribution[a.attribution === 'straight' ? 'graded' : 'straight']?.quarters ?? null,
     reversal,
     bookedBeforeClosing: beforeClosing,
     exercise,

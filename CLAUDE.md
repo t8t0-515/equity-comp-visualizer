@@ -427,6 +427,12 @@ These are the judgment calls. Each one is decided here so the engine, the tests 
     - The target's expense stops at closing.
     - The acquirer's cost uses its own fair value under ASC 805-30-30-9 to 30-13. The tool flags this as Not modeled and shows no amount.
     - Acceleration under the original terms is not a modification.
+12. **Forfeitures estimated** (required under IFRS 2, a choice under US GAAP):
+    - Each tranche's expected cost = shares × fair value × (1 − annual rate)^(years to vest), with years to vest per 7.6.2. It's expensed by day over the tranche's own period, as in graded attribution (7.6.5).
+    - When a tranche vests, it's trued up to actual: from the start of its vest date it carries its full cost.
+    - On a termination, unvested tranches are trued up to zero, so the reversal is cumulative cost recognized − (vested options × fair value), as in 7.6.7.
+    - With the defaults under IFRS 2 at 5%: 2026 expense $9,460, against $10,310 graded with no estimate and $4,372 straight-line.
+    - Straight-line attribution with an estimate isn't defined yet (7.10.5) and shows Not modeled.
 
 ### 7.7 Events
 
@@ -500,9 +506,9 @@ One severity also differs. The rules doc lists "withholding below the estimated 
    - Decide where the leftover cash goes.
 2. **Earnings report dates.** Cooling-off and the Item 402(x) check need 10-Q and 10-K filing dates.
    - Proposal: the large accelerated filer deadlines (10-Q 40 days, 10-K 60 days after period end), editable in Filings settings.
-3. **Forfeiture estimate method.** The Settings editor wireframes assume the annual rate compounds to each tranche's vest date, `(1 − rate)^(years to vest)`, and that each tranche is trued up to actual when it vests. That gives 2026 expense of $9,460 under IFRS 2 at 5% (years to vest per 7.6.2; the wireframe's $9,461 is listed in 7.9), against $4,372 straight-line. Confirm the method, including the true-up, before the Accounting lens.
-4. **Shares sold following shares exercised.** Today they're separate numbers, so raising the exercise leaves the sale behind. Proposal: an "All exercised shares" option for the sale, on by default. This would change the state shape.
-5. **IFRS 2 and one fair value.** IFRS 2 values each tranche on its own expected term, and the simplified expected term is SEC guidance. Version 1 uses one fair value for every tranche. Decide whether to show a notice under IFRS 2 saying so.
+3. **Shares sold following shares exercised.** Today they're separate numbers, so raising the exercise leaves the sale behind. Proposal: an "All exercised shares" option for the sale, on by default. This would change the state shape.
+4. **IFRS 2 and one fair value.** IFRS 2 values each tranche on its own expected term, and the simplified expected term is SEC guidance. Version 1 uses one fair value for every tranche. Decide whether to show a notice under IFRS 2 saying so.
+5. **Straight-line with an estimate.** US GAAP allows straight-line attribution with estimated forfeitures, but 7.6.12 sets the estimate per tranche. Decide how the estimate applies to a single straight line (for example, the award's expected cost recognized straight-line, trued up at each vest), and whether the 7.6.4 floor still applies.
 
 Everything else open is listed in `docs/open-questions.md`, each with the milestone it blocks.
 

@@ -2,7 +2,12 @@
 
 ## Milestone 1: engine (in progress, Dec 4, 2026)
 
-`compute(state)` runs all eight stages and reproduces every figure in CLAUDE.md section 8, including the edge cases. `npm test`: 444 passed, 1 todo. The todo is the IFRS 2 2026 expense ($9,460), which waits on the forfeiture estimate method (7.10.3).
+`compute(state)` runs all eight stages and reproduces every figure in CLAUDE.md section 8, including the edge cases. `npm test`: 453 passed, none pending.
+
+- **Forfeitures estimated** (CLAUDE.md 7.6.12):
+  - Each tranche's expected cost compounds (1 − rate)^(days ÷ 365) to its vest date, and the tranche is trued up to actual at vest.
+  - IFRS 2 at 5% books $9,460 in 2026.
+  - Straight-line with an estimate is Not modeled until 7.10.5 is settled.
 
 - **Edge cases:** all 13 from section 8 are in the answer key with confirmed values, plus a $50,000.40 sale and the all-at-once schedule with the default exercise (an input error).
 - **Conventions settled** (CLAUDE.md section 7):
@@ -43,14 +48,13 @@
   - `state/changes.js` (`applyChanges` for dotted paths, which fixes, the draft and the answer key all use).
 - **Not modeled until decided** (shown with no numbers):
   - Sell-to-cover and net exercise.
-  - The forfeiture estimate, so IFRS 2 accounting.
+  - Straight-line with an estimated forfeiture rate.
   - Cash-out and cancel deals.
   - Other event types.
   - The "aggregate" withholding method.
   - Spreads that cross $1M or $200,000.
 - **No fix yet:** `exerciseAfterWindow` and `unexercisedWillLapse` have no fix, because the fix date is open question 19.
-- **Content added:** `states.notModeledItems.forfeitureEstimate`. It's the one Not-modeled id the answer key raises.
-- **Missing content keys:** other Not-modeled ids have no content.json entry yet: `sellToCover`, `netExercise`, `eventNotBuilt`, `cicTreatment`, `sameDaySaleDate`, `crossesOver1M`, `crossesAdditionalMedicare`, `aggregateWithholding`, `windowExtension`, `cliffPercent` and `roundEachSettleLast`. None of them appears in an answer-key scenario. Their wording is for milestone 2 onward.
+- **Missing content keys:** some Not-modeled ids have no content.json entry yet: `straightLineEstimate`, `sellToCover`, `netExercise`, `eventNotBuilt`, `cicTreatment`, `sameDaySaleDate`, `crossesOver1M`, `crossesAdditionalMedicare`, `aggregateWithholding`, `windowExtension`, `cliffPercent` and `roundEachSettleLast`. None of them appears in an answer-key scenario. Their wording is for milestone 2 onward.
 - **Provisional 10-Q and 10-K dates:** cooling-off uses the 7.10 proposal (40 and 60 days), marked provisional in `rules/filingRules.js`.
 
 ## Milestone 0: setup (Dec 4, 2026)

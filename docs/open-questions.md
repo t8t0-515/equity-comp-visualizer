@@ -33,7 +33,6 @@ These questions came from comparing CLAUDE.md with the docs. Each one is settled
 
 ## Before milestone 5 (Accounting)
 
-16. **Forfeiture estimate** (CLAUDE.md 7.10). Confirm the method: the rate compounds to each tranche's vest date, then is trued up at vest. That gives $9,460 of 2026 expense under IFRS 2 at 5% (the year length is settled in CLAUDE.md 7.6.2).
 17. **IFRS 2 fair value** (CLAUDE.md 7.10). Should IFRS 2 show a notice that every tranche uses one fair value?
 
 ## Before milestone 6 (What-if)
@@ -59,8 +58,11 @@ These questions came from comparing CLAUDE.md with the docs. Each one is settled
 34. **New engine files.** `engine/validation.js` and `state/changes.js` aren't in the CLAUDE.md section 5 list. Add them there, or fold them into `compute.js` and `useAppState.js`?
 31. **Cooling-off report dates are provisional.** `rules/filingRules.js` uses the 7.10 proposal (10-Q 40 days, 10-K 60 days). The two section 8 cooling-off rows pass with it. Settles with question 12.
 
+35. **Straight-line with an estimate** (CLAUDE.md 7.10.5). How does a per-tranche estimate apply to straight-line attribution under US GAAP, and does the floor still apply? Not modeled until settled.
+
 ## Settled
 
+- **16. Forfeiture estimate:** the rate compounds to each tranche's vest date (days ÷ 365), trued up to actual at vest (CLAUDE.md 7.6.12). IFRS 2 2026 expense at 5% is $9,460.
 - **27. Year length for years to vest:** days ÷ 365 everywhere (CLAUDE.md 7.6.2). IFRS 2 2026 expense is $9,460; the wireframe's $9,461 is in 7.9.
 
 ## Minor

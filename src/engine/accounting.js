@@ -8,6 +8,7 @@
 import { differenceInCalendarDays, parseISO } from 'date-fns';
 import { addCalendarDays } from '../lib/dates.js';
 import { cents, dollars } from '../lib/money.js';
+import { DAYS_PER_YEAR } from './valuation.js';
 import { vestedOn } from './vesting.js';
 
 export const daysBetween = (from, to) => differenceInCalendarDays(parseISO(to), parseISO(from));
@@ -17,20 +18,32 @@ const clamp01 = (x) => Math.min(1, Math.max(0, x));
 /**
  * The baseline cumulative-cost curve, unrounded, before any what-if.
  * attribution: 'straight' (with the ASC 718-10-35-8 floor) or 'graded'.
+ * forfeitureRate: null for forfeitures as they occur; an annual rate for an
+ * estimate (7.6.12), graded only. Each unvested tranche's cost is scaled by
+ * (1 − rate)^(years to vest); from the start of its vest date it is trued up
+ * to its full cost.
  */
-export function baselineCurve({ grantDate, schedule, perOption, attribution }) {
+export function baselineCurve({ grantDate, schedule, perOption, attribution, forfeitureRate = null }) {
   const lastVest = schedule.tranches.at(-1).date;
   const serviceDays = daysBetween(grantDate, lastVest);
   const total = schedule.tranches.reduce((sum, t) => sum + t.shares, 0) * perOption;
 
   if (attribution === 'graded') {
-    const tranches = schedule.tranches.map((t) => ({ cost: t.shares * perOption, days: daysBetween(grantDate, t.date) }));
+    const tranches = schedule.tranches.map((t) => {
+      const days = daysBetween(grantDate, t.date);
+      const survival = forfeitureRate == null ? 1 : (1 - forfeitureRate) ** (Math.max(days, 0) / DAYS_PER_YEAR);
+      return { cost: t.shares * perOption, date: t.date, days, expected: t.shares * perOption * survival };
+    });
     return (d) => {
       const elapsed = daysBetween(grantDate, d);
       if (elapsed <= 0) return 0;
-      return tranches.reduce((sum, t) => sum + t.cost * (t.days <= 0 ? 1 : clamp01(elapsed / t.days)), 0);
+      return tranches.reduce((sum, t) => {
+        if (t.days <= 0 || d >= t.date) return sum + t.cost; // vested: actual (trued up)
+        return sum + t.expected * clamp01(elapsed / t.days);
+      }, 0);
     };
   }
+  if (forfeitureRate != null) throw new Error('A forfeiture estimate needs graded attribution (CLAUDE.md 7.6.12)');
 
   return (d) => {
     const elapsed = daysBetween(grantDate, d);

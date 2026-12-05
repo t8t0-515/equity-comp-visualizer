@@ -80,9 +80,19 @@ describe('stage 3: locks', () => {
     const r = compute(state);
     expect(ids(r, 'locked')).toEqual(['ifrs2Graded', 'ifrs2Estimate']);
     expect(state.settings.accounting.attribution).toBe('straight');
-    // The estimate method is open question 16, so accounting is not modeled.
+    expect(r.accounting).toMatchObject({ status: 'ok', attribution: 'graded', forfeitures: 'estimate', forfeitureRate: 0.05, compare: null });
+    expect(ids(r, 'notModeled')).toEqual([]);
+  });
+
+  it("brings back the reader's own choices when IFRS 2 is switched off", () => {
+    const r = compute(defaults);
+    expect(r.accounting).toMatchObject({ attribution: 'straight', forfeitures: 'asOccur' });
+  });
+
+  it('leaves straight-line with an estimate not modeled (CLAUDE.md 7.10.5)', () => {
+    const r = run({ 'settings.accounting.forfeitures': 'estimate' });
     expect(r.accounting.status).toBe('notModeled');
-    expect(ids(r, 'notModeled')).toContain('forfeitureEstimate');
+    expect(ids(r, 'notModeled')).toEqual(['straightLineEstimate']);
   });
 });
 
