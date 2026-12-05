@@ -2435,6 +2435,10 @@
       "replacementAwards": {
         "label": "Not modeled: replacement awards",
         "text": "The acquirer's fair value for assumed options, and the split between deal price and later expense, are left out."
+      },
+      "forfeitureEstimate": {
+        "label": "Not modeled yet: forfeiture estimate",
+        "text": "Expense with an estimated forfeiture rate isn't shown until the estimate method is settled."
       }
     }
   }

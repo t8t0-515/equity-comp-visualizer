@@ -26,7 +26,12 @@ const gradedRows = (r) => (r.accounting.attribution === 'graded' ? r.accounting.
 // Figure resolvers: (results, expected, state) → value. Shared by every scenario.
 const figures = {
   expiration: (r) => r.expiration,
+  status: (r) => r.status,
   cliffVest: (r) => pick(r.schedule.tranches[0], { date: 0, shares: 0 }),
+  firstVest: (r) => pick(r.schedule.tranches[0], { date: 0, shares: 0 }),
+  firstVestDates: (r, e) => r.schedule.tranches.slice(0, e.length).map((t) => t.date),
+  vestTranche: (r, e) => pick(r.schedule.tranches.find((t) => t.date === e.date), e),
+  lastVestDate: (r) => r.schedule.tranches.at(-1).date,
   monthlyVestSizes: (r) => [...new Set(r.schedule.tranches.slice(1).map((t) => t.shares))].sort((a, b) => a - b),
   vestedOnExerciseDate: (r) => ({ date: r.tx.exercise.date, shares: vestedOn(r.schedule, r.tx.exercise.date) }),
 
@@ -37,6 +42,8 @@ const figures = {
   federalAtBracket: (r) => r.tax.filing.federalAtBracket,
   extraAtFiling: (r) => r.tax.filing.extraAtFiling,
   longTermGain: (r) => (r.tax.sale.longTerm ? r.tax.sale.gain : null),
+  shortTermLoss: (r) => (!r.tax.sale.longTerm && r.tax.sale.gain < 0 ? -r.tax.sale.gain : null),
+  taxProjectedFrom: (r) => r.tax.projectedFrom,
   longTermLoss: (r) => (r.tax.sale.longTerm && r.tax.sale.gain < 0 ? -r.tax.sale.gain : null),
   gainTax: (r) => r.tax.sale.gainTax.total,
   shortTermGainTax: (r) => (r.tax.sale.longTerm ? null : r.tax.sale.gainTax.total),
@@ -60,6 +67,8 @@ const figures = {
   form4Due: (r, e) =>
     pick({ grant: item(r, 'form4Grant')?.due, exercise: item(r, 'form4Exercise')?.due, sale: item(r, 'form4Sale')?.due }, e),
   form4: (r, e) => pick(item(r, 'form4ExerciseAndSale'), e),
+  form4GrantItem: (r, e) => pick(item(r, 'form4Grant'), e),
+  filingIds: (r) => r.filings.items.map((i) => i.id),
   form4CodeD: (r) => {
     const d = item(r, 'form4Conversion');
     return { code: d.codes.join(''), due: d.due };
@@ -86,6 +95,15 @@ const figures = {
     const f = finding(r, e.findingId);
     return f && { findingId: f.id, level: f.level, count: f.values.count };
   },
+  conflict: (r, e) => {
+    const f = finding(r, e.findingId);
+    return f && { findingId: f.id, level: f.level, count: f.values.count };
+  },
+  inputError: (r, e) => {
+    const f = r.findings.find((x) => x.level === 'inputError' && x.id === e.findingId);
+    return f && { findingId: f.id, firstVest: f.values.firstVest, fix: f.fix.change };
+  },
+  locks: (r) => r.findings.filter((f) => f.level === 'locked').map((f) => f.id),
   coolingOffThrough: (r) => r.filings.coolingOff.through,
   firstSaleDate: (r) => r.filings.coolingOff.firstSaleDate,
 
@@ -97,6 +115,12 @@ const figures = {
   quarterlyExpenseSum: (r) => r.accounting.quarters.reduce((s, q) => s + q.expense, 0),
   gradedExpense2027Q2: (r) => quarter(gradedRows(r), '2027Q2').expense,
   deferredTax2027Q4: (r) => quarter(r.accounting.quarters, '2027Q4').deferredTax,
+  accountingStatus: (r) => r.accounting.status,
+  annualExpense: (r, e) =>
+    Object.fromEntries(
+      Object.keys(e).map((y) => [y, r.accounting.quarters.filter((q) => q.fiscalYear === Number(y)).reduce((s, q) => s + q.expense, 0)]),
+    ),
+  deferredTaxEndBalance: (r) => r.accounting.deferredTax.endBalance,
   exerciseEntries: (r) => r.accounting.exercise.entries,
   excessTaxBenefit: (r) => r.accounting.exercise.excessTaxBenefit,
   floorCheck: (r, e) => {
@@ -126,9 +150,10 @@ const figures = {
 
 describe('answer key fixture', () => {
   it('has unique scenario ids, each with a source and expected values', () => {
-    const ids = answerKey.scenarios.map((s) => s.id);
+    const all = [...answerKey.scenarios, ...answerKey.edgeCases];
+    const ids = all.map((s) => s.id);
     expect(new Set(ids).size).toBe(ids.length);
-    for (const s of answerKey.scenarios) {
+    for (const s of all) {
       expect(s.source, s.id).toMatch(/CLAUDE\.md/);
       expect(Object.keys(s.expected).length, s.id).toBeGreaterThan(0);
       expect(Array.isArray(s.events), s.id).toBe(true);
@@ -141,26 +166,26 @@ describe('answer key fixture', () => {
   });
 });
 
-for (const scenario of answerKey.scenarios) {
+const runScenario = (scenario) => {
   describe(`answer key: ${scenario.title}`, () => {
     const state = scenarioState(scenario);
     const results = compute(state);
+    const expectedStatus = scenario.expected.status ?? 'ok';
 
-    it('computes without input or model errors', () => {
-      expect(results.status).toBe('ok');
+    it(`computes with status ${expectedStatus} and no model errors`, () => {
+      expect(results.status).toBe(expectedStatus);
       expect(results.findings.filter((f) => f.level === 'modelError')).toEqual([]);
     });
 
     for (const [figure, expected] of Object.entries(scenario.expected)) {
+      if (figure === 'status') continue;
       const resolve = figures[figure];
-      if (resolve) it(figure, () => expect(resolve(results, expected, state)).toEqual(expected));
-      else it.todo(figure);
+      // pending: figures whose rule isn't settled yet; the reason says which question.
+      if (resolve && !scenario.pending?.[figure]) it(figure, () => expect(resolve(results, expected, state)).toEqual(expected));
+      else it.todo(scenario.pending?.[figure] ? `${figure}: ${scenario.pending[figure]}` : figure);
     }
   });
-}
+};
 
-describe('answer key: edge cases (expected values still to be worked out)', () => {
-  for (const edge of answerKey.edgeCases) {
-    it.todo(edge.title);
-  }
-});
+answerKey.scenarios.forEach(runScenario);
+answerKey.edgeCases.forEach(runScenario);

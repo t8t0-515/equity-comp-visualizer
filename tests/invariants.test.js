@@ -31,7 +31,7 @@ const contentFor = (f) => {
   }
 };
 
-for (const scenario of answerKey.scenarios) {
+for (const scenario of [...answerKey.scenarios, ...answerKey.edgeCases]) {
   describe(`invariants: ${scenario.title}`, () => {
     const state = scenarioState(scenario);
     const results = compute(state);

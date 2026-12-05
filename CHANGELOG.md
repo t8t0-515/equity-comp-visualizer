@@ -2,7 +2,14 @@
 
 ## Milestone 1: engine (in progress, Dec 4, 2026)
 
-`compute(state)` runs all eight stages and reproduces every figure in CLAUDE.md section 8. `npm test`: 291 passed, 13 todo (the section 8 edge cases, whose expected values still need checking by hand).
+`compute(state)` runs all eight stages and reproduces every figure in CLAUDE.md section 8, including the edge cases. `npm test`: 444 passed, 1 todo. The todo is the IFRS 2 2026 expense ($9,460), which waits on the forfeiture estimate method (7.10.3).
+
+- **Edge cases:** all 13 from section 8 are in the answer key with confirmed values, plus a $50,000.40 sale and the all-at-once schedule with the default exercise (an input error).
+- **Conventions settled** (CLAUDE.md section 7):
+  - Years to vest = days ÷ 365 everywhere (7.6.2). The wireframe's IFRS 2 figure of $9,461 is listed in 7.9.
+  - A weekend or holiday transaction counts the next business day as day 1 (7.2.6).
+  - Form 144 compares the unrounded sale value (7.2.11).
+  - Accounting stays visible for a grant year with no year file (7.2.13).
 
 - **Vesting** (`engine/vesting.js`): cumulative floor, the cliff, monthly, quarterly or yearly periods, and all at once. A typed cliff percent and "round each" rounding are Not modeled (open questions 23 and 24).
 - **Fair value** (`engine/valuation.js`): Black-Scholes and the simplified expected term (6.08 years, $4.55, $18,200).
@@ -42,7 +49,8 @@
   - The "aggregate" withholding method.
   - Spreads that cross $1M or $200,000.
 - **No fix yet:** `exerciseAfterWindow` and `unexercisedWillLapse` have no fix, because the fix date is open question 19.
-- **Missing content keys:** some Not-modeled ids have no content.json entry yet: `forfeitureEstimate`, `sellToCover`, `netExercise`, `eventNotBuilt`, `cicTreatment`, `sameDaySaleDate`, `crossesOver1M`, `crossesAdditionalMedicare`, `aggregateWithholding`, `windowExtension`, `cliffPercent` and `roundEachSettleLast`. They don't appear in any answer-key scenario. Their wording is for milestone 2 onward.
+- **Content added:** `states.notModeledItems.forfeitureEstimate`. It's the one Not-modeled id the answer key raises.
+- **Missing content keys:** other Not-modeled ids have no content.json entry yet: `sellToCover`, `netExercise`, `eventNotBuilt`, `cicTreatment`, `sameDaySaleDate`, `crossesOver1M`, `crossesAdditionalMedicare`, `aggregateWithholding`, `windowExtension`, `cliffPercent` and `roundEachSettleLast`. None of them appears in an answer-key scenario. Their wording is for milestone 2 onward.
 - **Provisional 10-Q and 10-K dates:** cooling-off uses the 7.10 proposal (40 and 60 days), marked provisional in `rules/filingRules.js`.
 
 ## Milestone 0: setup (Dec 4, 2026)
