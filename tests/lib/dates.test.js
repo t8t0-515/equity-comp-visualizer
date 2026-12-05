@@ -24,6 +24,11 @@ describe('addBusinessDays: Form 4 due dates (CLAUDE.md 7.2.6, section 8)', () =>
     expect(due('2027-06-01')).toBe('2027-06-03'); // change in control, code D
   });
 
+  it('counts the next business day as day 1 for a weekend or holiday transaction', () => {
+    expect(due('2026-01-31')).toBe('2026-02-03'); // Saturday → Tuesday
+    expect(due('2026-01-19')).toBe('2026-01-21'); // MLK Day → Wednesday
+  });
+
   it('crosses a weekend holiday observed on Monday', () => {
     // Jul 4, 2027 is a Sunday, observed Monday Jul 5.
     expect(due('2027-07-01')).toBe('2027-07-06');

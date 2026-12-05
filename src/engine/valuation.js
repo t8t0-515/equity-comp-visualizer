@@ -3,8 +3,8 @@
 import { differenceInCalendarDays, parseISO } from 'date-fns';
 import { cents, roundHalfUp } from '../lib/money.js';
 
-// 365 matches the wireframe's "average vesting 2.16 years" (365.25 gives 2.15). Open question 27.
-const DAYS_PER_YEAR = 365;
+// Years to vest = calendar days ÷ 365, everywhere (CLAUDE.md 7.6.2).
+export const DAYS_PER_YEAR = 365;
 
 /**
  * Standard normal CDF, double precision (Hart 1968, as given by West 2005).

@@ -64,6 +64,7 @@ describe('Form 4 and Form 144 (CLAUDE.md 7.5, section 8)', () => {
     expect(at(50001).some((i) => i.id === 'form144')).toBe(true);
     expect(at(40000, 5001).some((i) => i.id === 'form144')).toBe(true);
     expect(at(40000, 5000).some((i) => i.id === 'form144')).toBe(false);
+    expect(at(50000.4).some((i) => i.id === 'form144')).toBe(true); // unrounded (7.2.11)
   });
 
   it('files code D for options converted in a deal, due Jun 3, 2027', () => {

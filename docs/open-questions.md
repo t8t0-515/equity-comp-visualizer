@@ -33,7 +33,7 @@ These questions came from comparing CLAUDE.md with the docs. Each one is settled
 
 ## Before milestone 5 (Accounting)
 
-16. **Forfeiture estimate** (CLAUDE.md 7.10). Confirm the method: the rate compounds to each tranche's vest date, then is trued up at vest. That gives $9,461 of 2026 expense under IFRS 2 at 5%.
+16. **Forfeiture estimate** (CLAUDE.md 7.10). Confirm the method: the rate compounds to each tranche's vest date, then is trued up at vest. That gives $9,460 of 2026 expense under IFRS 2 at 5% (the year length is settled in CLAUDE.md 7.6.2).
 17. **IFRS 2 fair value** (CLAUDE.md 7.10). Should IFRS 2 show a notice that every tranche uses one fair value?
 
 ## Before milestone 6 (What-if)
@@ -51,7 +51,6 @@ These questions came from comparing CLAUDE.md with the docs. Each one is settled
 
 ## Raised in milestone 1 (engine)
 
-27. **Year length for the average time to vest.** The engine divides days by 365, which matches How It Works sheet 3 ("average vesting 2.16 years"); 365.25 gives 2.15. Both round to an expected term of 6.08 and $4.55. Confirm 365.
 28. **Which terminations trigger double-trigger acceleration.** The engine accelerates only on "without cause". Should "good reason" (if added) or death and disability also qualify? CLAUDE.md 7.3.4 says "a qualifying termination" without listing them.
 29. **Form 144 due date.** The engine dates the Form 144 on the sale date (filed no later than placing the order, Rule 144(h)). Confirm the timeline should show it there.
 30. **Gain tax rounding.** The engine rounds the income-tax part and the NIIT part separately, then adds them (7.1.3: round each component). Every section 8 figure is the same either way. Confirm.
@@ -59,6 +58,10 @@ These questions came from comparing CLAUDE.md with the docs. Each one is settled
 33. **Same-day sale date.** With the same-day sale method, the sale date is still its own field. The engine flags a different sale date as Not modeled. Should the sale date follow the exercise date instead, or be locked to it?
 34. **New engine files.** `engine/validation.js` and `state/changes.js` aren't in the CLAUDE.md section 5 list. Add them there, or fold them into `compute.js` and `useAppState.js`?
 31. **Cooling-off report dates are provisional.** `rules/filingRules.js` uses the 7.10 proposal (10-Q 40 days, 10-K 60 days). The two section 8 cooling-off rows pass with it. Settles with question 12.
+
+## Settled
+
+- **27. Year length for years to vest:** days ÷ 365 everywhere (CLAUDE.md 7.6.2). IFRS 2 2026 expense is $9,460; the wireframe's $9,461 is in 7.9.
 
 ## Minor
 

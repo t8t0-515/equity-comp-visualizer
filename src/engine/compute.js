@@ -5,7 +5,7 @@
 // status: 'ok' | 'inputError' | 'notModeled'. With inputError, only the
 // findings come back: a wrong number does more harm than a missing one.
 
-import { dollars } from '../lib/money.js';
+import { cents, dollars } from '../lib/money.js';
 import { isFederalHoliday } from '../rules/holidays.js';
 import {
   baselineCurve,
@@ -88,7 +88,9 @@ export function compute(state) {
 
   // ── Stage 4: baseline ─────────────────────────────────────────────────
   const ex = plan.exercise.enabled ? { ...plan.exercise } : null;
-  const sale = ex && plan.sale.enabled ? { ...plan.sale, value: dollars(plan.sale.shares * plan.sale.price) } : null;
+  // The unrounded value (to the cent) is compared with the Form 144 thresholds;
+  // rounding is for display only (CLAUDE.md 7.2.11).
+  const sale = ex && plan.sale.enabled ? { ...plan.sale, value: cents(plan.sale.shares * plan.sale.price) } : null;
   const tx = {
     grant: { date: working.grant.date },
     exercise: ex,
