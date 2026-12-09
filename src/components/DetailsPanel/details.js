@@ -13,6 +13,7 @@ import { addCalendarDays } from '../../lib/dates.js';
 import { forView, lookup, tf } from '../../lib/text.js';
 import { LENSES } from '../../state/ui.js';
 import { filingsBand } from '../Timeline/filingsBand.js';
+import { timelineModel } from '../Timeline/model.js';
 import { chipSelection, taxBand } from '../Timeline/taxBand.js';
 
 // The band each lens draws. The other lenses join with their milestones (5 and 6).
@@ -156,6 +157,7 @@ function ratesSource(topicId, results, tf) {
  * and heading may be empty.
  */
 export function detailsFor(selection, state, results, view, lenses) {
+  if (parseSelection(selection)?.lens === SPINE) return spineDetails(parseSelection(selection).id, state, results, view, lenses);
   const found = findItem(selection, state, results, view, lenses);
   if (!found) return null;
   const { t, tf, tfUsing } = forView(view);
@@ -186,6 +188,76 @@ export function detailsFor(selection, state, results, view, lenses) {
     actions: (topic.actions ?? [])
       .map((_, i) => ({ label: t(`${key}.actions.${i}`), change: ACTIONS[item.topic]?.[i] ?? null }))
       .filter((action) => action.change),
+  };
+}
+
+// Spine markers and the vesting row's Not modeled line are selected as
+// 'spine:{id}' (CLAUDE.md 7.8.12). Selecting one doesn't move focus.
+const SPINE = 'spine';
+export const spineSelection = (id) => `${SPINE}:${id}`;
+
+// The scenario's facts a marker's topic names.
+function spineValues(id, state, results) {
+  const tranches = results.status === 'ok' ? results.schedule.tranches : [];
+  const { tx } = results;
+  return {
+    options: state.grant.options,
+    strike: state.grant.strike,
+    grantDate: state.grant.date,
+    expiration: results.expiration,
+    termYears: state.grant.termYears,
+    cliffMonths: state.vesting.cliffMonths,
+    cliffDate: tranches[0]?.date,
+    cliffShares: tranches[0]?.shares,
+    lastVestDate: tranches.at(-1)?.date,
+    shares: id === 'sale' ? tx?.sale?.shares : state.plan.exercise.shares,
+    exerciseDate: state.plan.exercise.date,
+    fmvExercise: state.plan.exercise.fmv,
+    saleDate: tx?.sale?.date,
+    salePrice: tx?.sale?.price,
+  };
+}
+
+/**
+ * Details for a spine marker (CLAUDE.md 7.8.12): what it is, its facts, the
+ * plan terms, and under it the open bands' chips on the same date. Returns
+ * detailsFor's shape plus onThisDate: [{ selection, lens, label }].
+ */
+function spineDetails(id, state, results, view, lenses) {
+  const { t, tf, tfUsing } = forView(view);
+  const model = timelineModel(state, results, view, lenses);
+  const marks = [...model.events, ...(model.expiry ? [{ ...model.expiry, id: 'expires' }] : [])];
+  const empty = { lens: SPINE, body: [], math: null, mathTitle: null, source: null, commonMistake: null, facts: [], notModeled: null, actions: [], onThisDate: [] };
+
+  if (id === 'vesting') {
+    if (model.vesting.status !== 'notModeled') return null;
+    const v = model.vesting;
+    return {
+      ...empty,
+      eyebrow: tf('details.spine.eyebrow', { date: v.start }),
+      heading: v.label,
+      body: v.text ? [v.text] : [],
+      rule: t('details.spine.topics.vesting.rule'),
+    };
+  }
+  const mark = marks.find((m) => m.id === id);
+  if (!mark) return null;
+  const sameDay = id === 'exercise' && state.plan.exercise.method === 'sameDaySale' && results.tx?.sameDaySale;
+  const key = `details.spine.topics.${sameDay ? 'exerciseAndSell' : id}`;
+  const values = spineValues(id, state, results);
+  const onThisDate = [];
+  for (const lens of LENSES.filter((l) => lenses.includes(l) && BANDS[l])) {
+    for (const chip of BANDS[lens](state, results, view).chips) {
+      if (chip.date === mark.date && chip.topic) onThisDate.push({ selection: chipSelection(lens, chip.id), lens, label: chip.title });
+    }
+  }
+  return {
+    ...empty,
+    eyebrow: tf('details.spine.eyebrow', { date: mark.date }),
+    heading: t(`${key}.title`),
+    body: lookup(`${key}.body`).map((_, i) => tfUsing(`${key}.body.${i}`, values)),
+    rule: t(`${key}.rule`),
+    onThisDate,
   };
 }
 

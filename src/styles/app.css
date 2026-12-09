@@ -1565,3 +1565,27 @@ button.band-note[aria-pressed='true'] {
 .calendar-tag {
   color: var(--conflict-red);
 }
+
+/* ── Spine markers open Details (CLAUDE.md 7.8.12) ──────────────────── */
+
+.event-button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  font: inherit;
+  text-align: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.event-button:hover .name,
+.event-button[aria-pressed='true'] .name {
+  text-decoration: underline;
+}
+
+.vest-note.link-button {
+  position: absolute;
+}

@@ -1,5 +1,29 @@
 # Changelog
 
+## Milestone 4: Filings lens (Dec 9, 2026)
+
+The Filings lens in both views: its settings, its band with the proxy and trading-window rows, the conflict banner with fixes and Undo, its bottom panels, and Details topics for Filings chips and the spine markers. From How It Works sheets 5, 8, 11, 12, 21 to 24 and Participant vs Admin screens 2 and 6. `npm test`: 770 passed.
+
+- **Brief:** questions 12 to 15 and 51 settled with Alex and recorded as CLAUDE.md 7.5.5 to 7.5.8 and 7.8.12. 7.11.6 records where holder status lives. Open question 53 (trading window day limits) is new.
+- **Settings:** the Filings settings join the field registry (group `fil`), with lens tags checked against sheet 11. Section 16 and Affiliate live in the holder group (Scenario tab). Turning Section 16 on turns Affiliate on in the same Undo step (`links`). The Filings side panel shows both read-only with "Change in Scenario".
+- **Engine:** proxy rows dated 120 days after the fiscal year end, the Item 402(x) check against the 10-Q and 10-K dates, the Form 144 status (required, below the thresholds, or no longer an affiliate), and a Not modeled finding for a trade within 6 months after leaving (Rule 16a-2(b)).
+- **Band** (`Timeline/filingsBand.js`): Form 4s with their due dates and codes, Form 144, the 10b5-1 plan, officer and affiliate status after leaving, the admin-only Item 402(x) and proxy rows, and the shaded blackouts, with the one a sale lands in marked red.
+- **Conflict banner** (`ConflictBanner/`): conflicts before warnings; the first in full, the rest as one-line rows; one-click fixes that change state; "Fixed" with Undo, fading after 6 seconds; dismissals in `ui.dismissed` with "Show again" in Details. The lens button shows a red conflict count even when closed, and the conflicted spine marker turns red while the lens is open.
+- **Bottom panels:** "Your filing calendar" for the participant, with the red "in a blackout" tag, and "Compliance checklist" for the administrator.
+- **Details:** topics for every Filings chip and window. The grant, cliff, exercise, sale, fully vested and expiration markers are clickable, with "On this date" listing the open bands' chips. The vesting row's Not modeled line is clickable. Selecting a marker doesn't move focus.
+- **Section 8 figures on screen:** Form 4 due Jan 20, 2026, Mar 6, 2028 and Apr 12, 2029; Form 144 required ($64,000); the blackout conflict and its fix to Apr 26, 2029 with the sale's Form 4 due Apr 30; 10b5-1 cooling-off through Mar 8, 2029 (adopted Dec 8, 2028) and through May 30, 2029 with first sale May 31 (adopted Mar 1, 2029).
+
+### Differences from the wireframes
+
+- **Lens settings:** Section 16 and Affiliate show read-only in the participant panel with "Change in Scenario". Screen 2 draws them as checkboxes (CLAUDE.md 7.11.6).
+- **Proxy dates:** chips and checklist rows use the 120-day date (Apr 30, 2027) instead of "Spring 2027" (7.5.6). The proxy sub-row reads "After each fiscal year", not "Filed each spring".
+- **Compliance checklist:** no checkboxes. Ticking a task isn't part of the scenario, so it waits for a decision on where task state would live.
+- **"Try a 10b5-1 plan" and "Adopt earlier"** go to the field in the Filings side panel. They open the Settings editor once it exists (milestone 7).
+- **Trading windows** are drawn at their real date spans rather than as evenly spaced squares.
+- **Omitted actions:** "Read the policy rule" (screen 2) and "Preview the table row" (screen 6) don't change state, so they aren't buttons. Their topics' rule lines name the source instead.
+- **Banner:** with several findings, the first shows its short form with a pager to the next; screens show only one finding.
+
+
 ## Milestone 3: Tax lens (in progress, Dec 9, 2026)
 
 The Tax lens in both views: its settings, its band under the timeline, its bottom panel and its Details topics, from How It Works sheets 5, 7, 12, 18, 22 to 24 and Participant vs Admin screens 1 and 5. `npm test`: 702 passed.

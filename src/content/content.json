@@ -95,7 +95,8 @@
         "count",
         "open",
         "total",
-        "n"
+        "n",
+        "cliffShares"
       ]
     },
     "date": {
@@ -119,7 +120,9 @@
         "form1099Date",
         "lookbackEnds",
         "firstVest",
-        "longTermDate"
+        "longTermDate",
+        "cliffDate",
+        "lastVestDate"
       ]
     },
     "dateShort": {
@@ -182,7 +185,8 @@
         "max",
         "fromYear",
         "firstYear",
-        "lastYear"
+        "lastYear",
+        "cliffMonths"
       ]
     },
     "text": {
@@ -2251,7 +2255,65 @@
       }
     },
     "ratesFrom": "rates from the {year} reference file",
-    "ratesProjected": "rates projected from {fromYear}"
+    "ratesProjected": "rates projected from {fromYear}",
+    "spine": {
+      "eyebrow": "Timeline · {date}",
+      "onThisDate": "On this date",
+      "topics": {
+        "grant": {
+          "title": "The grant",
+          "body": [
+            "{options} options at {strike} each, granted {grantDate}. They vest over time and can be exercised until {expiration}."
+          ],
+          "rule": "Plan terms in the grant agreement"
+        },
+        "cliff": {
+          "title": "The cliff vest",
+          "body": [
+            "Nothing vests in the first {cliffMonths} months. On {cliffDate}, {cliffShares} options vest at once, and the rest vest on schedule through {lastVestDate}."
+          ],
+          "rule": "Plan terms in the grant agreement"
+        },
+        "exercise": {
+          "title": "The exercise",
+          "body": [
+            "{shares} options exercised on {exerciseDate} at {strike} each, with the stock at {fmvExercise}."
+          ],
+          "rule": "Plan terms in the grant agreement"
+        },
+        "exerciseAndSell": {
+          "title": "The exercise and same-day sale",
+          "body": [
+            "{shares} options exercised on {exerciseDate} at {strike} each, and the shares sold the same day at {fmvExercise}."
+          ],
+          "rule": "Plan terms in the grant agreement"
+        },
+        "sale": {
+          "title": "The sale",
+          "body": [
+            "{shares} shares sold on {saleDate} at {salePrice} each."
+          ],
+          "rule": "The plan as you set it in Scenario"
+        },
+        "fullyVested": {
+          "title": "Fully vested",
+          "body": [
+            "On {lastVestDate} the last options vest, and all {options} are vested. They can be exercised until {expiration}, unless service ends first."
+          ],
+          "rule": "Plan terms in the grant agreement"
+        },
+        "expires": {
+          "title": "Expiration",
+          "body": [
+            "The options can't be exercised after {expiration}, {termYears} years after the grant. Any left unexercised lapse."
+          ],
+          "rule": "Plan terms in the grant agreement"
+        },
+        "vesting": {
+          "rule": "Vesting schedule in the grant agreement"
+        }
+      }
+    }
   },
   "events": {
     "applyOrder": "Events apply in date order. On the same date, a change in control applies before a termination, so double-trigger acceleration sees the deal first.",

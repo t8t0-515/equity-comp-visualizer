@@ -7,6 +7,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { forView } from '../../lib/text.js';
 import { LENSES } from '../../state/ui.js';
+import { spineSelection } from '../DetailsPanel/details.js';
 import { Band, BandLabel } from './Band.jsx';
 import { makeScale, stackLabels, timelineModel, toUtc } from './model.js';
 import { filingsBand } from './filingsBand.js';
@@ -100,11 +101,18 @@ export function Timeline({ view, shown, dimmed, ui, onSelect = noop, onFocusLens
                     className={`event-label${mark.past ? ' past' : ''}${mark.conflict ? ' conflict' : ''}`}
                     style={{ left: mark.center - mark.w / 2, width: mark.w, top: (rowsUsed - 1 - mark.row) * LABEL_ROW + 4 }}
                   >
-                    <span className="name">
-                      {mark.name}
-                      {mark.past && <span aria-hidden="true"> →</span>}
-                    </span>
-                    <span className="date">{mark.dateText}</span>
+                    <button
+                      type="button"
+                      className="event-button"
+                      aria-pressed={ui?.selection === spineSelection(mark.id)}
+                      onClick={() => onSelect(spineSelection(mark.id))}
+                    >
+                      <span className="name">
+                        {mark.name}
+                        {mark.past && <span aria-hidden="true"> →</span>}
+                      </span>
+                      <span className="date">{mark.dateText}</span>
+                    </button>
                   </li>
                 ))}
               </ol>
@@ -124,8 +132,8 @@ export function Timeline({ view, shown, dimmed, ui, onSelect = noop, onFocusLens
               {t('timeline.rows.vesting')}
               {model.vesting.summary && <span className="sr-only">{model.vesting.summary}</span>}
             </div>
-            <div className="track vesting-row" aria-hidden="true">
-              <VestingRow vesting={model.vesting} at={at} />
+            <div className="track vesting-row" aria-hidden={model.vesting.status === 'ok' ? 'true' : undefined}>
+              <VestingRow vesting={model.vesting} at={at} selected={ui?.selection === spineSelection('vesting')} onSelect={onSelect} />
             </div>
 
             {LENSES.filter((lens) => ui?.lenses.includes(lens) && BANDS[lens]).map((lens) => (
@@ -151,16 +159,16 @@ export function Timeline({ view, shown, dimmed, ui, onSelect = noop, onFocusLens
   );
 }
 
-function VestingRow({ vesting, at }) {
+// The Not modeled line is a button: Details shows its reason (CLAUDE.md 7.8.12).
+function VestingRow({ vesting, at, selected, onSelect }) {
   if (vesting.status !== 'ok') {
     const left = at(vesting.start);
     return (
       <>
-        <span className="vest-bar unvested" style={{ left, width: at(vesting.end) - left }} />
-        <span className="vest-note" style={{ left }}>
+        <span className="vest-bar unvested" style={{ left, width: at(vesting.end) - left }} aria-hidden="true" />
+        <button type="button" className="vest-note link-button" style={{ left }} aria-pressed={selected} onClick={() => onSelect(spineSelection('vesting'))}>
           {vesting.label}
-          {vesting.text && <span className="sr-only">{` ${vesting.text}`}</span>}
-        </span>
+        </button>
       </>
     );
   }
