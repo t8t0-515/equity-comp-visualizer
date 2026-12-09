@@ -4,10 +4,14 @@ import {
   blackoutWindows,
   coolingOff,
   filingItems,
+  grantTimingCheck,
   makeAffiliateOn,
   makeBlackoutAppliesOn,
   makeInsiderOn,
+  proxyRows,
 } from '../../src/engine/filings.js';
+import { addBusinessDays } from '../../src/lib/dates.js';
+import { isFederalHoliday } from '../../src/rules/holidays.js';
 import { rulesForYear, yearOf } from '../../src/engine/reference.js';
 
 const rulesFor = (date) => rulesForYear(yearOf(date)).values;
@@ -127,5 +131,52 @@ describe('years before the earliest rule file (CLAUDE.md 7.2.13)', () => {
     };
     const tx = { ...defaultTx, grant: { date: '2025-06-02' } };
     expect(filingItems({ tx, ...officer, rulesFor: rulesForOrNull })[0]).toMatchObject({ id: 'form4Grant', status: 'notModeled', due: null });
+  });
+});
+
+describe('proxy rows (CLAUDE.md 7.5.6)', () => {
+  it('dates each proxy 120 days after the fiscal year end, from the grant through the exercise', () => {
+    expect(proxyRows({ grantDate: '2026-01-15', exerciseDate: '2028-03-02', lastVestDate: '2030-01-15', fiscalYearEnd: '12-31' }).map((r) => [r.date, r.table])).toEqual([
+      ['2027-04-30', 'sct'],
+      ['2028-04-29', 'outstanding'],
+      ['2029-04-30', 'exercises'],
+    ]);
+  });
+
+  it('follows the fiscal year end', () => {
+    // Jun 30 year end: the grant falls in fiscal 2026, the exercise in fiscal 2028.
+    expect(proxyRows({ grantDate: '2026-01-15', exerciseDate: '2028-03-02', lastVestDate: '2030-01-15', fiscalYearEnd: '06-30' }).map((r) => [r.date, r.table])).toEqual([
+      ['2026-10-28', 'sct'],
+      ['2027-10-28', 'outstanding'],
+      ['2028-10-28', 'exercises'],
+    ]);
+  });
+
+  it('names the Summary Compensation Table when the grant and exercise share a year, and runs to the last vest with no exercise', () => {
+    expect(proxyRows({ grantDate: '2026-01-15', exerciseDate: '2026-11-02', lastVestDate: '2030-01-15', fiscalYearEnd: '12-31' }).map((r) => r.table)).toEqual(['sct']);
+    expect(proxyRows({ grantDate: '2026-01-15', exerciseDate: null, lastVestDate: '2030-01-15', fiscalYearEnd: '12-31' }).map((r) => r.year)).toEqual([2027, 2028, 2029, 2030, 2031]);
+  });
+});
+
+describe('Item 402(x) grant timing (CLAUDE.md 7.5.5)', () => {
+  // The 10-K for 2025 is taken as filed Sunday, Mar 1, 2026 (60 days).
+  it('flags a grant from 4 business days before to 1 after a 10-K', () => {
+    expect(grantTimingCheck({ grantDate: '2026-02-24', fiscalYearEnd: '12-31' }).flagged).toBe(true); // Tue, 4 business days before
+    expect(grantTimingCheck({ grantDate: '2026-02-23', fiscalYearEnd: '12-31' }).flagged).toBe(false);
+    expect(grantTimingCheck({ grantDate: '2026-03-02', fiscalYearEnd: '12-31' })).toMatchObject({ flagged: true, report: { kind: '10-K', periodEnd: '2025-12-31', filed: '2026-03-01' } });
+    expect(grantTimingCheck({ grantDate: '2026-03-03', fiscalYearEnd: '12-31' }).flagged).toBe(false);
+  });
+
+  it('checks 10-Qs too, and clears the default grant', () => {
+    // Q1 2026 10-Q: Mar 31 + 40 days = May 10, 2026.
+    expect(grantTimingCheck({ grantDate: '2026-05-11', fiscalYearEnd: '12-31' }).report).toMatchObject({ kind: '10-Q', filed: '2026-05-10' });
+    expect(grantTimingCheck({ grantDate: '2026-01-15', fiscalYearEnd: '12-31' })).toEqual({ flagged: false, report: null, cite: 'Regulation S-K Item 402(x)(1)' });
+  });
+});
+
+describe('business days back (lib/dates.js)', () => {
+  it('counts back over weekends and holidays', () => {
+    expect(addBusinessDays('2026-01-20', -1, isFederalHoliday)).toBe('2026-01-16'); // over MLK Day
+    expect(addBusinessDays('2026-03-01', -4, isFederalHoliday)).toBe('2026-02-24');
   });
 });
