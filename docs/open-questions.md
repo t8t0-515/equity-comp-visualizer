@@ -37,10 +37,6 @@ These questions came from comparing CLAUDE.md with the docs. Each one is settled
 
 52. **Self-employment tax for a director or consultant.** The participant's money card leaves it out and says so; the admin 1099-NEC note says the holder pays it with their own return. Model it (it needs the year's SE rate and wage base), or keep the note? CLAUDE.md 7.4.1 is silent.
 
-## Raised in milestone 4 (Filings)
-
-53. **Trading window day limits.** CLAUDE.md section 6 sets no limits for the two window-day fields. The build accepts whole days from 1 to 31 (`FIELD_LIMITS` in `engine/validation.js`), and a day past the end of a short month means its last day, as `blackoutWindows` already clamps (7.2.8). Add this line to section 6?
-
 ## Settled
 
 - **12. Earnings dates:** 10-Q 40 days and 10-K 60 days after period end, fixed in `rules/filingRules.js`; MNPI 8-Ks aren't modeled (CLAUDE.md 7.5.5). Settled Dec 9, 2026, with 31.
@@ -51,6 +47,7 @@ These questions came from comparing CLAUDE.md with the docs. Each one is settled
 - **10. Aggregate withholding:** shown dimmed with "Next" and can't be picked (CLAUDE.md 7.4.9). Settled Dec 9, 2026.
 - **49. State rate limits:** a flat state rate is 0% to 15%, or empty for none (CLAUDE.md section 6). Settled Dec 9, 2026.
 - **50. Labeling projected figures in a lens:** one note under the band, repeated in the bottom panel's footnote and in Details' rule line (CLAUDE.md 7.2.13). Settled Dec 9, 2026.
+- **53. Trading window day limits:** whole days from 1 to 31; a day past the end of a short month means its last day (CLAUDE.md section 6). Settled Dec 9, 2026.
 - **17. IFRS 2 fair value:** one fair value for every tranche, with a notice under IFRS 2 saying so (CLAUDE.md 7.6.14). Settled Dec 9, 2026.
 - **35. Straight-line with an estimate:** the award's expected cost recognized straight-line, trued up as tranches vest, with the floor (CLAUDE.md 7.6.13). Default 2026 expense at 5% is $3,920. Settled Dec 9, 2026.
 - **16. Forfeiture estimate:** the rate compounds to each tranche's vest date (days ÷ 365), trued up to actual at vest (CLAUDE.md 7.6.12). IFRS 2 2026 expense at 5% is $9,460.

@@ -283,6 +283,7 @@ export const defaults = {
 - Corporate rate: 0% to 40%.
 - State income tax rate: 0% to 15%, or empty for none (open question 49).
 - Acceleration window: 3 to 24 months.
+- Trading window days (close day and closed-through day): whole days from 1 to 31. A day past the end of a short month means its last day (open question 53).
 - Event dates fall within the grant's life.
 
 **One definition per setting:**
