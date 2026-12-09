@@ -707,6 +707,59 @@
     },
     "niit": {
       "label": "Net investment income tax ({niitRate})"
+    },
+    "section16": {
+      "label": "Section 16 officer",
+      "hint": "Adds Form 4s, due in 2 business days"
+    },
+    "affiliate": {
+      "label": "Affiliate (Rule 144)",
+      "hint": "Adds Form 144 above {form144Shares} shares or {form144Dollars}"
+    },
+    "fiscalYearEnd": {
+      "label": "Fiscal year end",
+      "hint": "Sets quarters, windows and proxy dates",
+      "options": {
+        "12-31": "December 31",
+        "06-30": "June 30",
+        "09-30": "September 30"
+      }
+    },
+    "showWindows": {
+      "label": "Show trading windows",
+      "hint": {
+        "participant": "Closed from the {closeDay} of each quarter's last month through the {reopenDay} of the next",
+        "admin": "Closed the {closeDay} of a quarter's last month to the {reopenDay} of the next"
+      }
+    },
+    "windowCloseDay": {
+      "label": "Closes on day",
+      "hint": "Of each quarter's last month"
+    },
+    "windowClosedThroughDay": {
+      "label": "Stays closed through day",
+      "hint": "Of the next month"
+    },
+    "tenb51": {
+      "label": "Sell under a 10b5-1 plan",
+      "hint": "A pre-set plan can sell during a blackout"
+    },
+    "tenb51Adoption": {
+      "label": "Plan adopted",
+      "none": "Not set",
+      "hint": "Cooling-off through {coolingOffEnds}, so the first sale is {firstSaleDate}"
+    },
+    "companyFilesForm4": {
+      "label": "Company files Form 4s for insiders",
+      "hint": "Adds prep tasks two business days out"
+    },
+    "preClearance": {
+      "label": "Pre-clearance required",
+      "hint": "Flags trades against the trading windows"
+    },
+    "proxy": {
+      "label": "Show proxy disclosures",
+      "hint": "Adds the proxy row, for a named executive officer"
     }
   },
   "editor": {
@@ -745,7 +798,12 @@
         }
       },
       "fil": {
-        "name": "Filings"
+        "name": "Filings",
+        "description": "When the holder can trade, and what has to be filed.",
+        "sections": {
+          "duties": "Company duties",
+          "trading": "Trading"
+        }
       },
       "acct": {
         "name": "Accounting"
@@ -777,59 +835,9 @@
       }
     },
     "filings": {
-      "participant": {
-        "section16": {
-          "label": "Section 16 officer"
-        },
-        "affiliate": {
-          "label": "Affiliate (Rule 144)",
-          "hint": "+ Form 144"
-        },
-        "showWindows": {
-          "label": "Show trading windows"
-        },
-        "tenb51": {
-          "label": "Sell under a 10b5-1 plan"
-        },
-        "adoptionDate": {
-          "label": "Plan adopted"
-        },
-        "coolingOff": {
-          "ninetyDays": "Cooling-off ends {coolingOffEnds}: 90 days, later than 2 business days after the {report}",
-          "afterReport": "Cooling-off ends {coolingOffEnds}: 2 business days after the {report}",
-          "cap": "Cooling-off ends {coolingOffEnds}: the 120-day maximum",
-          "firstSale": "First sale allowed {firstSaleDate}"
-        }
-      },
-      "admin": {
-        "fiscalYearEnd": {
-          "label": "Fiscal year end",
-          "options": {
-            "12-31": "December 31",
-            "06-30": "June 30",
-            "09-30": "September 30"
-          }
-        },
-        "companyFilesForm4": {
-          "label": "Company files Form 4s for insiders",
-          "hint": "Adds prep tasks two business days out"
-        },
-        "preClearance": {
-          "label": "Pre-clearance required",
-          "hint": "Flags trades against the trading windows"
-        },
-        "proxy": {
-          "label": "Show proxy disclosures",
-          "hint": "Adds the proxy row, for a named executive officer"
-        },
-        "showWindows": {
-          "label": "Show trading windows",
-          "hint": "Closed the {closeDay} of a quarter's last month through the {reopenDay} of the next"
-        },
-        "windowDays": {
-          "closes": "Closes on day",
-          "through": "Stays closed through day"
-        }
+      "note": {
+        "participant": "The company usually files your Form 4s, but you're legally responsible for them.",
+        "admin": "Company policy. Section 16 and affiliate status describe the holder, so they're set on the Scenario tab."
       },
       "lockedValues": {
         "form4Deadline": "Form 4 deadline · 2 business days, skipping weekends and federal holidays",
@@ -955,7 +963,8 @@
         "insideWindowShort": "Within {window} of closing: the second trigger",
         "outsideWindow": "{months} months after closing: outside the window"
       }
-    }
+    },
+    "elsewhere": "Set on the Scenario tab"
   },
   "lensBar": {
     "label": "Lenses",

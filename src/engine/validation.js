@@ -30,6 +30,9 @@ export const FIELD_LIMITS = {
   'settings.accounting.dividendYield': { min: 0, max: 0.1 },
   'settings.tax.corporateRate': { min: 0, max: 0.4 },
   'settings.tax.participant.stateRate': { min: 0, max: 0.15, nullable: true },
+  // Days of the month: a calendar bound, clamped to short months (7.2.8).
+  'settings.filings.windowCloseDay': { min: 1, max: 31, integer: true },
+  'settings.filings.windowClosedThroughDay': { min: 1, max: 31, integer: true },
   'settings.whatIf.acceleration.windowMonths': { min: 3, max: 24, integer: true },
 };
 
@@ -59,6 +62,10 @@ function datesInUse(state) {
     ...(plan.exercise.enabled ? [['plan.exercise.date', plan.exercise.date]] : []),
     ...(separateSale(state) ? [['plan.sale.date', plan.sale.date]] : []),
     ...events.map((event, i) => [`events.${i}.date`, event.date]),
+    // An unset adoption date means no plan dates yet; a typed one must be a date.
+    ...(state.settings.filings.tenb51.enabled && state.settings.filings.tenb51.adoptionDate !== null
+      ? [['settings.filings.tenb51.adoptionDate', state.settings.filings.tenb51.adoptionDate]]
+      : []),
   ];
 }
 

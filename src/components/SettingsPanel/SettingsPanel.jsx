@@ -13,7 +13,7 @@ export const PANEL_TABS = ['scenario', 'lens'];
 /** The tab that shows: Lens settings needs a lens in focus. */
 export const activeTab = (tab, ui) => (tab === 'lens' && ui.focus ? 'lens' : 'scenario');
 
-export function SettingsPanel({ view, ui, tab, onTab, state, results, eventCount, onChange, onFocusLens }) {
+export function SettingsPanel({ view, ui, tab, onTab, state, results, eventCount, onChange, onFocusLens, onGoToField }) {
   const { t } = forView(view);
   const active = activeTab(tab, ui);
   const labels = { scenario: t('scenarioTab.tab'), lens: t('scenarioTab.settingsTab') };
@@ -55,7 +55,16 @@ export function SettingsPanel({ view, ui, tab, onTab, state, results, eventCount
       </div>
       <div id="panel-lens" role="tabpanel" aria-labelledby="panel-tab-lens" hidden={active !== 'lens'}>
         {ui.focus && (
-          <LensSettings view={view} ui={ui} state={state} results={results} eventCount={eventCount} onChange={onChange} onFocusLens={onFocusLens} />
+          <LensSettings
+            view={view}
+            ui={ui}
+            state={state}
+            results={results}
+            eventCount={eventCount}
+            onChange={onChange}
+            onFocusLens={onFocusLens}
+            onGoToField={onGoToField}
+          />
         )}
       </div>
     </aside>

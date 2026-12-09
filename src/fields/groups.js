@@ -1,5 +1,7 @@
 // The eight groups of settings (CLAUDE.md section 4), in order, with their
-// sections and the order of the fields in each. The Scenario tab draws the
+// sections and the order of the fields in each. A lens group may borrow
+// fields from another group: its side panel shows them read-only, with a link
+// to their home. The Scenario tab draws the
 // first four; each lens's side panel draws the group it owns (lens); the
 // Settings editor (milestone 7) draws all eight. Each field's own entry, and
 // its group, is in registry.js; a test keeps the two in step.
@@ -28,7 +30,7 @@ export const groups = [
     id: 'holder',
     key: 'editor.groups.holder',
     sections: [
-      { id: 'holder', fields: ['holder.type', 'holder.country'] },
+      { id: 'holder', fields: ['holder.type', 'settings.filings.section16', 'settings.filings.affiliate', 'holder.country'] },
       { id: 'company', fields: ['company.type'] },
     ],
   },
@@ -55,8 +57,32 @@ export const groups = [
       },
     ],
   },
-  // Their fields join the registry with each lens (milestones 4 to 6).
-  { id: 'fil', key: 'editor.groups.fil', lens: 'filings', sections: [] },
+  // Settings editor groups sheet 6. Section 16 and Affiliate live in the
+  // holder group; the Filings panel shows them read-only with a link there
+  // (borrows, CLAUDE.md 7.11.6).
+  {
+    id: 'fil',
+    key: 'editor.groups.fil',
+    lens: 'filings',
+    borrows: ['settings.filings.section16', 'settings.filings.affiliate'],
+    sections: [
+      {
+        id: 'duties',
+        fields: ['company.fiscalYearEnd', 'settings.filings.companyFilesForm4', 'settings.filings.preClearance', 'settings.filings.proxy'],
+      },
+      {
+        id: 'trading',
+        fields: [
+          'settings.filings.showWindows',
+          'settings.filings.windowCloseDay',
+          'settings.filings.windowClosedThroughDay',
+          'settings.filings.tenb51.enabled',
+          'settings.filings.tenb51.adoptionDate',
+        ],
+      },
+    ],
+  },
+  // Their fields join the registry with each lens (milestones 5 and 6).
   { id: 'acct', key: 'editor.groups.acct', lens: 'accounting', sections: [] },
   { id: 'wi', key: 'editor.groups.wi', lens: 'whatIf', sections: [] },
 ];

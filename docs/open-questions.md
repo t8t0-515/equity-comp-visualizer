@@ -43,6 +43,10 @@ These questions came from comparing CLAUDE.md with the docs. Each one is settled
 
 52. **Self-employment tax for a director or consultant.** The participant's money card leaves it out and says so; the admin 1099-NEC note says the holder pays it with their own return. Model it (it needs the year's SE rate and wage base), or keep the note? CLAUDE.md 7.4.1 is silent.
 
+## Raised in milestone 4 (Filings)
+
+53. **Trading window day limits.** CLAUDE.md section 6 sets no limits for the two window-day fields. The build accepts whole days from 1 to 31 (`FIELD_LIMITS` in `engine/validation.js`), and a day past the end of a short month means its last day, as `blackoutWindows` already clamps (7.2.8). Add this line to section 6?
+
 ## Settled
 
 - **12. Earnings dates:** 10-Q 40 days and 10-K 60 days after period end, fixed in `rules/filingRules.js`; MNPI 8-Ks aren't modeled (CLAUDE.md 7.5.5). Settled Dec 9, 2026, with 31.

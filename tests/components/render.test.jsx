@@ -204,6 +204,30 @@ describe('Lens settings (sheets 13 and 18)', () => {
     for (const label of ['Federal bracket', 'Long-term rate', 'State income tax']) expect(plain).not.toContain(label);
   });
 
+  const filingsPanel = (view) => lensPanel(applyChanges(defaults, { 'ui.view': view, 'ui.lenses': ['filings'], 'ui.focus': 'filings' }));
+
+  it('gives the participant the windows and the 10b5-1 plan, with holder status read-only (Participant vs Admin screen 2)', () => {
+    const plain = filingsPanel('participant');
+    expect(plain).toContain('Filings · what you file');
+    for (const label of ['Section 16 officer', 'Affiliate (Rule 144)', 'Change in Scenario', 'Show trading windows', 'Sell under a 10b5-1 plan']) {
+      expect(plain).toContain(label);
+    }
+    expect(plain).toContain("Closed from the 15th of each quarter's last month through the 25th of the next");
+    expect(plain).toContain('A pre-set plan can sell during a blackout');
+    expect(plain).toContain("The company usually files your Form 4s, but you're legally responsible for them.");
+    for (const label of ['Fiscal year end', 'Pre-clearance required', 'Show proxy disclosures']) expect(plain).not.toContain(label);
+  });
+
+  it('gives the administrator the company duties and the window days (Participant vs Admin screen 6)', () => {
+    const plain = filingsPanel('admin');
+    expect(plain).toContain('Filings · company compliance');
+    for (const label of ['Fiscal year end', 'December 31', 'Company files Form 4s for insiders', 'Adds prep tasks two business days out', 'Pre-clearance required', 'Flags trades against the trading windows', 'Show proxy disclosures', 'Show trading windows', 'Closes on day', 'Stays closed through day']) {
+      expect(plain).toContain(label);
+    }
+    expect(plain).toContain("Closed the 15th of a quarter's last month to the 25th of the next");
+    expect(plain).not.toContain('Sell under a 10b5-1 plan');
+  });
+
   it('shows a field that needs a fix in either view, so it can be fixed', () => {
     const bad = applyChanges(defaults, { 'settings.tax.participant.stateRate': 0.2, 'ui.view': 'admin' });
     const paths = lensSettingsFields('tax', bad, compute(bad), 'admin').map((e) => e.path);
@@ -212,12 +236,12 @@ describe('Lens settings (sheets 13 and 18)', () => {
   });
 
   it('adds a tab for each open band, in band order, and names a lens with no settings yet', () => {
-    const two = applyChanges(defaults, { 'ui.lenses': ['filings', 'tax'], 'ui.focus': 'filings' });
+    const two = applyChanges(defaults, { 'ui.lenses': ['accounting', 'tax'], 'ui.focus': 'accounting' });
     const markup = html(<LensSettings view="participant" ui={two.ui} state={two} results={compute(two)} eventCount={0} onChange={noop} onFocusLens={noop} />);
-    expect(text(markup)).toMatch(/Tax .*Filings/);
-    expect(markup).toMatch(/aria-pressed="true"[^>]*>.*?Filings/);
-    expect(text(markup)).toContain('Your forms and when you can trade');
-    expect(lensPanel(defaults)).not.toContain('Filings');
+    expect(text(markup)).toMatch(/Tax .*Accounting/);
+    expect(markup).toMatch(/aria-pressed="true"[^>]*>.*?Accounting/);
+    expect(text(markup)).toContain(t('lenses.accounting.question', {}, 'participant'));
+    expect(lensPanel(defaults)).not.toContain('Accounting');
   });
 });
 

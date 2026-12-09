@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { compute } from './engine/compute.js';
 import { groupById } from './fields/groups.js';
-import { fieldAt } from './fields/registry.js';
+import { fieldAt, withLinks } from './fields/registry.js';
 import { forView } from './lib/text.js';
 import { canOpenLens } from './state/ui.js';
 import { decodeHash, shareUrl, useUrlSync } from './state/urlSync.js';
@@ -136,6 +136,9 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [actions]);
 
+  // A setting's linked switches move with it, in the same Undo step.
+  const onFieldChange = useCallback((changes, coalesce) => actions.change(withLinks(changes), coalesce), [actions]);
+
   const getLink = () => shareUrl(state, window.location);
 
   return (
@@ -158,8 +161,9 @@ export default function App() {
           state={state}
           results={results}
           eventCount={state.events.length}
-          onChange={actions.change}
+          onChange={onFieldChange}
           onFocusLens={actions.focusLens}
+          onGoToField={goToField}
         />
         <main className="main">
           <GrantStrip
