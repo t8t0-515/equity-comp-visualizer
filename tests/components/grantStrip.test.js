@@ -70,9 +70,21 @@ describe('grant strip phrases (How It Works sheet 19)', () => {
     expect(strip({ 'vesting.schedule': 'allAtOnce', 'vesting.lengthMonths': 36 })[2].text).toBe('All vests Jan 15, 2029');
   });
 
-  it('outlines the grant when a term or FMV that the strip leaves unsaid changes', () => {
-    expect(changed(strip({ 'grant.termYears': 7 }))).toEqual(['grant']);
+  it('states a term other than the default, outlined (open question 38)', () => {
+    const parts = strip({ 'grant.termYears': 7 });
+    expect(texts(parts).slice(0, 3)).toEqual(['4,000 NSOs at $10.00', '7-yr term', 'Granted Jan 15, 2026']);
+    expect(changed(parts)).toEqual(['term']);
     expect(changed(strip({ 'grant.date': '2026-02-02' }))).toEqual(['granted']);
+  });
+
+  it('states an FMV at grant that differs from the exercise price (open question 38)', () => {
+    const discounted = strip({ 'grant.fmvAtGrant': 12 });
+    expect(texts(discounted).slice(0, 2)).toEqual(['4,000 NSOs at $10.00', 'FMV $12.00 at grant']);
+    expect(changed(discounted)).toEqual(['fmvAtGrant']);
+    // At the price, the FMV goes unsaid, and changing both outlines the grant.
+    const atPrice = strip({ 'grant.strike': 12, 'grant.fmvAtGrant': 12 });
+    expect(texts(atPrice)[1]).toBe('Granted Jan 15, 2026');
+    expect(changed(atPrice)).toEqual(['grant']);
   });
 
   it('reads the same in both views', () => {

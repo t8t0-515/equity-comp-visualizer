@@ -14,9 +14,11 @@ import { getPath, isEqual } from '../../state/changes.js';
 import { defaults } from '../../state/defaults.js';
 import { fieldAt } from '../../fields/registry.js';
 
-// The settings each part states. Term and FMV at grant have no words in the
-// strip (sheet 19A), so a change to them outlines the grant part.
-const GRANT = ['grant.options', 'grant.strike', 'grant.fmvAtGrant', 'grant.termYears'];
+// The settings each part states. Sheet 19A has no words for the term or the
+// FMV at grant; each gets a short part of its own only when it's worth saying
+// (open question 38): a term other than the default, or an FMV at grant other
+// than the exercise price. An FMV equal to a changed price outlines the grant.
+const GRANT = ['grant.options', 'grant.strike'];
 const GRANTED = ['grant.date'];
 const VESTING = ['vesting'];
 const EXERCISE = ['plan.exercise'];
@@ -64,9 +66,17 @@ export function stripParts(state, results, view = 'participant') {
   const ex = state.plan.exercise;
   const sale = state.plan.sale;
   const sameDaySale = ex.enabled && sale.enabled && ex.method === 'sameDaySale';
+  const fmvPart = state.grant.fmvAtGrant !== state.grant.strike;
+  const termPart = state.grant.termYears !== defaults.grant.termYears;
 
   const parts = [
-    { id: 'grant', text: tf('grantStrip.grant', { options: state.grant.options, strike: state.grant.strike }), changed: differs(state, GRANT) },
+    {
+      id: 'grant',
+      text: tf('grantStrip.grant', { options: state.grant.options, strike: state.grant.strike }),
+      changed: differs(state, fmvPart ? GRANT : [...GRANT, 'grant.fmvAtGrant']),
+    },
+    ...(fmvPart ? [{ id: 'fmvAtGrant', text: tf('grantStrip.fmvAtGrant', { fmvGrant: state.grant.fmvAtGrant }), changed: differs(state, ['grant.fmvAtGrant']) }] : []),
+    ...(termPart ? [{ id: 'term', text: tf('grantStrip.term', { termYears: state.grant.termYears }), changed: true }] : []),
     { id: 'granted', text: tf('grantStrip.granted', { grantDate: state.grant.date }), changed: differs(state, GRANTED) },
     { id: 'vesting', text: vestingPhrase(state, results, words), changed: differs(state, VESTING) },
   ];

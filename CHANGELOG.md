@@ -2,7 +2,7 @@
 
 ## Milestone 2: interface (in progress, Dec 9, 2026)
 
-The screen from Participant vs Admin screen 2, without the lens bands. Changing a Scenario field moves the timeline, and a copied link restores the scenario in a new tab. `npm test`: 618 passed.
+The screen from Participant vs Admin screen 2, without the lens bands. Changing a Scenario field moves the timeline, and a copied link restores the scenario in a new tab. `npm test`: 622 passed.
 
 - **State** (`state/`):
   - One store with Undo. Each change to the scenario is one step, and one visit to a field is one step however many keys are typed.
@@ -15,14 +15,16 @@ The screen from Participant vs Admin screen 2, without the lens bands. Changing 
 - **Lens bar** (sheet 20): four toggles, a ring on the lens in focus, the three-band limit with its tooltip, and the band count.
 - **Settings panel** (sheet 18):
   - The Scenario tab is drawn from the registry. Errors show under the field, with their one-click fix. Admin-owned fields are read-only for participants.
+  - A hint whose number comes from a field that needs a fix is hidden until it's fixed (open question 42).
   - The Lens settings tab names the lens in focus.
-- **Timeline** (sheet 22): the date axis, the events row and the vesting row. Events are filled dots and milestones hollow. The vesting row is described in words for screen readers.
+- **Timeline** (sheet 22): the date axis, the events row and the vesting row. Events are filled dots and milestones hollow. The vesting row is described in words for screen readers, in every shape. A schedule that isn't modeled names what's left out (open questions 45 and 46).
 - **Details** (sheet 24A): the empty state.
 - **The sale follows the exercise** (CLAUDE.md 7.11.1), on branch `milestone-2/sale-follows-exercise`, waiting for Alex's OK:
   - `plan.sale.allExercised`, on by default. Stage 4 derives the shares sold and never stores them.
   - The `tooManySold` and whole-number checks on shares sold apply only while it's off. A same-day sale forces it on.
   - The Scenario tab shows "Sell all exercised shares", and shows "Shares sold" only while it's off. The switch's words are new: no sheet has them.
   - The answer-key scenarios `sale50001` and `sale50000_40` gain `"plan.sale.allExercised": false` in their inputs. No expected value changed.
+- **Same-day sale** (open questions 33 and 39): stage 4 sells every share held on the exercise date at the FMV at exercise. The sale date and price leave the Scenario tab, as on sheet 19C, and the `sameDaySaleDate` Not-modeled finding is gone.
 - **Engine fix:** with no exercise planned, stage 2 no longer checks the hidden sale. It used to report `tooManySold` and dim the screen (CLAUDE.md 7.11.1, new bullet).
 - **Tests:**
   - Pure tests for the strip phrases, lens bar, field words and timeline model.
@@ -30,9 +32,9 @@ The screen from Participant vs Admin screen 2, without the lens bands. Changing 
 
 ### Differences from the wireframes
 
-- **Prices in the strip** show cents ($25.00, $32.00), per CLAUDE.md 7.1.2. Sheet 19 shows $25 and $32 (open question 44).
-- **The holder phrase** is outlined as a whole. Sheets 19B and 19E outline only the holder part (open question 40).
-- **The settings panel** opens on the Scenario tab. The wireframes open on Lens settings, whose fields arrive with each lens (open question 36).
+- **Prices in the strip** show cents ($25.00, $32.00), per CLAUDE.md 7.1.2. Sheet 19 shows $25 and $32 (open question 44, settled: cents stay).
+- **The holder phrase** is outlined as a whole. Sheets 19B and 19E outline only the holder part. The split comes in the design pass (open question 40).
+- **The settings panel** opens on the Scenario tab. The wireframes open on Lens settings, whose fields arrive with each lens. It switches in milestone 3 (open question 36).
 - **The focus in the band count** is named whenever two or more bands are open. Sheets 20C and 20E leave it out (open question 37).
 - **Not built until their milestone:**
   - The conflict banner, red counts and red markers (milestone 4). The default blackout conflict is computed but not shown yet.
@@ -40,25 +42,26 @@ The screen from Participant vs Admin screen 2, without the lens bands. Changing 
   - The What-if pill.
   - Details' three suggestions (from milestone 3, once there are topics to open).
 - **"Sell all exercised shares"** isn't in the wireframes, which were drawn before CLAUDE.md 7.11.1. Settings editor group 3 shows "Shares sold" as a plain field.
-- **Same-day sale:** the sale date and price still show in the Scenario tab. Sheet 19C hides them (open questions 33 and 39).
-- **The term and FMV at grant** have no words in the strip, as in sheet 19A. Changing them outlines the grant part (open question 38).
+- **The term and FMV at grant** have words in the strip when they're worth saying: "7-yr term", or "FMV $12.00 at grant" when it differs from the exercise price. Sheet 19A has none (open question 38).
 - **Layout left to the design pass** (milestone 8):
   - Fields sit one per row. Sheet 18F pairs FMV at exercise with Method.
   - Timeline labels that would collide move to a second line.
-- **Where the tabs fold:** below 1,160px, not at about 1,100px, because with Reset showing the full header needs about 1,130px. While "Changed since the shared link" shows, they fold below 1,360px; sheet 17E shows that state only at full width.
+- **Where the tabs fold** (CLAUDE.md 7.8.10): below 1,160px, not at about 1,100px, because with Reset showing the full header needs about 1,130px. While "Changed since the shared link" shows, they fold below 1,360px; sheet 17E shows that state only at full width.
 - **Not in the wireframes:**
   - Under the first field with an error, the panel repeats `scenarioTab.lastValidNote`.
   - Ctrl+Z undoes the last change outside a text field (open question 41).
+
+### Settled with Alex, Dec 9, 2026
+
+- The sale follows the exercise (`plan.sale.allExercised`), merged into this branch.
+- The CLAUDE.md additions: 7.11.1 (no exercise means no sale; a same-day sale sells on the exercise date at the FMV at exercise), 7.11.5 (Undo steps and typing) and 7.8.10 (where the header folds).
+- Open questions 33 to 48 as recommended, except 41 (where Undo lives), which stays open. Built now: 38, 39, 42, 45 and 46. Recorded for later milestones: 36 (milestone 3), 40 and 43 (milestone 8).
+- CLAUDE.md section 5 lists every file the build added (question 34).
 
 ### Provisional choices to review
 
 - **The axis** runs from the grant's month (or an earlier vesting start) to six months past the last dated item, by month. The expiration sits at the right end with an arrow when it falls later. With the defaults that's Jan 2026 – Jun 2030, as on screen 2.
 - **"Changed since the shared link"** counts changes Undo tracks, not the view, lenses or focus.
-- **CLAUDE.md 7.11.5** (new) records the Undo and typing rules the store already follows.
-- **Files beyond the section 5 list:**
-  - `fields/controls.js` and `state/ui.js`.
-  - The pure helpers beside their components: `GrantStrip/phrases.js`, `SettingsPanel/fieldText.js` and `Timeline/model.js`.
-  - See open question 34.
 
 ### Still to do in milestone 2
 

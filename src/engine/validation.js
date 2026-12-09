@@ -4,7 +4,7 @@
 // (open question 18, recommended reading).
 
 import { isIsoDate } from '../lib/dates.js';
-import { heldOnSaleDate, sellsAllHeld } from './limits.js';
+import { heldOnSaleDate, sellsAllHeld, separateSale } from './limits.js';
 import { vestedOn } from './vesting.js';
 
 const CITE = 'Input limits (How It Works sheets 4 to 6)';
@@ -47,14 +47,15 @@ const selling = (plan) => plan.exercise.enabled && plan.sale.enabled;
 const ownSaleShares = (state) => selling(state.plan) && !sellsAllHeld(state);
 
 // Date fields in use, as [path, value]. A null vesting start follows the
-// grant date.
+// grant date. The sale's own date (and price) are used only when it's a
+// separate transaction: a same-day sale uses the exercise date and FMV.
 function datesInUse(state) {
   const { vesting, plan, events } = state;
   return [
     ['grant.date', state.grant.date],
     ...(vesting.start === null ? [] : [['vesting.start', vesting.start]]),
     ...(plan.exercise.enabled ? [['plan.exercise.date', plan.exercise.date]] : []),
-    ...(selling(plan) ? [['plan.sale.date', plan.sale.date]] : []),
+    ...(separateSale(state) ? [['plan.sale.date', plan.sale.date]] : []),
     ...events.map((event, i) => [`events.${i}.date`, event.date]),
   ];
 }
@@ -79,7 +80,7 @@ export function validateFields(state) {
   for (const path of POSITIVE) {
     const v = get(state, path);
     if (path.startsWith('plan.exercise') && !plan.exercise.enabled) continue;
-    if (path.startsWith('plan.sale') && !selling(plan)) continue;
+    if (path.startsWith('plan.sale') && !separateSale(state)) continue;
     if (!(typeof v === 'number' && v > FIELD_LIMITS[path].above)) errors.push(err('mustBePositive', path));
   }
   const exerciseMin = FIELD_LIMITS['plan.exercise.shares'].min;
@@ -121,7 +122,7 @@ export function validatePlan(state, { schedule, expiration }) {
     if (ownSaleShares(state) && sale.shares > held) {
       errors.push(err('tooManySold', 'plan.sale.shares', { held, date: sale.date }, held > 0 ? { label: 'useHeld', change: { 'plan.sale.shares': held } } : null));
     }
-    if (sale.date < ex.date) {
+    if (separateSale(state) && sale.date < ex.date) {
       errors.push(err('saleBeforeExercise', 'plan.sale.date', { exerciseDate: ex.date }, { label: 'sellOnExercise', change: { 'plan.sale.date': ex.date } }));
     }
   }

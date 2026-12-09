@@ -42,32 +42,32 @@ These questions came from comparing CLAUDE.md with the docs. Each one is settled
 29. **Form 144 due date.** The engine dates the Form 144 on the sale date (filed no later than placing the order, Rule 144(h)). Confirm the timeline should show it there.
 30. **Gain tax rounding.** The engine rounds the income-tax part and the NIIT part separately, then adds them (7.1.3: round each component). Every section 8 figure is the same either way. Confirm.
 32. **Blackouts and a 10b5-1 plan.** The engine doesn't raise the blackout conflict for a sale on or after the plan's first permitted sale date. The banner text implies this ("or set up a 10b5-1 plan well before"), but the brief doesn't say it. Confirm.
-33. **Same-day sale date.** With the same-day sale method, the sale date is still its own field. The engine flags a different sale date as Not modeled. Should the sale date follow the exercise date instead, or be locked to it?
-34. **New engine files.** `engine/validation.js` and `state/changes.js` aren't in the CLAUDE.md section 5 list. Add them there, or fold them into `compute.js` and `useAppState.js`? Milestone 2 adds more beyond the list: `fields/controls.js`, `state/ui.js`, and pure helpers beside their components (`GrantStrip/phrases.js`, `SettingsPanel/fieldText.js`, `Timeline/model.js`). *Recommended: add them all to section 5, since each one keeps a component thin and testable without a browser.*
 31. **Cooling-off report dates are provisional.** `rules/filingRules.js` uses the 7.10 proposal (10-Q 40 days, 10-K 60 days). The two section 8 cooling-off rows pass with it. Settles with question 12.
 
 35. **Straight-line with an estimate** (CLAUDE.md 7.10.5). How does a per-tranche estimate apply to straight-line attribution under US GAAP, and does the floor still apply? Not modeled until settled.
 
 ## Raised in milestone 2 (interface)
 
-36. **Which tab the settings panel opens on.** The wireframes open on Lens settings, following the lens in focus (sheet 13). Milestone 2 opens on Scenario, because no lens has fields yet. *Recommended: switch to Lens settings in milestone 3, once the Tax fields exist.*
-37. **When the band count names the focus.** Sheet 20D reads "2 of 3 bands open · Filings in focus", but 20C (three open) and 20E (two open) leave it out. The build names the focus whenever two or more bands are open. *Recommended: keep that rule, so the count reads the same in every state.*
-38. **Term and FMV at grant in the strip.** Sheet 19A has no words for either, so a 7-year term or a discounted FMV only outlines the grant part. *Recommended: add a short phrase only when either differs from the default, for example "7-yr term" or "FMV $12.00 at grant". Both need new content keys.*
-39. **Same-day sale fields.** Sheet 19C says the sale date and price leave the Scenario tab for a same-day sale. Today the engine still reads them and flags a different sale date as Not modeled (question 33). *Recommended: with a same-day sale, hide them and have stage 4 sell on the exercise date at the FMV at exercise. This changes the engine, so it needs your OK.*
-40. **Outlining part of the holder phrase.** Sheets 19B and 19E outline only the holder part ("Employee, not an insider"), not "public". The content keeps each holder phrase as one string. *Recommended: split the company part into its own key in the design pass.*
 41. **Where Undo lives.** The wireframes show Undo only on the "Fixed" banner (milestone 4). The build also takes Ctrl+Z outside text fields. Is a visible Undo wanted anywhere else, such as the header?
-42. **Hints that read an invalid field.** While shares exercised needs a fix, "Shares sold" still says "Up to the 3,000 exercised". *Recommended: hide a hint whose value comes from a field with an input error.*
-43. **Timeline labels that collide.** Sheet 22 never shows two labels close together. The build lifts the later label onto a second line. *Recommended: settle the layout in the design pass, with `lib/layout.js`.*
-44. **Cents in the strip.** CLAUDE.md 7.1.2 shows per-share prices to the cent, but sheet 19 drops them in the strip ("Exercise 2,000 at $25"). The build follows the brief. Confirm.
-45. **Vesting in words for other shapes.** `timeline.vesting.summary` describes only the cliff-then-periodic shape. Periodic and all-at-once vesting have no screen-reader words yet. *Recommended: add two content keys.*
-46. **Why vesting is Not modeled.** A typed cliff percent or "round each" rounding leaves the vesting row reading only "Not modeled" (questions 23 and 24). *Recommended: add `states.notModeledItems.cliffPercent` and `roundEachSettleLast` with a line each, shown in Details.*
-47. **The switch for planning an exercise.** Sheet 22G shows a scenario with no exercise planned, but no sheet shows the switch that turns the exercise off. The Scenario tab has one (`plan.exercise.enabled`, "Plan an exercise"), tagged like the exercise date: every lens. Confirm the switch and its tags.
-48. **Lens tags for the sale price.** Sheet 11 tags the whole sale row (date, shares, price) Timeline, Tax, Filings and What-if. Settings editor groups sheet 3 agrees for the switch, date and shares, but tags the price Tax and Filings only. The registry follows sheet 11, the source of truth for tags. *Recommended: keep sheet 11, which CLAUDE.md section 4 names as the source of lens tags, and fix sheet 3.*
 
 ## Settled
 
 - **16. Forfeiture estimate:** the rate compounds to each tranche's vest date (days ÷ 365), trued up to actual at vest (CLAUDE.md 7.6.12). IFRS 2 2026 expense at 5% is $9,460.
 - **27. Year length for years to vest:** days ÷ 365 everywhere (CLAUDE.md 7.6.2). IFRS 2 2026 expense is $9,460; the wireframe's $9,461 is in 7.9.
+- **33. Same-day sale date:** with a same-day sale, the sale follows the exercise date (CLAUDE.md 7.11.1). Settled with question 39.
+- **34. New engine files:** every file the build added is now in CLAUDE.md section 5, with what it holds.
+- **36. Which tab the settings panel opens on:** the panel opens on Scenario until a lens has fields, then follows the lens in focus on Lens settings, as the wireframes show. Switch it in milestone 3.
+- **37. When the band count names the focus:** the band count names the lens in focus whenever two or more bands are open, so it reads the same in every state.
+- **38. Term and FMV at grant in the strip:** the strip adds "7-yr term" for a term other than the default, and "FMV $12.00 at grant" for an FMV at grant other than the exercise price, each as its own outlined part (`grantStrip.term`, `grantStrip.fmvAtGrant`). The FMV is compared with the price, not the default, so a grant priced at FMV never mentions it.
+- **39. Same-day sale fields:** a same-day sale sells every share held on the exercise date at the FMV at exercise. The sale date, price and "all exercised" switch leave the Scenario tab, and their stored values are kept (CLAUDE.md 7.11.1, sheet 19C).
+- **40. Outlining part of the holder phrase:** split the company part of the holder phrase into its own content key in the design pass (milestone 8), so only the holder part is outlined, as on sheets 19B and 19E.
+- **42. Hints that read an invalid field:** a hint whose value comes from a field that needs a fix is hidden (`HINT_SOURCES` in `SettingsPanel/fieldText.js`).
+- **43. Timeline labels that collide:** lifting a colliding label onto a second line stays until the design pass (milestone 8) settles the layout with `lib/layout.js`.
+- **44. Cents in the strip:** per-share prices show cents in the strip too ("$25.00"), per CLAUDE.md 7.1.2. Sheet 19's "$25" is the wireframe's shorthand.
+- **45. Vesting in words for other shapes:** `timeline.vesting.summaryPeriodic` ("1/48 a month, with no cliff", also used for a 0-month cliff) and `summaryAllAtOnce` ("All at once on Jan 15, 2030").
+- **46. Why vesting is Not modeled:** `states.notModeledItems.cliffPercent` and `roundEachSettleLast` each name what's left out. The vesting row shows the label and gives screen readers the line; Details shows them once it has topics (milestone 3).
+- **47. The switch for planning an exercise:** the Scenario tab keeps the "Plan an exercise" switch, tagged like the exercise date: every lens.
+- **48. Lens tags for the sale price:** the sale price keeps sheet 11's tags (Timeline, Tax, Filings, What-if). Settings editor groups sheet 3, which tags it Tax and Filings only, is the one to fix.
 
 ## Minor
 

@@ -34,6 +34,17 @@ const HINT_VALUES = {
   },
 };
 
+// The other fields a hint's value is read from. While one of them needs a fix,
+// the hint is hidden rather than repeat a bad value (open question 42). Hints
+// read from results are hidden already: an input error leaves no results.
+const HINT_SOURCES = {
+  'plan.exercise.fmv': ['grant.strike'],
+  'plan.sale.allExercised': ['plan.exercise.shares'],
+  'plan.sale.shares': ['plan.exercise.shares'],
+};
+
+const needsFix = (results, path) => (results?.findings ?? []).some((f) => f.level === 'inputError' && f.items.includes(path));
+
 function rangeValues(entry) {
   const format = limitFormat(entry.control);
   return { min: format(entry.limits.min), max: format(entry.limits.max) };
@@ -60,6 +71,7 @@ export function fieldHint(entry, state, results, view) {
   const template = lookup(`${entry.key}.hint`);
   if (template === undefined) return null;
   if (placeholdersIn(template).length === 0) return translate(`${entry.key}.hint`, {}, view);
+  if ((HINT_SOURCES[entry.path] ?? []).some((path) => needsFix(results, path))) return null;
   const values = HINT_VALUES[entry.path]?.(entry, state, results) ?? null;
   return values ? translate(`${entry.key}.hint`, values, view) : null;
 }

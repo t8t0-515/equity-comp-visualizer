@@ -59,7 +59,13 @@ describe('timeline model (How It Works sheet 22)', () => {
     const m = model({ 'vesting.schedule': 'periodic' });
     expect(m.events.map((e) => e.id)).not.toContain('cliff');
     expect(m.vesting.vests[0].cliff).toBe(false);
-    expect(m.vesting.summary).toBeNull();
+    expect(m.vesting.summary).toBe('1/48 a month, with no cliff');
+    expect(model({ 'vesting.cliffMonths': 0, 'vesting.frequency': 'quarter' }).vesting.summary).toBe('1/16 a quarter, with no cliff');
+  });
+
+  it('describes vesting all at once by its date (open question 45)', () => {
+    const m = model({ 'vesting.schedule': 'allAtOnce', 'plan.exercise.enabled': false });
+    expect(m.vesting.summary).toBe('All at once on Jan 15, 2030');
   });
 
   it('brings the expiration onto the axis when it comes before the tail ends', () => {
@@ -71,7 +77,10 @@ describe('timeline model (How It Works sheet 22)', () => {
 
   it('marks vesting Not modeled when the schedule isn\'t, and still shows the plan', () => {
     const m = model({ 'vesting.cliffPercent': 0.3 });
-    expect(m.vesting).toEqual({ status: 'notModeled', start: '2026-01-15', end: '2030-01-15', label: 'Not modeled' });
+    expect(m.vesting).toMatchObject({ status: 'notModeled', start: '2026-01-15', end: '2030-01-15', label: 'Not modeled yet: a typed cliff percent' });
+    expect(m.vesting.text).toMatch(/Clear the percent/);
+    // Each choice that isn't modeled says what's left out (open question 46).
+    expect(model({ 'vesting.rounding': 'roundEachSettleLast' }).vesting.label).toBe('Not modeled yet: rounding each vest');
     expect(m.events.map((e) => e.id)).toEqual(['grant', 'exercise', 'sale']);
     expect(m.expiry).toBeNull();
   });

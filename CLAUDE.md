@@ -191,11 +191,12 @@ equity-comp-visualizer/
 ├── .github/workflows/deploy.yml
 ├── src/
 │   ├── main.jsx · App.jsx
-│   ├── state/       defaults.js · useAppState.js · urlSync.js · migrations.js
+│   ├── state/       defaults.js · useAppState.js · urlSync.js · migrations.js · changes.js · ui.js
 │   ├── engine/      compute.js · vesting.js · tax.js · filings.js · accounting.js
 │   │                valuation.js · whatIf.js · conflicts.js · locks.js · invariants.js
+│   │                validation.js · limits.js · reference.js
 │   ├── rules/       years/us-2026.js … · holidays.js · filingRules.js · conflictRules.js · lockRules.js
-│   ├── fields/      registry.js · groups.js
+│   ├── fields/      registry.js · groups.js · controls.js
 │   ├── vehicles/    nso.js
 │   ├── lib/         dates.js · money.js · format.js · text.js · layout.js
 │   ├── content/     content.json
@@ -204,16 +205,23 @@ equity-comp-visualizer/
 │   │                SettingsEditor/
 │   └── styles/      tokens.css · app.css
 └── tests/
-    ├── engine/ · rules/ · fields/ · content.test.js · invariants.test.js
-    └── fixtures/answer-key.json
+    ├── engine/ · rules/ · fields/ · state/ · lib/ · components/
+    ├── answer-key.test.js · content.test.js · invariants.test.js
+    └── fixtures/      answer-key.json · dependency-matrix.json
 ```
 
-This differs from the How It's Built doc in four places:
+This differs from the How It's Built doc in five places:
 
 - `content/explanations.js` is replaced by `content.json`.
 - `lib/format.js` (value formatting) and `lib/text.js` (template filling) are new.
 - `state/migrations.js` is new, for old share links.
 - `tests/content.test.js` is new. It checks that every placeholder used is registered and every key the code reads exists.
+- The build added these (open question 34):
+  - `engine/validation.js` (stage 2), `engine/limits.js` (limits that depend on the scenario, such as shares held on the sale date) and `engine/reference.js` (stage 1, the year files).
+  - `state/changes.js` (reading and writing state paths) and `state/ui.js` (the view, lenses, focus and selection).
+  - `fields/controls.js` (how each control shows, parses and formats a value).
+  - A pure helper beside a component that needs one, so its words and layout are tested without a browser: `GrantStrip/phrases.js`, `SettingsPanel/fieldText.js` and `Timeline/model.js`.
+  - `tests/fixtures/dependency-matrix.json`, How It Works sheet 11 as data, which the registry's lens tags are checked against.
 
 ### Using content.json
 
@@ -485,6 +493,7 @@ These are the judgment calls. Each one is decided here so the engine, the tests 
    - The rest of the screen keeps the last valid result, dimmed.
    - The grant strip shows a red "needs a fix" pill.
 9. **Details** is never blank. With nothing selected it suggests three things to click.
+10. **The header never wraps.** The vehicle tabs fold into a select below 1,160px, or below 1,360px while "Changed since the shared link" shows. That is section 3's "about 1,100px", measured: with Reset showing, the full header needs about 1,130px.
 
 ### 7.9 Known differences from the wireframes
 
@@ -520,7 +529,7 @@ Everything else open is listed in `docs/open-questions.md`, each with the milest
    - `plan.sale.allExercised` is on by default. While it's on, the sale is every share still held from the exercise. Stage 4 calculates that number, and it's never stored.
    - "Held" means after any shares sold or withheld at exercise. Today that's every share exercised. Sell-to-cover and net exercise (7.10.1) will make it fewer.
    - Turning it off uses `plan.sale.shares`, the reader's own number, which was kept while the setting was on. The `tooManySold` check applies only then.
-   - Same-day sale forces it on, without changing state: the switch and "Shares sold" leave the Scenario tab, and the reader's own setting is kept.
+   - A same-day sale sells every share held, on the exercise date at the FMV at exercise. It forces the setting on without changing state: the switch, "Shares sold", the sale date and the sale price leave the Scenario tab, and the reader's own values are kept.
    - With no exercise planned, the sale is off too, whatever its own switch says. Stage 2 skips its checks, and its settings are kept for when the exercise comes back.
 2. **Buttons that don't change state.**
    - "Try a 10b5-1 plan" is `{ kind: 'open', group: 'fil', field: 'settings.filings.tenb51.enabled' }`. It opens the Settings editor at that field, and the impact preview shows the effect. The tool doesn't pick an adoption date.

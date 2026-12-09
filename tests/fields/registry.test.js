@@ -133,10 +133,9 @@ describe('showing and editing', () => {
     const sale = (changes) => shown(applyChanges(defaults, changes)).filter((p) => p.startsWith('plan.sale'));
     expect(sale({})).toEqual(['plan.sale.enabled', 'plan.sale.date', 'plan.sale.allExercised', 'plan.sale.price']);
     expect(sale({ 'plan.sale.allExercised': false })).toContain('plan.sale.shares');
-    // A same-day sale sells every share at exercise: nothing to choose.
-    const sameDay = sale({ 'plan.exercise.method': 'sameDaySale', 'plan.sale.allExercised': false });
-    expect(sameDay).not.toContain('plan.sale.allExercised');
-    expect(sameDay).not.toContain('plan.sale.shares');
+    // A same-day sale sells every share on the exercise date at the FMV at
+    // exercise: only the switch for selling is left (sheet 19C, open question 39).
+    expect(sale({ 'plan.exercise.method': 'sameDaySale', 'plan.sale.allExercised': false })).toEqual(['plan.sale.enabled']);
   });
 
   it('makes vesting start and rounding read-only for participants', () => {

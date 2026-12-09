@@ -130,6 +130,17 @@ describe('the sale follows the exercise (CLAUDE.md 7.11.1)', () => {
     expect(r.tx.sale).toMatchObject({ shares: 2000, value: 50000 });
     expect(state.plan.sale.allExercised).toBe(false);
   });
+
+  it('sells a same-day sale on the exercise date at the FMV at exercise, whatever the sale fields hold', () => {
+    const state = applyChanges(defaults, { 'plan.exercise.method': 'sameDaySale' });
+    const r = compute(state);
+    expect(r.status).toBe('ok');
+    expect(r.tx.sale).toMatchObject({ date: '2028-03-02', price: 25, shares: 2000, value: 50000 });
+    expect(ids(r, 'notModeled')).toEqual([]);
+    // The sale's own date and price are kept, and not checked while unused.
+    expect(state.plan.sale).toMatchObject({ date: '2029-04-10', price: 32 });
+    expect(run({ 'plan.exercise.method': 'sameDaySale', 'plan.sale.date': '', 'plan.sale.price': 0 }).status).toBe('ok');
+  });
 });
 
 describe('stage 3: locks', () => {

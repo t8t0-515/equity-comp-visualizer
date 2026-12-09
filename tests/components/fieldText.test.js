@@ -49,6 +49,17 @@ describe('field words, from the registry and content.json', () => {
     expect(fieldHint(at('plan.exercise.date'), broken, compute(broken))).toBeNull();
   });
 
+  it('hides a hint whose value comes from a field that needs a fix (open question 42)', () => {
+    const tooMany = applyChanges(defaults, { 'plan.exercise.shares': 3000, 'plan.sale.allExercised': false });
+    expect(fieldHint(at('plan.sale.shares'), tooMany, compute(tooMany))).toBeNull();
+    const following = applyChanges(defaults, { 'plan.exercise.shares': 3000 });
+    expect(fieldHint(at('plan.sale.allExercised'), following, compute(following))).toBeNull();
+    const noStrike = applyChanges(defaults, { 'grant.strike': 0 });
+    expect(fieldHint(at('plan.exercise.fmv'), noStrike, compute(noStrike))).toBeNull();
+    // A hint with no value of its own still shows.
+    expect(fieldHint(at('grant.strike'), noStrike, compute(noStrike))).toBe('Per share');
+  });
+
   it('shows hintOff for a toggle that is off', () => {
     const off = applyChanges(defaults, { 'plan.exercise.enabled': false });
     expect(fieldHint(at('plan.exercise.enabled'), off, compute(off))).toBe('Nothing is taxed until you exercise.');
