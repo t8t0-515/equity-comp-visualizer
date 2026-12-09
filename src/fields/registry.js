@@ -12,7 +12,7 @@
 //             and value names a helper that gives the number it follows.
 
 import { FIELD_LIMITS } from '../engine/validation.js';
-import { heldOnSaleDate, sellsAllHeld, vestedOnExerciseDate } from '../engine/limits.js';
+import { heldOnSaleDate, sellsAllHeld, separateSale, vestedOnExerciseDate } from '../engine/limits.js';
 import { cliffPercentFromLength } from '../engine/vesting.js';
 import { getPath } from '../state/changes.js';
 import { defaults } from '../state/defaults.js';
@@ -30,9 +30,10 @@ const SALE_ROW = ['timeline', 'tax', 'filings', 'whatIf']; // sheet 11: sale dat
 
 const exercising = (s) => s.plan.exercise.enabled;
 const selling = (s) => s.plan.exercise.enabled && s.plan.sale.enabled;
-// A same-day sale sells every share at exercise, so the switch has nothing to
-// choose then; Shares sold shows only while the sale isn't every share held.
-const choosingShares = (s) => selling(s) && s.plan.exercise.method !== 'sameDaySale';
+// A same-day sale sells every share on the exercise date at the FMV at
+// exercise (CLAUDE.md 7.11.1), so the sale's date, price and the switch for
+// selling all have nothing to set then (sheet 19C). Shares sold shows only
+// while the sale isn't every share held.
 const sellingPart = (s) => selling(s) && !sellsAllHeld(s);
 const hasCliff = (s) => s.vesting.schedule === 'cliffThenPeriodic';
 
@@ -119,10 +120,10 @@ export const registry = [
     key: 'fields.exerciseMethod',
   }),
   field({ path: 'plan.sale.enabled', group: 'plan', control: 'toggle', lenses: SALE_ROW, when: exercising, key: 'fields.sellShares' }),
-  field({ path: 'plan.sale.date', group: 'plan', control: 'date', lenses: SALE_ROW, when: selling, key: 'fields.saleDate' }),
-  field({ path: 'plan.sale.allExercised', group: 'plan', control: 'toggle', lenses: SALE_ROW, when: choosingShares, key: 'fields.sellAllExercised' }),
+  field({ path: 'plan.sale.date', group: 'plan', control: 'date', lenses: SALE_ROW, when: separateSale, key: 'fields.saleDate' }),
+  field({ path: 'plan.sale.allExercised', group: 'plan', control: 'toggle', lenses: SALE_ROW, when: separateSale, key: 'fields.sellAllExercised' }),
   field({ path: 'plan.sale.shares', group: 'plan', control: 'number', lenses: SALE_ROW, when: sellingPart, key: 'fields.sharesSold' }),
-  field({ path: 'plan.sale.price', group: 'plan', control: 'money', lenses: SALE_ROW, when: selling, key: 'fields.salePrice' }),
+  field({ path: 'plan.sale.price', group: 'plan', control: 'money', lenses: SALE_ROW, when: separateSale, key: 'fields.salePrice' }),
 
   // Holder and company: editor group 4. Country and company type aren't on
   // sheet 11: tags from editor group 4.

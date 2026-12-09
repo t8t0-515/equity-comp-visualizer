@@ -520,7 +520,7 @@ Everything else open is listed in `docs/open-questions.md`, each with the milest
    - `plan.sale.allExercised` is on by default. While it's on, the sale is every share still held from the exercise. Stage 4 calculates that number, and it's never stored.
    - "Held" means after any shares sold or withheld at exercise. Today that's every share exercised. Sell-to-cover and net exercise (7.10.1) will make it fewer.
    - Turning it off uses `plan.sale.shares`, the reader's own number, which was kept while the setting was on. The `tooManySold` check applies only then.
-   - Same-day sale forces it on, without changing state: the switch and "Shares sold" leave the Scenario tab, and the reader's own setting is kept.
+   - A same-day sale sells every share held, on the exercise date at the FMV at exercise. It forces the setting on without changing state: the switch, "Shares sold", the sale date and the sale price leave the Scenario tab, and the reader's own values are kept.
    - With no exercise planned, the sale is off too, whatever its own switch says. Stage 2 skips its checks, and its settings are kept for when the exercise comes back.
 2. **Buttons that don't change state.**
    - "Try a 10b5-1 plan" is `{ kind: 'open', group: 'fil', field: 'settings.filings.tenb51.enabled' }`. It opens the Settings editor at that field, and the impact preview shows the effect. The tool doesn't pick an adoption date.

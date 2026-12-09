@@ -32,6 +32,16 @@ export function sellsAllHeld(state) {
 }
 
 /**
+ * Whether the sale is its own transaction, with its own date and price. A
+ * same-day sale isn't: it sells on the exercise date at the FMV at exercise,
+ * and the sale's own date and price are kept but not used (CLAUDE.md 7.11.1).
+ */
+export function separateSale(state) {
+  const { exercise, sale } = state.plan;
+  return exercise.enabled && sale.enabled && exercise.method !== 'sameDaySale';
+}
+
+/**
  * Shares sold on the sale date. Stage 4 calculates it and it's never stored:
  * every share held, or the reader's own number while "all exercised" is off.
  */

@@ -42,7 +42,6 @@ These questions came from comparing CLAUDE.md with the docs. Each one is settled
 29. **Form 144 due date.** The engine dates the Form 144 on the sale date (filed no later than placing the order, Rule 144(h)). Confirm the timeline should show it there.
 30. **Gain tax rounding.** The engine rounds the income-tax part and the NIIT part separately, then adds them (7.1.3: round each component). Every section 8 figure is the same either way. Confirm.
 32. **Blackouts and a 10b5-1 plan.** The engine doesn't raise the blackout conflict for a sale on or after the plan's first permitted sale date. The banner text implies this ("or set up a 10b5-1 plan well before"), but the brief doesn't say it. Confirm.
-33. **Same-day sale date.** With the same-day sale method, the sale date is still its own field. The engine flags a different sale date as Not modeled. Should the sale date follow the exercise date instead, or be locked to it?
 34. **New engine files.** `engine/validation.js` and `state/changes.js` aren't in the CLAUDE.md section 5 list. Add them there, or fold them into `compute.js` and `useAppState.js`? Milestone 2 adds more beyond the list: `fields/controls.js`, `state/ui.js`, and pure helpers beside their components (`GrantStrip/phrases.js`, `SettingsPanel/fieldText.js`, `Timeline/model.js`). *Recommended: add them all to section 5, since each one keeps a component thin and testable without a browser.*
 31. **Cooling-off report dates are provisional.** `rules/filingRules.js` uses the 7.10 proposal (10-Q 40 days, 10-K 60 days). The two section 8 cooling-off rows pass with it. Settles with question 12.
 
@@ -53,7 +52,6 @@ These questions came from comparing CLAUDE.md with the docs. Each one is settled
 36. **Which tab the settings panel opens on.** The wireframes open on Lens settings, following the lens in focus (sheet 13). Milestone 2 opens on Scenario, because no lens has fields yet. *Recommended: switch to Lens settings in milestone 3, once the Tax fields exist.*
 37. **When the band count names the focus.** Sheet 20D reads "2 of 3 bands open · Filings in focus", but 20C (three open) and 20E (two open) leave it out. The build names the focus whenever two or more bands are open. *Recommended: keep that rule, so the count reads the same in every state.*
 38. **Term and FMV at grant in the strip.** Sheet 19A has no words for either, so a 7-year term or a discounted FMV only outlines the grant part. *Recommended: add a short phrase only when either differs from the default, for example "7-yr term" or "FMV $12.00 at grant". Both need new content keys.*
-39. **Same-day sale fields.** Sheet 19C says the sale date and price leave the Scenario tab for a same-day sale. Today the engine still reads them and flags a different sale date as Not modeled (question 33). *Recommended: with a same-day sale, hide them and have stage 4 sell on the exercise date at the FMV at exercise. This changes the engine, so it needs your OK.*
 40. **Outlining part of the holder phrase.** Sheets 19B and 19E outline only the holder part ("Employee, not an insider"), not "public". The content keeps each holder phrase as one string. *Recommended: split the company part into its own key in the design pass.*
 41. **Where Undo lives.** The wireframes show Undo only on the "Fixed" banner (milestone 4). The build also takes Ctrl+Z outside text fields. Is a visible Undo wanted anywhere else, such as the header?
 42. **Hints that read an invalid field.** While shares exercised needs a fix, "Shares sold" still says "Up to the 3,000 exercised". *Recommended: hide a hint whose value comes from a field with an input error.*
@@ -68,6 +66,8 @@ These questions came from comparing CLAUDE.md with the docs. Each one is settled
 
 - **16. Forfeiture estimate:** the rate compounds to each tranche's vest date (days ÷ 365), trued up to actual at vest (CLAUDE.md 7.6.12). IFRS 2 2026 expense at 5% is $9,460.
 - **27. Year length for years to vest:** days ÷ 365 everywhere (CLAUDE.md 7.6.2). IFRS 2 2026 expense is $9,460; the wireframe's $9,461 is in 7.9.
+- **33. Same-day sale date:** with a same-day sale, the sale follows the exercise date (CLAUDE.md 7.11.1). Settled with question 39.
+- **39. Same-day sale fields:** a same-day sale sells every share held on the exercise date at the FMV at exercise. The sale date, price and "all exercised" switch leave the Scenario tab, and their stored values are kept (CLAUDE.md 7.11.1, sheet 19C).
 
 ## Minor
 

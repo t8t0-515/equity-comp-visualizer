@@ -27,7 +27,7 @@ import {
   makeInsiderOn,
 } from './filings.js';
 import { checkInvariants } from './invariants.js';
-import { sharesSold } from './limits.js';
+import { separateSale, sharesSold } from './limits.js';
 import { applyLocks } from './locks.js';
 import { rulesForYear, yearOf } from './reference.js';
 import { cashAndNet, exerciseTax, filingEstimate, formDueDate, saleTax, stateTaxLine } from './tax.js';
@@ -91,11 +91,16 @@ export function compute(state) {
 
   // ── Stage 4: baseline ─────────────────────────────────────────────────
   const ex = plan.exercise.enabled ? { ...plan.exercise } : null;
-  // Shares sold follow the exercise unless the reader turned that off (7.11.1).
+  // Shares sold follow the exercise unless the reader turned that off, and a
+  // same-day sale sells on the exercise date at the FMV at exercise (7.11.1).
   // The unrounded value (to the cent) is compared with the Form 144 thresholds;
   // rounding is for display only (CLAUDE.md 7.2.11).
-  const soldShares = sharesSold(state);
-  const sale = ex && plan.sale.enabled ? { ...plan.sale, shares: soldShares, value: cents(soldShares * plan.sale.price) } : null;
+  let sale = null;
+  if (ex && plan.sale.enabled) {
+    const shares = sharesSold(state);
+    const { date, price } = separateSale(state) ? plan.sale : { date: ex.date, price: ex.fmv };
+    sale = { ...plan.sale, date, price, shares, value: cents(shares * price) };
+  }
   const tx = {
     grant: { date: working.grant.date },
     exercise: ex,
@@ -103,9 +108,6 @@ export function compute(state) {
     sameDaySale: Boolean(ex && sale && ex.method === 'sameDaySale'),
     conversion: null,
   };
-  if (tx.sameDaySale && sale.date !== ex.date) {
-    findings.push(notModeled('sameDaySaleDate', ['sale'], { exerciseDate: ex.date, saleDate: sale.date }));
-  }
   if (working.holder.country !== 'US') findings.push(notModeled('nonUS', ['holder']));
 
   // ── Stage 5: what-if events ───────────────────────────────────────────

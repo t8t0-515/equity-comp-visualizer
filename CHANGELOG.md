@@ -23,6 +23,7 @@ The screen from Participant vs Admin screen 2, without the lens bands. Changing 
   - The `tooManySold` and whole-number checks on shares sold apply only while it's off. A same-day sale forces it on.
   - The Scenario tab shows "Sell all exercised shares", and shows "Shares sold" only while it's off. The switch's words are new: no sheet has them.
   - The answer-key scenarios `sale50001` and `sale50000_40` gain `"plan.sale.allExercised": false` in their inputs. No expected value changed.
+- **Same-day sale** (open questions 33 and 39): stage 4 sells every share held on the exercise date at the FMV at exercise. The sale date and price leave the Scenario tab, as on sheet 19C, and the `sameDaySaleDate` Not-modeled finding is gone.
 - **Engine fix:** with no exercise planned, stage 2 no longer checks the hidden sale. It used to report `tooManySold` and dim the screen (CLAUDE.md 7.11.1, new bullet).
 - **Tests:**
   - Pure tests for the strip phrases, lens bar, field words and timeline model.
@@ -40,7 +41,6 @@ The screen from Participant vs Admin screen 2, without the lens bands. Changing 
   - The What-if pill.
   - Details' three suggestions (from milestone 3, once there are topics to open).
 - **"Sell all exercised shares"** isn't in the wireframes, which were drawn before CLAUDE.md 7.11.1. Settings editor group 3 shows "Shares sold" as a plain field.
-- **Same-day sale:** the sale date and price still show in the Scenario tab. Sheet 19C hides them (open questions 33 and 39).
 - **The term and FMV at grant** have no words in the strip, as in sheet 19A. Changing them outlines the grant part (open question 38).
 - **Layout left to the design pass** (milestone 8):
   - Fields sit one per row. Sheet 18F pairs FMV at exercise with Method.
