@@ -11,6 +11,7 @@ import { Header } from '../../src/components/Header/Header.jsx';
 import { LensBar } from '../../src/components/LensBar/LensBar.jsx';
 import { LensSettings, lensSettingsFields } from '../../src/components/SettingsPanel/LensSettings.jsx';
 import { SettingsPanel } from '../../src/components/SettingsPanel/SettingsPanel.jsx';
+import { BottomPanel, bottomPanel } from '../../src/components/panels/BottomPanel.jsx';
 import { Band, layoutBand } from '../../src/components/Timeline/Band.jsx';
 import { makeScale, toUtc } from '../../src/components/Timeline/model.js';
 import { taxBand } from '../../src/components/Timeline/taxBand.js';
@@ -302,6 +303,16 @@ describe('timeline (sheet 22) and Details (sheet 24)', () => {
         }
       }
     }
+  });
+
+  it('puts the panel for the lens in focus beside Details, as a table (sheet 23)', () => {
+    const markup = html(<BottomPanel panel={bottomPanel(defaults, compute(defaults), 'participant', 'tax')} dimmed={false} />);
+    expect(markup).toContain('<th scope="row">Net to you</th><td class="amount">$29,473</td>');
+    const admin = html(<BottomPanel panel={bottomPanel(defaults, compute(defaults), 'admin', 'tax')} dimmed />);
+    expect(admin).toContain('<th scope="col">W-2 box</th>');
+    expect(admin).toContain('dimmed');
+    expect(bottomPanel(defaults, compute(defaults), 'participant', 'filings')).toBeNull();
+    expect(bottomPanel(defaults, compute(defaults), 'participant', null)).toBeNull();
   });
 
   it('is never blank in Details', () => {

@@ -61,7 +61,9 @@
         "stateTax",
         "form144Dollars",
         "saleValue",
-        "difference"
+        "difference",
+        "wages",
+        "tax"
       ]
     },
     "money2": {
@@ -1513,14 +1515,20 @@
           "gainTaxShortTerm": "Tax on the gain, {bracket} + {niitRate} short-term",
           "gainTaxNone": "Tax on the gain",
           "stateTax": "State tax, flat {stateRate}",
-          "net": "Net to you"
+          "net": "Net to you",
+          "gainTaxNoNiit": "Tax on the gain ({ltRate})",
+          "gainTaxShortTermNoNiit": "Tax on the gain, {bracket} short-term",
+          "federalAtFiling": "Federal tax at filing ({bracket})"
         },
         "cashNeeded": "Cash needed on exercise day: {cashNeeded} (price plus withholding).",
         "cashNeededDate": "Cash needed on {date}: {cashNeeded}, the price plus withholding.",
         "cashNeededNone": "Cash needed on exercise day: $0. The broker covers the cost and withholding out of the sale.",
         "longTermTip": "Selling after {longTermDate} would make the gain long-term and save {difference}.",
         "lossNote": "Plus a {gain} capital loss to use: it offsets other gains, then up to $3,000 a year of other income.",
-        "noSale": "No sale planned, so there's no gain or loss yet. The shares carry a {costBasis} cost basis."
+        "noSale": "No sale planned, so there's no gain or loss yet. The shares carry a {costBasis} cost basis.",
+        "notInNet": "Not in the net",
+        "selfEmployment": "Self-employment tax on the {income} isn't modeled, so the net leaves it out.",
+        "cashNeededPriceOnly": "Cash needed on exercise day: {cashNeeded}, the exercise price. Nothing is withheld."
       },
       "filings": {
         "title": "Your filing calendar",
@@ -1592,8 +1600,13 @@
             "furnish": "Furnish to the {holderRole}",
             "none": "None"
           },
-          "note": "The W-2 panel is replaced. The {holderRole} pays self-employment tax on the {income} with their own return."
-        }
+          "note": "The W-2 panel is replaced. The {holderRole} pays self-employment tax on the {income} with their own return.",
+          "roles": {
+            "director": "director",
+            "consultant": "consultant"
+          }
+        },
+        "pair": "{wages} · {tax}"
       },
       "filings": {
         "title": "Compliance checklist",

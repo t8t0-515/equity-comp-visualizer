@@ -15,6 +15,7 @@ import { DetailsPanel } from './components/DetailsPanel/DetailsPanel.jsx';
 import { GrantStrip } from './components/GrantStrip/GrantStrip.jsx';
 import { Header, LinkNotice } from './components/Header/Header.jsx';
 import { LensBar } from './components/LensBar/LensBar.jsx';
+import { BottomPanel, bottomPanel } from './components/panels/BottomPanel.jsx';
 import { fieldId } from './components/SettingsPanel/Field.jsx';
 import { SettingsPanel } from './components/SettingsPanel/SettingsPanel.jsx';
 import { Timeline } from './components/Timeline/Timeline.jsx';
@@ -28,6 +29,17 @@ function openedLink() {
 
 // Text fields take Ctrl+Z as their own; elsewhere it undoes the last change.
 const isTextField = (el) => el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable);
+
+// The panel for the band in focus, left of Details (sheet 23).
+function BottomRow({ view, shown, focus, dimmed }) {
+  const panel = shown ? bottomPanel(shown.state, shown.results, view, focus) : null;
+  return (
+    <div className={`bottom-row${panel ? ' with-panel' : ''}`}>
+      {panel && <BottomPanel panel={panel} dimmed={dimmed} />}
+      <DetailsPanel view={view} dimmed={dimmed} />
+    </div>
+  );
+}
 
 export default function App() {
   const [opened] = useState(openedLink);
@@ -152,9 +164,7 @@ export default function App() {
             onFocusLens={actions.focusLens}
             onPlanExercise={() => goToField('plan.exercise.enabled')}
           />
-          <div className="bottom-row">
-            <DetailsPanel view={view} dimmed={needsFix} />
-          </div>
+          <BottomRow view={view} shown={shown} focus={state.ui.focus} dimmed={needsFix} />
         </main>
       </div>
       <footer className="footer">

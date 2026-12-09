@@ -184,6 +184,24 @@ function computeTax({ working, tx, findings }) {
       rules: saleYear.values,
     });
     saleResult.projectedFrom = saleYear.projectedFrom;
+
+    // A short-term gain: what the same sale would owe on the first long-term
+    // day (CLAUDE.md section 8, "long-term from Mar 3, 2029 saves $2,380").
+    const from = saleResult.longTermFrom;
+    const fromYear = rulesForYear(yearOf(from));
+    if (!saleResult.longTerm && saleResult.gain > 0 && fromYear.status === 'ok') {
+      const waited = saleTax({
+        soldShares: sale.shares,
+        salePrice: sale.price,
+        fmvAtExercise: ex.fmv,
+        strike,
+        exerciseDate: ex.date,
+        saleDate: from,
+        participant: t.participant,
+        rules: fromYear.values,
+      });
+      saleResult.longTermAlternative = { saleDate: from, gainTax: waited.gainTax.total, saving: saleResult.gainTax.total - waited.gainTax.total };
+    }
   }
 
   const exerciseCost = dollars(ex.shares * strike);

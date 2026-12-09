@@ -359,6 +359,11 @@ button {
   gap: 16px;
 }
 
+.bottom-row.with-panel {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: start;
+}
+
 /* ── Settings panel (sheet 18) ──────────────────────────────────────── */
 
 .settings-panel {
@@ -1133,6 +1138,81 @@ button {
   background: var(--conflict-fill);
   color: var(--conflict-text);
   font-size: 13px;
+}
+
+/* ── Bottom panels (sheet 23) ───────────────────────────────────────── */
+
+.bottom-panel {
+  padding: 18px 20px 20px;
+}
+
+.bottom-panel h3 {
+  margin: 0 0 10px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.panel-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.panel-table th,
+.panel-table td {
+  padding: 5px 0;
+  text-align: left;
+  font-weight: 400;
+  vertical-align: top;
+}
+
+.panel-table thead th {
+  color: var(--ink-600);
+  font-size: 12px;
+  border-bottom: 1px solid var(--ink-200);
+}
+
+.panel-table .amount {
+  padding-left: 16px;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.panel-table tr.total th,
+.panel-table tr.total td {
+  padding-top: 8px;
+  border-top: 1px solid var(--ink-300);
+  font-weight: 600;
+}
+
+.panel-table tr.aside th,
+.panel-table tr.aside td {
+  color: var(--ink-600);
+}
+
+.row-tag {
+  margin-left: 8px;
+  padding: 1px 6px;
+  border: 1px dashed var(--ink-400);
+  border-radius: var(--pill);
+  font-size: 11px;
+}
+
+.panel-line {
+  margin: 10px 0 0;
+  color: var(--ink-700);
+  font-size: 13px;
+}
+
+.bottom-panel .band-note.not-modeled {
+  margin-top: 8px;
+}
+
+.panel-footnote {
+  margin: 12px 0 0;
+  color: var(--ink-600);
+  font-size: 12px;
 }
 
 /* ── Details (sheet 24) ─────────────────────────────────────────────── */

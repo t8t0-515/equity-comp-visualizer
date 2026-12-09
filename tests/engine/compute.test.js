@@ -244,3 +244,20 @@ describe('edge cases from CLAUDE.md section 8', () => {
     expect(r.tax.cash.net).toBe(40000 - 20000 - 8895 - 3000);
   });
 });
+
+describe('the long-term alternative (CLAUDE.md section 8)', () => {
+  it('says what waiting until the first long-term day would save on a short-term gain', () => {
+    const state = applyChanges(defaults, { 'plan.sale.date': '2028-11-01' });
+    const sale = compute(state).tax.sale;
+    expect(sale.longTermAlternative).toEqual({ saleDate: '2029-03-03', gainTax: 2632, saving: 2380 });
+    // The same as moving the sale and rerunning the pipeline.
+    const waited = compute(applyChanges(state, { 'plan.sale.date': sale.longTermFrom })).tax.sale;
+    expect(sale.gainTax.total - waited.gainTax.total).toBe(sale.longTermAlternative.saving);
+  });
+
+  it('is absent for a long-term sale or a short-term loss', () => {
+    expect(compute(defaults).tax.sale.longTermAlternative).toBeUndefined();
+    const loss = applyChanges(defaults, { 'plan.sale.date': '2028-11-01', 'plan.sale.price': 18 });
+    expect(compute(loss).tax.sale.longTermAlternative).toBeUndefined();
+  });
+});
