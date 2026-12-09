@@ -40,6 +40,12 @@
       "lenses": ["tax"]
     },
     { "setting": "162(m) covered", "source": "sheet 11", "paths": ["settings.tax.covered162m"], "lenses": ["tax"] },
-    { "setting": "Corporate tax rate", "source": "sheet 11", "paths": ["settings.tax.corporateRate"], "lenses": ["accounting"] }
+    { "setting": "Corporate tax rate", "source": "sheet 11", "paths": ["settings.tax.corporateRate"], "lenses": ["tax", "accounting"] },
+    { "setting": "Section 16 officer", "source": "sheet 11", "paths": ["settings.filings.section16"], "lenses": ["filings"] },
+    { "setting": "Affiliate", "source": "sheet 11", "paths": ["settings.filings.affiliate"], "lenses": ["filings", "whatIf"] },
+    { "setting": "Trading windows and days", "source": "sheet 11", "paths": ["settings.filings.showWindows", "settings.filings.windowCloseDay", "settings.filings.windowClosedThroughDay"], "lenses": ["filings"] },
+    { "setting": "10b5-1 plan", "source": "sheet 11", "paths": ["settings.filings.tenb51.enabled", "settings.filings.tenb51.adoptionDate"], "lenses": ["filings"] },
+    { "setting": "Company duties", "source": "sheet 11", "paths": ["settings.filings.companyFilesForm4", "settings.filings.preClearance", "settings.filings.proxy"], "lenses": ["filings"] },
+    { "setting": "Fiscal year end", "source": "sheet 11", "paths": ["company.fiscalYearEnd"], "lenses": ["filings", "accounting"] }
   ]
 }

@@ -19,21 +19,24 @@ const clamp01 = (x) => Math.min(1, Math.max(0, x));
  * The baseline cumulative-cost curve, unrounded, before any what-if.
  * attribution: 'straight' (with the ASC 718-10-35-8 floor) or 'graded'.
  * forfeitureRate: null for forfeitures as they occur; an annual rate for an
- * estimate (7.6.12), graded only. Each unvested tranche's cost is scaled by
+ * estimate (7.6.12). Each unvested tranche's cost is scaled by
  * (1 − rate)^(years to vest); from the start of its vest date it is trued up
- * to its full cost.
+ * to its full cost. Graded expenses each tranche over its own period;
+ * straight-line expenses the award's expected cost, the sum of the tranches,
+ * over the whole service period, so each true-up is a catch-up (7.6.13).
  */
 export function baselineCurve({ grantDate, schedule, perOption, attribution, forfeitureRate = null }) {
   const lastVest = schedule.tranches.at(-1).date;
   const serviceDays = daysBetween(grantDate, lastVest);
   const total = schedule.tranches.reduce((sum, t) => sum + t.shares, 0) * perOption;
 
+  const tranches = schedule.tranches.map((t) => {
+    const days = daysBetween(grantDate, t.date);
+    const survival = forfeitureRate == null ? 1 : (1 - forfeitureRate) ** (Math.max(days, 0) / DAYS_PER_YEAR);
+    return { cost: t.shares * perOption, date: t.date, days, expected: t.shares * perOption * survival };
+  });
+
   if (attribution === 'graded') {
-    const tranches = schedule.tranches.map((t) => {
-      const days = daysBetween(grantDate, t.date);
-      const survival = forfeitureRate == null ? 1 : (1 - forfeitureRate) ** (Math.max(days, 0) / DAYS_PER_YEAR);
-      return { cost: t.shares * perOption, date: t.date, days, expected: t.shares * perOption * survival };
-    });
     return (d) => {
       const elapsed = daysBetween(grantDate, d);
       if (elapsed <= 0) return 0;
@@ -43,12 +46,16 @@ export function baselineCurve({ grantDate, schedule, perOption, attribution, for
       }, 0);
     };
   }
-  if (forfeitureRate != null) throw new Error('A forfeiture estimate needs graded attribution (CLAUDE.md 7.6.12)');
+  // The award's expected cost on day d: vested tranches at actual, the rest
+  // at their estimate (7.6.13). Without an estimate it's the total.
+  const expectedOn = (d) =>
+    forfeitureRate == null ? total : tranches.reduce((sum, t) => sum + (t.days <= 0 || d >= t.date ? t.cost : t.expected), 0);
 
   return (d) => {
     const elapsed = daysBetween(grantDate, d);
     if (elapsed <= 0) return 0;
-    const straight = serviceDays <= 0 ? total : total * clamp01(elapsed / serviceDays);
+    const award = expectedOn(d);
+    const straight = serviceDays <= 0 ? award : award * clamp01(elapsed / serviceDays);
     // Never below the grant-date value of options vested to date (ASC 718-10-35-8).
     return Math.max(straight, vestedOn(schedule, d) * perOption);
   };

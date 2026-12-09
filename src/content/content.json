@@ -95,7 +95,8 @@
         "count",
         "open",
         "total",
-        "n"
+        "n",
+        "cliffShares"
       ]
     },
     "date": {
@@ -119,7 +120,9 @@
         "form1099Date",
         "lookbackEnds",
         "firstVest",
-        "longTermDate"
+        "longTermDate",
+        "cliffDate",
+        "lastVestDate"
       ]
     },
     "dateShort": {
@@ -128,7 +131,8 @@
         "blackoutStart",
         "blackoutEnd",
         "closeShort",
-        "reopenShort"
+        "reopenShort",
+        "firstSaleShort"
       ]
     },
     "monthYear": {
@@ -181,7 +185,8 @@
         "max",
         "fromYear",
         "firstYear",
-        "lastYear"
+        "lastYear",
+        "cliffMonths"
       ]
     },
     "text": {
@@ -211,7 +216,9 @@
         "rule",
         "length",
         "cliff",
-        "unit"
+        "unit",
+        "nextCode",
+        "grantTiming"
       ]
     }
   },
@@ -707,6 +714,59 @@
     },
     "niit": {
       "label": "Net investment income tax ({niitRate})"
+    },
+    "section16": {
+      "label": "Section 16 officer",
+      "hint": "Adds Form 4s, due in 2 business days"
+    },
+    "affiliate": {
+      "label": "Affiliate (Rule 144)",
+      "hint": "Adds Form 144 above {form144Shares} shares or {form144Dollars}"
+    },
+    "fiscalYearEnd": {
+      "label": "Fiscal year end",
+      "hint": "Sets quarters, windows and proxy dates",
+      "options": {
+        "12-31": "December 31",
+        "06-30": "June 30",
+        "09-30": "September 30"
+      }
+    },
+    "showWindows": {
+      "label": "Show trading windows",
+      "hint": {
+        "participant": "Closed from the {closeDay} of each quarter's last month through the {reopenDay} of the next",
+        "admin": "Closed the {closeDay} of a quarter's last month to the {reopenDay} of the next"
+      }
+    },
+    "windowCloseDay": {
+      "label": "Closes on day",
+      "hint": "Of each quarter's last month"
+    },
+    "windowClosedThroughDay": {
+      "label": "Stays closed through day",
+      "hint": "Of the next month"
+    },
+    "tenb51": {
+      "label": "Sell under a 10b5-1 plan",
+      "hint": "A pre-set plan can sell during a blackout"
+    },
+    "tenb51Adoption": {
+      "label": "Plan adopted",
+      "none": "Not set",
+      "hint": "Cooling-off through {coolingOffEnds}, so the first sale is {firstSaleDate}"
+    },
+    "companyFilesForm4": {
+      "label": "Company files Form 4s for insiders",
+      "hint": "Adds prep tasks two business days out"
+    },
+    "preClearance": {
+      "label": "Pre-clearance required",
+      "hint": "Flags trades against the trading windows"
+    },
+    "proxy": {
+      "label": "Show proxy disclosures",
+      "hint": "Adds the proxy row, for a named executive officer"
     }
   },
   "editor": {
@@ -745,7 +805,12 @@
         }
       },
       "fil": {
-        "name": "Filings"
+        "name": "Filings",
+        "description": "When the holder can trade, and what has to be filed.",
+        "sections": {
+          "duties": "Company duties",
+          "trading": "Trading"
+        }
       },
       "acct": {
         "name": "Accounting"
@@ -777,59 +842,9 @@
       }
     },
     "filings": {
-      "participant": {
-        "section16": {
-          "label": "Section 16 officer"
-        },
-        "affiliate": {
-          "label": "Affiliate (Rule 144)",
-          "hint": "+ Form 144"
-        },
-        "showWindows": {
-          "label": "Show trading windows"
-        },
-        "tenb51": {
-          "label": "Sell under a 10b5-1 plan"
-        },
-        "adoptionDate": {
-          "label": "Plan adopted"
-        },
-        "coolingOff": {
-          "ninetyDays": "Cooling-off ends {coolingOffEnds}: 90 days, later than 2 business days after the {report}",
-          "afterReport": "Cooling-off ends {coolingOffEnds}: 2 business days after the {report}",
-          "cap": "Cooling-off ends {coolingOffEnds}: the 120-day maximum",
-          "firstSale": "First sale allowed {firstSaleDate}"
-        }
-      },
-      "admin": {
-        "fiscalYearEnd": {
-          "label": "Fiscal year end",
-          "options": {
-            "12-31": "December 31",
-            "06-30": "June 30",
-            "09-30": "September 30"
-          }
-        },
-        "companyFilesForm4": {
-          "label": "Company files Form 4s for insiders",
-          "hint": "Adds prep tasks two business days out"
-        },
-        "preClearance": {
-          "label": "Pre-clearance required",
-          "hint": "Flags trades against the trading windows"
-        },
-        "proxy": {
-          "label": "Show proxy disclosures",
-          "hint": "Adds the proxy row, for a named executive officer"
-        },
-        "showWindows": {
-          "label": "Show trading windows",
-          "hint": "Closed the {closeDay} of a quarter's last month through the {reopenDay} of the next"
-        },
-        "windowDays": {
-          "closes": "Closes on day",
-          "through": "Stays closed through day"
-        }
+      "note": {
+        "participant": "The company usually files your Form 4s, but you're legally responsible for them.",
+        "admin": "Company policy. Section 16 and affiliate status describe the holder, so they're set on the Scenario tab."
       },
       "lockedValues": {
         "form4Deadline": "Form 4 deadline · 2 business days, skipping weekends and federal holidays",
@@ -955,7 +970,8 @@
         "insideWindowShort": "Within {window} of closing: the second trigger",
         "outsideWindow": "{months} months after closing: outside the window"
       }
-    }
+    },
+    "elsewhere": "Set on the Scenario tab"
   },
   "lensBar": {
     "label": "Lenses",
@@ -978,7 +994,8 @@
       "conflict": "Conflict",
       "warning": "Warning",
       "fixed": "Fixed",
-      "notModeled": "Not modeled"
+      "notModeled": "Not modeled",
+      "fixedLead": "Fixed:"
     },
     "pager": "{n} of {total}",
     "nextFinding": "Next",
@@ -996,6 +1013,13 @@
         "admin": {
           "lead": "Pre-clearance:",
           "text": "{holderPossessive} planned sale on {saleDate} falls in the blackout ({blackoutStart} – {blackoutEnd}). Deny it, or clear it for {reopenShort} or later.",
+          "fixes": {
+            "moveSale": "Suggest {reopenShort}"
+          }
+        },
+        "adminBlackout": {
+          "lead": "Blackout conflict:",
+          "text": "{holderPossessive} planned sale on {saleDate} falls in the quarterly blackout ({blackoutStart} – {blackoutEnd}). Move it to {reopenShort} or later.",
           "fixes": {
             "moveSale": "Suggest {reopenShort}"
           }
@@ -1027,7 +1051,7 @@
           "lead": "Cooling-off conflict:",
           "text": "a plan adopted {adoptionDate} is cooling off through {coolingOffEnds}, so it doesn't cover the {saleDate} sale. Officers wait the later of 90 days or 2 business days after the {report}.",
           "fixes": {
-            "moveSale": "Move sale to {firstSaleDate}",
+            "moveSale": "Move sale to {firstSaleShort}",
             "adoptEarlier": "Adopt earlier"
           }
         },
@@ -1035,7 +1059,7 @@
           "lead": "Cooling-off conflict:",
           "text": "{holderPossessive} plan adopted {adoptionDate} is cooling off through {coolingOffEnds}, so it can't make the {saleDate} sale.",
           "fixes": {
-            "moveSale": "Suggest {firstSaleDate}"
+            "moveSale": "Suggest {firstSaleShort}"
           }
         }
       },
@@ -1093,8 +1117,21 @@
       "exerciseMoved": "exercise moved to {newDate} for the {shares} vested options. The plan conflict is cleared, and tax and the sale now use {shares} shares.",
       "planAdded": "10b5-1 plan added, adopted {adoptionDate}. Cooling-off ends {coolingOffEnds}.",
       "priceSet": "exercise price set to {price}. The Section 409A warning is cleared.",
-      "windowExtended": "window extended to {windowClose}. The Accounting band now shows the modification."
-    }
+      "windowExtended": "window extended to {windowClose}. The Accounting band now shows the modification.",
+      "saleMovedNoForm144": "sale moved to {newDate}. The blackout conflict is cleared, and the Form 4 due date moved with it.",
+      "coolingOffSaleMoved": "sale moved to {newDate}. The cooling-off conflict is cleared, and the filings moved with it."
+    },
+    "holderPossessive": {
+      "officer": "the officer's",
+      "director": "the director's",
+      "employee": "the employee's",
+      "consultant": "the consultant's"
+    },
+    "dismissed": {
+      "label": "Dismissed",
+      "showAgain": "Show again"
+    },
+    "region": "Conflicts and warnings"
   },
   "timeline": {
     "title": "Timeline",
@@ -1107,7 +1144,8 @@
       "windows": "Trading windows",
       "windowsKey": "Shaded = closed",
       "proxy": "Proxy",
-      "fiscalYear": "Fiscal year ends {fyEnd}"
+      "fiscalYear": "Fiscal year ends {fyEnd}",
+      "proxySub": "After each fiscal year"
     },
     "events": {
       "grant": "Grant",
@@ -1152,7 +1190,9 @@
     "windows": {
       "blackout": "Blackout",
       "landsIn": "Sale lands in this blackout",
-      "open": "Open: the window closes {closeShort}"
+      "open": "Open: the window closes {closeShort}",
+      "requestLandsIn": "Pre-clearance request lands here",
+      "range": "Blackout · {blackoutStart} – {blackoutEnd}, {year}"
     },
     "whatIfWindow": "{days}-day window · closes {windowClose}",
     "bars": {
@@ -1310,6 +1350,18 @@
         "nothingToFile": {
           "title": "Nothing to file",
           "sub": "Not an insider or affiliate"
+        },
+        "form4Conversion": {
+          "title": "Form 4 · options converted",
+          "sub": "Due {due}"
+        },
+        "officerStatusEnds": {
+          "title": "Officer status ends",
+          "sub": "{date}"
+        },
+        "stillAffiliate": {
+          "title": "Still an affiliate",
+          "sub": "For Rule 144 until {lookbackEnds}"
         }
       },
       "admin": {
@@ -1365,7 +1417,30 @@
         "baselineForms": {
           "title": "Form 4s · exercise and sale",
           "sub": "Baseline"
+        },
+        "form4ByHolder": {
+          "title": "Form 4 · {item}",
+          "sub": "The holder files, due {due}"
+        },
+        "proxySctNoAmount": {
+          "title": "{year} proxy",
+          "sub": "Summary Compensation Table"
+        },
+        "nothingToFile": {
+          "title": "Nothing to file",
+          "sub": "Not an insider or affiliate"
         }
+      },
+      "items": {
+        "grant": "grant",
+        "exercise": "exercise",
+        "sale": "sale",
+        "exerciseAndSale": "exercise and sale"
+      },
+      "codeJoin": "{code} and {nextCode}",
+      "notModeled": {
+        "title": "{label}",
+        "sub": "Not modeled"
       }
     },
     "accounting": {
@@ -1618,8 +1693,14 @@
           "form4Exercise": "File Form 4 for the exercise",
           "preClearanceSale": "Review the pre-clearance request, then file Form 4 for the sale",
           "form4Sale": "File Form 4 for the sale",
-          "form144": "Confirm the broker has {holderPossessive} Rule 144 paperwork"
-        }
+          "form144": "Confirm the broker has {holderPossessive} Rule 144 paperwork",
+          "item402xFlagged": " · a {report} falls in the window",
+          "proxySctNoAmount": "Proxy: report the option award in the Summary Compensation Table",
+          "proxyOutstanding": "Proxy: list the options in the Outstanding Equity Awards table",
+          "proxyExercises": "Proxy: report the exercise in the Option Exercises and Stock Vested table",
+          "preClearanceOnly": "Review the pre-clearance request for the sale"
+        },
+        "empty": "Nothing to file or check: the holder isn't a Section 16 insider or an affiliate, and no trading windows are shown."
       },
       "accounting": {
         "title": "Journal entries",
@@ -1922,9 +2003,15 @@
         "lens": "filings",
         "title": "Item 402(x) grant timing",
         "body": [
-          "If an option goes to a named executive officer within 4 business days before or 1 business day after a 10-Q, 10-K or an 8-K with inside news, the proxy adds a table about that grant."
+          "If an option goes to a named executive officer within 4 business days before or 1 business day after a 10-Q, 10-K or an 8-K with inside news, the proxy adds a table about that grant.",
+          "{grantTiming}"
         ],
-        "rule": "Regulation S-K Item 402(x)"
+        "rule": "Regulation S-K Item 402(x)",
+        "notModeled": "8-Ks with inside news. Only the 10-Q and 10-K dates are checked, taken as filed 40 and 60 days after the period ends.",
+        "grantTiming": {
+          "clear": "This grant is clear of the 10-Q and 10-K dates.",
+          "flagged": "This grant falls near the {report} for the period ending {date}, taken as filed {due}, so the proxy needs the table."
+        }
       },
       "fairValuePlain": {
         "view": "participant",
@@ -2135,10 +2222,108 @@
         "actions": [
           "Copy details"
         ]
+      },
+      "form4Holder": {
+        "view": "both",
+        "lens": "filings",
+        "title": "Who files a Form 4",
+        "body": [
+          {
+            "participant": "Your company doesn't file insiders' Form 4s, so you file each one yourself, within 2 business days of the trade. A late form is yours, and the proxy names late filers.",
+            "admin": "The company doesn't file insiders' Form 4s here, so the officer files each one, within 2 business days of the trade. The proxy still names late filers."
+          }
+        ],
+        "rule": "Exchange Act §16(a) and Rule 16a-3; Regulation S-K Item 405"
+      },
+      "proxyOutstanding": {
+        "view": "admin",
+        "lens": "filings",
+        "title": "Outstanding Equity Awards table",
+        "body": [
+          "Each proxy lists the officer's options still outstanding at the fiscal year end, split into exercisable and unexercisable, with the {strike} exercise price and the {expiration} expiration."
+        ],
+        "rule": "Regulation S-K Item 402(f)"
+      },
+      "proxyExercises": {
+        "view": "admin",
+        "lens": "filings",
+        "title": "Option Exercises and Stock Vested table",
+        "body": [
+          "The proxy after the year of the exercise reports the {shares} options exercised and the value realized: the {spread} spread, the same amount taxed as income."
+        ],
+        "rule": "Regulation S-K Item 402(g)"
+      },
+      "ifrs2OneFairValue": {
+        "view": "admin",
+        "lens": "accounting",
+        "title": "One fair value for every tranche",
+        "body": [
+          "IFRS 2 treats each of the {count} vesting tranches as its own award, valued on its own expected term. This tool values them all at {fairValue}, from one expected term of {expectedTerm} years, so each tranche's cost is an approximation."
+        ],
+        "notModeled": "A separate fair value for each tranche.",
+        "rule": "IFRS 2.B6 and IG11; the simplified expected term is SEC SAB Topic 14.D.2"
       }
     },
     "ratesFrom": "rates from the {year} reference file",
-    "ratesProjected": "rates projected from {fromYear}"
+    "ratesProjected": "rates projected from {fromYear}",
+    "spine": {
+      "eyebrow": "Timeline · {date}",
+      "onThisDate": "On this date",
+      "topics": {
+        "grant": {
+          "title": "The grant",
+          "body": [
+            "{options} options at {strike} each, granted {grantDate}. They vest over time and can be exercised until {expiration}."
+          ],
+          "rule": "Plan terms in the grant agreement"
+        },
+        "cliff": {
+          "title": "The cliff vest",
+          "body": [
+            "Nothing vests in the first {cliffMonths} months. On {cliffDate}, {cliffShares} options vest at once, and the rest vest on schedule through {lastVestDate}."
+          ],
+          "rule": "Plan terms in the grant agreement"
+        },
+        "exercise": {
+          "title": "The exercise",
+          "body": [
+            "{shares} options exercised on {exerciseDate} at {strike} each, with the stock at {fmvExercise}."
+          ],
+          "rule": "Plan terms in the grant agreement"
+        },
+        "exerciseAndSell": {
+          "title": "The exercise and same-day sale",
+          "body": [
+            "{shares} options exercised on {exerciseDate} at {strike} each, and the shares sold the same day at {fmvExercise}."
+          ],
+          "rule": "Plan terms in the grant agreement"
+        },
+        "sale": {
+          "title": "The sale",
+          "body": [
+            "{shares} shares sold on {saleDate} at {salePrice} each."
+          ],
+          "rule": "The plan as you set it in Scenario"
+        },
+        "fullyVested": {
+          "title": "Fully vested",
+          "body": [
+            "On {lastVestDate} the last options vest, and all {options} are vested. They can be exercised until {expiration}, unless service ends first."
+          ],
+          "rule": "Plan terms in the grant agreement"
+        },
+        "expires": {
+          "title": "Expiration",
+          "body": [
+            "The options can't be exercised after {expiration}, {termYears} years after the grant. Any left unexercised lapse."
+          ],
+          "rule": "Plan terms in the grant agreement"
+        },
+        "vesting": {
+          "rule": "Vesting schedule in the grant agreement"
+        }
+      }
+    }
   },
   "events": {
     "applyOrder": "Events apply in date order. On the same date, a change in control applies before a termination, so double-trigger acceleration sees the deal first.",
@@ -2626,6 +2811,10 @@
       "yearNotLoaded": {
         "label": "Not modeled: {year} rules",
         "text": "The rules for {year} aren't loaded, so tax for this date isn't shown."
+      },
+      "form4AfterLeaving": {
+        "label": "Not modeled: Form 4s after leaving",
+        "text": "A trade within 6 months after officer status ends can still need a Form 4 when it matches one from before. That matching is left out."
       }
     }
   }

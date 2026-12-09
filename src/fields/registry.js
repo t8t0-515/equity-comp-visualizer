@@ -16,6 +16,9 @@
 //             Settings editor shows every field in both views.
 //   optionFormat  options that are numbers labeled by a format ('percent'),
 //             not by content keys.
+//   links     (value) → changes: other settings a change to this one turns on
+//             with it, in the same Undo step (CLAUDE.md section 6: Section 16
+//             turns Affiliate on, and Affiliate can then be turned off).
 
 import { FIELD_LIMITS } from '../engine/validation.js';
 import { heldOnSaleDate, sellsAllHeld, separateSale, vestedOnExerciseDate } from '../engine/limits.js';
@@ -44,6 +47,8 @@ const selling = (s) => s.plan.exercise.enabled && s.plan.sale.enabled;
 // while the sale isn't every share held.
 const sellingPart = (s) => selling(s) && !sellsAllHeld(s);
 const hasCliff = (s) => s.vesting.schedule === 'cliffThenPeriodic';
+const showsWindows = (s) => s.settings.filings.showWindows;
+const hasPlan = (s) => s.settings.filings.tenb51.enabled;
 
 function field(entry) {
   return {
@@ -57,6 +62,7 @@ function field(entry) {
     nullable: null,
     panel: 'both',
     optionFormat: null,
+    links: null,
     ...entry,
     default: getPath(defaults, entry.path),
   };
@@ -138,14 +144,24 @@ export const registry = [
   // Holder and company: editor group 4. Country and company type aren't on
   // sheet 11: tags from editor group 4.
   field({ path: 'holder.type', group: 'holder', control: 'segment', options: ['employee', 'director', 'consultant'], lenses: ['tax'], key: 'fields.holderType' }),
+  // Section 16 and Affiliate describe the holder, so they live here and show
+  // read-only in the Filings panel (CLAUDE.md 7.11.6, editor group 4).
+  field({
+    path: 'settings.filings.section16',
+    group: 'holder',
+    control: 'toggle',
+    lenses: ['filings'],
+    links: (on) => (on ? { 'settings.filings.affiliate': true } : {}),
+    key: 'fields.section16',
+  }),
+  field({ path: 'settings.filings.affiliate', group: 'holder', control: 'toggle', lenses: ['filings', 'whatIf'], key: 'fields.affiliate' }),
   field({ path: 'holder.country', group: 'holder', control: 'select', options: ['US'], lenses: ['tax'], key: 'fields.country' }),
   field({ path: 'company.type', group: 'holder', control: 'segment', options: ['public', 'private'], later: ['private'], lenses: ['filings'], key: 'fields.companyType' }),
 
   // Tax: editor group 5, How It Works sheet 5. Company payroll is the
   // administrator's (CLAUDE.md 7.11.4); the holder's own rates only drive
   // estimates. Aggregate withholding has no rule yet, so it shows as Next
-  // (open question 10, settled). The corporate rate lives here but only moves
-  // the Accounting lens (sheet 11).
+  // (open question 10, settled). The corporate rate lives here and is tagged with Tax and  // Accounting, as sheet 11 marks it.
   field({
     path: 'settings.tax.withholdingMethod',
     group: 'tax',
@@ -160,7 +176,7 @@ export const registry = [
   field({ path: 'settings.tax.underSSWageBase', group: 'tax', control: 'toggle', owner: 'admin', lenses: ['tax'], key: 'fields.underSSWageBase' }),
   field({ path: 'settings.tax.additionalMedicare', group: 'tax', control: 'toggle', owner: 'admin', lenses: ['tax'], key: 'fields.additionalMedicare' }),
   field({ path: 'settings.tax.covered162m', group: 'tax', control: 'toggle', owner: 'admin', panel: 'admin', lenses: ['tax'], key: 'fields.covered162m' }),
-  field({ path: 'settings.tax.corporateRate', group: 'tax', control: 'percent', owner: 'admin', panel: 'admin', lenses: ['accounting'], key: 'fields.corporateRate' }),
+  field({ path: 'settings.tax.corporateRate', group: 'tax', control: 'percent', owner: 'admin', panel: 'admin', lenses: ['tax', 'accounting'], key: 'fields.corporateRate' }),
   field({
     path: 'settings.tax.participant.bracket',
     group: 'tax',
@@ -191,12 +207,74 @@ export const registry = [
     key: 'fields.stateRate',
   }),
   field({ path: 'settings.tax.participant.niit', group: 'tax', control: 'toggle', panel: 'participant', lenses: ['tax'], key: 'fields.niit' }),
+
+  // Filings: editor group 6, How It Works sheet 5. Company duties and the
+  // window days are the administrator's; the 10b5-1 plan is the holder's.
+  // The Form 4 deadline and Form 144 thresholds join as fixed rows with the
+  // editor (milestone 7).
+  field({
+    path: 'company.fiscalYearEnd',
+    group: 'fil',
+    control: 'select',
+    options: ['12-31', '06-30', '09-30'],
+    owner: 'admin',
+    panel: 'admin',
+    lenses: ['filings', 'accounting'],
+    key: 'fields.fiscalYearEnd',
+  }),
+  field({ path: 'settings.filings.companyFilesForm4', group: 'fil', control: 'toggle', owner: 'admin', panel: 'admin', lenses: ['filings'], key: 'fields.companyFilesForm4' }),
+  field({ path: 'settings.filings.preClearance', group: 'fil', control: 'toggle', owner: 'admin', panel: 'admin', lenses: ['filings'], key: 'fields.preClearance' }),
+  field({ path: 'settings.filings.proxy', group: 'fil', control: 'toggle', owner: 'admin', panel: 'admin', lenses: ['filings'], key: 'fields.proxy' }),
+  field({ path: 'settings.filings.showWindows', group: 'fil', control: 'toggle', lenses: ['filings'], key: 'fields.showWindows' }),
+  field({
+    path: 'settings.filings.windowCloseDay',
+    group: 'fil',
+    control: 'number',
+    owner: 'admin',
+    panel: 'admin',
+    more: true,
+    when: showsWindows,
+    lenses: ['filings'],
+    key: 'fields.windowCloseDay',
+  }),
+  field({
+    path: 'settings.filings.windowClosedThroughDay',
+    group: 'fil',
+    control: 'number',
+    owner: 'admin',
+    panel: 'admin',
+    more: true,
+    when: showsWindows,
+    lenses: ['filings'],
+    key: 'fields.windowClosedThroughDay',
+  }),
+  field({ path: 'settings.filings.tenb51.enabled', group: 'fil', control: 'toggle', panel: 'participant', lenses: ['filings'], key: 'fields.tenb51' }),
+  field({
+    path: 'settings.filings.tenb51.adoptionDate',
+    group: 'fil',
+    control: 'date',
+    panel: 'participant',
+    when: hasPlan,
+    nullable: { key: 'fields.tenb51Adoption.none' },
+    lenses: ['filings'],
+    key: 'fields.tenb51Adoption',
+  }),
 ];
 
 const BY_PATH = new Map(registry.map((entry) => [entry.path, entry]));
 
 /** The registry entry for a state path, or undefined. */
 export const fieldAt = (path) => BY_PATH.get(path);
+
+/**
+ * A change map with the settings its fields turn on with them (the registry's
+ * links). Every editing surface sends its changes through this, so a linked
+ * switch moves in the same Undo step wherever it's flipped.
+ */
+export function withLinks(changes) {
+  const linked = Object.entries(changes).map(([path, value]) => BY_PATH.get(path)?.links?.(value) ?? {});
+  return Object.assign({}, ...linked, changes);
+}
 
 /** Whether a field shows for this state. */
 export const isShown = (entry, state) => (entry.when ? entry.when(state) : true);

@@ -49,12 +49,13 @@ export function isBusinessDay(isoDate, isHoliday) {
   return !isWeekend(parseISO(isoDate)) && !isHoliday(isoDate);
 }
 
-/** The date n business days after isoDate (CLAUDE.md 7.2.6). */
+/** The date n business days after isoDate (CLAUDE.md 7.2.6), or before it when n is negative. */
 export function addBusinessDays(isoDate, n, isHoliday) {
+  const step = n < 0 ? -1 : 1;
   let date = isoDate;
-  let left = n;
+  let left = Math.abs(n);
   while (left > 0) {
-    date = addCalendarDays(date, 1);
+    date = addCalendarDays(date, step);
     if (isBusinessDay(date, isHoliday)) left -= 1;
   }
   return date;

@@ -4,7 +4,7 @@
 // the Settings editor say the same thing. Pure: state and results in.
 
 import { lookup, placeholdersIn, t as translate } from '../../lib/text.js';
-import { formatValue, money2, percent, shares, date as formatDate } from '../../lib/format.js';
+import { formatValue, money, money2, ordinal, percent, shares, date as formatDate } from '../../lib/format.js';
 import { controls, limitFormat } from '../../fields/controls.js';
 import { helpers } from '../../fields/registry.js';
 import { latestRules, rulesForExercise } from '../../engine/reference.js';
@@ -54,6 +54,20 @@ const HINT_VALUES = {
     return isNumber(held) ? { held: shares(held) } : null;
   },
   'settings.tax.corporateRate': (entry) => rangeValues(entry),
+  'settings.filings.affiliate': (entry, state) => {
+    const { shares: n, dollars } = rulesForExercise(state).form144;
+    return { form144Shares: shares(n), form144Dollars: money(dollars) };
+  },
+  'settings.filings.showWindows': (entry, state) => {
+    const f = state.settings.filings;
+    return isNumber(f.windowCloseDay) && isNumber(f.windowClosedThroughDay)
+      ? { closeDay: ordinal(f.windowCloseDay), reopenDay: ordinal(f.windowClosedThroughDay) }
+      : null;
+  },
+  'settings.filings.tenb51.adoptionDate': (entry, state, results) => {
+    const c = results?.status === 'ok' ? results.filings.coolingOff : null;
+    return c ? { coolingOffEnds: formatDate(c.through), firstSaleDate: formatDate(c.firstSaleDate) } : null;
+  },
 };
 
 // The other fields a hint's value is read from. While one of them needs a fix,
@@ -63,6 +77,7 @@ const HINT_SOURCES = {
   'plan.exercise.fmv': ['grant.strike'],
   'plan.sale.allExercised': ['plan.exercise.shares'],
   'plan.sale.shares': ['plan.exercise.shares'],
+  'settings.filings.showWindows': ['settings.filings.windowCloseDay', 'settings.filings.windowClosedThroughDay'],
 };
 
 const needsFix = (results, path) => (results?.findings ?? []).some((f) => f.level === 'inputError' && f.items.includes(path));

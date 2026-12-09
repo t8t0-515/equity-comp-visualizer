@@ -34,7 +34,7 @@ function EmptyDetails({ view, suggestions, onPick }) {
 }
 
 // The math is open only while its button says so; a new selection starts closed.
-function TopicDetails({ view, details, onChange }) {
+function TopicDetails({ view, details, onChange, onPick }) {
   const { t } = forView(view);
   const [showMath, setShowMath] = useState(false);
   return (
@@ -79,6 +79,21 @@ function TopicDetails({ view, details, onChange }) {
           <strong>{t('details.commonMistake')}</strong> {details.commonMistake}
         </p>
       )}
+      {details.onThisDate?.length > 0 && (
+        <>
+          <p className="details-suggest-label">{t('details.spine.onThisDate')}</p>
+          <ul className="details-suggestions">
+            {details.onThisDate.map((s) => (
+              <li key={s.selection}>
+                <button type="button" className={`link-button lens-link ${s.lens}`} onClick={() => onPick(s)}>
+                  <span className={`lens-dot ${s.lens}`} aria-hidden="true" />
+                  {s.label}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       {details.rule && (
         <p className="details-rule">
           {t('details.rulePrefix')} {details.rule}
@@ -91,7 +106,35 @@ function TopicDetails({ view, details, onChange }) {
 
 const noop = () => {};
 
-export function DetailsPanel({ view, dimmed, details = null, suggestions = [], selection = null, onSelect = noop, onFocusLens = noop, onChange = noop }) {
+// Warnings the reader dismissed: one line each, with Show again (CLAUDE.md 7.11.2).
+function Dismissed({ view, dismissed, onShowAgain }) {
+  const { t } = forView(view);
+  return (
+    <div className="details-dismissed">
+      {dismissed.map((d) => (
+        <p key={d.key}>
+          <span className="details-label">{t('banner.dismissed.label')}</span> <strong>{d.lead}</strong> {d.short}{' '}
+          <button type="button" className="link-button" onClick={() => onShowAgain(d.key)}>
+            {t('banner.dismissed.showAgain')}
+          </button>
+        </p>
+      ))}
+    </div>
+  );
+}
+
+export function DetailsPanel({
+  view,
+  dimmed,
+  details = null,
+  suggestions = [],
+  selection = null,
+  dismissed = [],
+  onSelect = noop,
+  onFocusLens = noop,
+  onChange = noop,
+  onShowAgain = noop,
+}) {
   const pick = (s) => {
     onSelect(s.selection);
     onFocusLens(s.lens);
@@ -99,10 +142,11 @@ export function DetailsPanel({ view, dimmed, details = null, suggestions = [], s
   return (
     <section className={`card details${dimmed ? ' dimmed' : ''}`} aria-labelledby="details-heading" aria-live="polite">
       {details ? (
-        <TopicDetails key={selection} view={view} details={details} onChange={onChange} />
+        <TopicDetails key={selection} view={view} details={details} onChange={onChange} onPick={pick} />
       ) : (
         <EmptyDetails view={view} suggestions={suggestions} onPick={pick} />
       )}
+      {dismissed.length > 0 && <Dismissed view={view} dismissed={dismissed} onShowAgain={onShowAgain} />}
     </section>
   );
 }

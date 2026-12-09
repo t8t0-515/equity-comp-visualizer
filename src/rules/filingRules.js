@@ -81,11 +81,35 @@ export const coolingOffRule = {
   cite: 'Rule 10b5-1(c)(1)(ii)(B)(1)',
 };
 
-// PROVISIONAL: periodic report filing deadlines used for cooling-off. This is
-// the proposal in CLAUDE.md 7.10 (large accelerated filer: 10-Q 40 days,
-// 10-K 60 days after period end), not a settled rule. Open question 12.
+// Proxy rows (CLAUDE.md 7.5.2, 7.5.6): each proxy is dated by the 10-K's
+// deadline for the Part III information it supplies, 120 days after the
+// fiscal year end.
+export const proxyRule = {
+  daysAfterFiscalYearEnd: 120,
+  cite: 'Form 10-K General Instruction G(3)',
+  tables: { sct: 'Regulation S-K Item 402(c)', outstanding: 'Regulation S-K Item 402(f)', exercises: 'Regulation S-K Item 402(g)' },
+};
+
+// Item 402(x) grant timing (CLAUDE.md 7.5.5): a grant to a named executive
+// officer from 4 business days before to 1 business day after a 10-Q or 10-K.
+// MNPI 8-Ks aren't modeled.
+export const grantTimingRule = {
+  businessDaysBefore: 4,
+  businessDaysAfter: 1,
+  cite: 'Regulation S-K Item 402(x)(1)',
+};
+
+// After officer status ends, a trade matched with one from before can still
+// need a Form 4 for 6 months. Not modeled: the band says so (CLAUDE.md 7.5.8).
+export const matchedTradeRule = {
+  months: 6,
+  cite: 'Rule 16a-2(b)',
+};
+
+// Periodic report filing dates (CLAUDE.md 7.5.5): the large accelerated filer
+// deadlines, used for cooling-off and the Item 402(x) check.
 export const periodicReportDays = {
   tenQ: 40,
   tenK: 60,
-  source: 'CLAUDE.md 7.10 proposal (large accelerated filer deadlines); not settled',
+  source: 'Form 10-Q General Instruction A.1; Form 10-K General Instruction A.(2) (large accelerated filer)',
 };

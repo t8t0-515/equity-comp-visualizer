@@ -88,6 +88,22 @@ export const conflictRules = [
     },
   },
   {
+    // IFRS 2 values each tranche on its own expected term; version 1 uses one
+    // fair value for all of them, and says so (CLAUDE.md 7.6.14).
+    id: 'ifrs2OneFairValue',
+    level: 'notice',
+    check: ({ state, r }) => {
+      const a = r.accounting;
+      if (state.settings.accounting.standard !== 'ifrs2' || !a || a.status !== 'ok' || r.schedule.tranches.length < 2) return null;
+      return {
+        items: ['accounting'],
+        values: { fairValue: a.fairValue.perOption, expectedTerm: a.fairValue.expectedTermYears, count: r.schedule.tranches.length },
+        cite: 'IFRS 2.B6 and IG11',
+        fix: null,
+      };
+    },
+  },
+  {
     // The rules doc lists this as a warning; CLAUDE.md 7.9 makes it a notice.
     id: 'withholdingGap',
     level: 'notice',

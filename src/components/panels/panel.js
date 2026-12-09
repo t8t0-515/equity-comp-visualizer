@@ -1,6 +1,8 @@
 // What every bottom panel shares (How It Works sheet 23). A panel is
 // { lens, title, columns, rows, notes, notModeled, footnote, error }. A row
-// is { id, label, amount, kind, tag }: kind 'row', 'total' (the line the
+// is { id, label, amount, kind, tag }. A calendar panel (Filings) lists
+// dated lines instead: calendar is [{ id, date, dateText, text, tag, alert }].
+// A row: kind 'row', 'total' (the line the
 // rows above add up to) or 'aside' (shown under the total, not in it).
 
 /** One row of a panel table. */

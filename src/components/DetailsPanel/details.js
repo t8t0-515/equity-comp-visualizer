@@ -10,12 +10,14 @@
 import { rulesForYear, yearOf } from '../../engine/reference.js';
 import { longTermFrom } from '../../engine/tax.js';
 import { addCalendarDays } from '../../lib/dates.js';
-import { forView, lookup } from '../../lib/text.js';
+import { forView, lookup, tf } from '../../lib/text.js';
 import { LENSES } from '../../state/ui.js';
+import { filingsBand } from '../Timeline/filingsBand.js';
+import { timelineModel } from '../Timeline/model.js';
 import { chipSelection, taxBand } from '../Timeline/taxBand.js';
 
-// The band each lens draws. The other lenses join with their milestones (4 to 6).
-const BANDS = { tax: taxBand };
+// The band each lens draws. The other lenses join with their milestones (5 and 6).
+const BANDS = { tax: taxBand, filings: filingsBand };
 
 // Topics whose numbers come from a year file, and the date that picks the
 // file. Their rule line names the file, or the year it's projected from
@@ -47,6 +49,8 @@ function findItem(selection, state, results, view, lenses) {
   if (span) return { lens: sel.lens, item: span, date: span.to, heading: span.text, text: null };
   const note = band.notes.find((n) => n.id === sel.id && n.topic);
   if (note) return { lens: sel.lens, item: note, date: note.date, heading: note.label, text: note.text };
+  const shaded = (band.windows ?? []).find((w) => w.id === sel.id);
+  if (shaded) return { lens: sel.lens, item: shaded, date: shaded.start, heading: null, text: null };
   return null;
 }
 
@@ -99,6 +103,32 @@ function taxValues(state, results) {
   };
 }
 
+/**
+ * Every raw value a Filings topic can name. Some depend on the item: a
+ * window names its own dates, and "Why there's no Form 144" counts the
+ * shares sold, not exercised.
+ */
+function filingsValues(state, results, item) {
+  if (results.status !== 'ok') return {};
+  const { filings, tx } = results;
+  const values = { strike: state.grant.strike, expiration: results.expiration };
+  if (item.start) Object.assign(values, { blackoutStart: item.start, blackoutEnd: item.end });
+  const thresholds = filings.form144?.thresholds;
+  if (thresholds) Object.assign(values, { form144Shares: thresholds.shares, form144Dollars: thresholds.dollars });
+  if (filings.affiliateUntil) values.lookbackEnds = filings.affiliateUntil;
+  if (results.accounting?.status === 'ok') values.totalExpense = results.accounting.fairValue.total;
+  if (item.topic === 'noForm144' && tx.sale && thresholds) {
+    // The lowest price, to the cent, at which this sale would pass the dollar limit (7.2.11).
+    Object.assign(values, { shares: tx.sale.shares, saleValue: tx.sale.value, nextPrice: (Math.floor((thresholds.dollars * 100) / tx.sale.shares) + 1) / 100 });
+  }
+  if (item.topic === 'item402x' && filings.proxy) {
+    const timing = filings.proxy.grantTiming;
+    const key = `details.topics.item402x.grantTiming.${timing.flagged ? 'flagged' : 'clear'}`;
+    values.grantTiming = timing.flagged ? tf(key, { report: timing.report.kind, date: timing.report.periodEnd, due: timing.report.filed }) : tf(key);
+  }
+  return values;
+}
+
 // The topic's math lines, with Additional Medicare added before the total
 // when it was withheld, so the total is the sum of the lines above it.
 function mathLines(key, topic, values, tfUsing) {
@@ -127,6 +157,7 @@ function ratesSource(topicId, results, tf) {
  * and heading may be empty.
  */
 export function detailsFor(selection, state, results, view, lenses) {
+  if (parseSelection(selection)?.lens === SPINE) return spineDetails(parseSelection(selection).id, state, results, view, lenses);
   const found = findItem(selection, state, results, view, lenses);
   if (!found) return null;
   const { t, tf, tfUsing } = forView(view);
@@ -139,7 +170,7 @@ export function detailsFor(selection, state, results, view, lenses) {
 
   const key = `details.topics.${item.topic}`;
   const topic = lookup(key);
-  const values = taxValues(state, results);
+  const values = { ...taxValues(state, results), ...filingsValues(state, results, item) };
   const heading = tfUsing(`${key}.title`, values);
   return {
     ...empty,
@@ -157,6 +188,76 @@ export function detailsFor(selection, state, results, view, lenses) {
     actions: (topic.actions ?? [])
       .map((_, i) => ({ label: t(`${key}.actions.${i}`), change: ACTIONS[item.topic]?.[i] ?? null }))
       .filter((action) => action.change),
+  };
+}
+
+// Spine markers and the vesting row's Not modeled line are selected as
+// 'spine:{id}' (CLAUDE.md 7.8.12). Selecting one doesn't move focus.
+const SPINE = 'spine';
+export const spineSelection = (id) => `${SPINE}:${id}`;
+
+// The scenario's facts a marker's topic names.
+function spineValues(id, state, results) {
+  const tranches = results.status === 'ok' ? results.schedule.tranches : [];
+  const { tx } = results;
+  return {
+    options: state.grant.options,
+    strike: state.grant.strike,
+    grantDate: state.grant.date,
+    expiration: results.expiration,
+    termYears: state.grant.termYears,
+    cliffMonths: state.vesting.cliffMonths,
+    cliffDate: tranches[0]?.date,
+    cliffShares: tranches[0]?.shares,
+    lastVestDate: tranches.at(-1)?.date,
+    shares: id === 'sale' ? tx?.sale?.shares : state.plan.exercise.shares,
+    exerciseDate: state.plan.exercise.date,
+    fmvExercise: state.plan.exercise.fmv,
+    saleDate: tx?.sale?.date,
+    salePrice: tx?.sale?.price,
+  };
+}
+
+/**
+ * Details for a spine marker (CLAUDE.md 7.8.12): what it is, its facts, the
+ * plan terms, and under it the open bands' chips on the same date. Returns
+ * detailsFor's shape plus onThisDate: [{ selection, lens, label }].
+ */
+function spineDetails(id, state, results, view, lenses) {
+  const { t, tf, tfUsing } = forView(view);
+  const model = timelineModel(state, results, view, lenses);
+  const marks = [...model.events, ...(model.expiry ? [{ ...model.expiry, id: 'expires' }] : [])];
+  const empty = { lens: SPINE, body: [], math: null, mathTitle: null, source: null, commonMistake: null, facts: [], notModeled: null, actions: [], onThisDate: [] };
+
+  if (id === 'vesting') {
+    if (model.vesting.status !== 'notModeled') return null;
+    const v = model.vesting;
+    return {
+      ...empty,
+      eyebrow: tf('details.spine.eyebrow', { date: v.start }),
+      heading: v.label,
+      body: v.text ? [v.text] : [],
+      rule: t('details.spine.topics.vesting.rule'),
+    };
+  }
+  const mark = marks.find((m) => m.id === id);
+  if (!mark) return null;
+  const sameDay = id === 'exercise' && state.plan.exercise.method === 'sameDaySale' && results.tx?.sameDaySale;
+  const key = `details.spine.topics.${sameDay ? 'exerciseAndSell' : id}`;
+  const values = spineValues(id, state, results);
+  const onThisDate = [];
+  for (const lens of LENSES.filter((l) => lenses.includes(l) && BANDS[l])) {
+    for (const chip of BANDS[lens](state, results, view).chips) {
+      if (chip.date === mark.date && chip.topic) onThisDate.push({ selection: chipSelection(lens, chip.id), lens, label: chip.title });
+    }
+  }
+  return {
+    ...empty,
+    eyebrow: tf('details.spine.eyebrow', { date: mark.date }),
+    heading: t(`${key}.title`),
+    body: lookup(`${key}.body`).map((_, i) => tfUsing(`${key}.body.${i}`, values)),
+    rule: t(`${key}.rule`),
+    onThisDate,
   };
 }
 

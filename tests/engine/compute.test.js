@@ -156,7 +156,8 @@ describe('stage 3: locks', () => {
     const r = compute(state);
     expect(ids(r, 'locked')).toEqual(['ifrs2Graded', 'ifrs2Estimate']);
     expect(state.settings.accounting.attribution).toBe('straight');
-    expect(r.accounting).toMatchObject({ status: 'ok', attribution: 'graded', forfeitures: 'estimate', forfeitureRate: 0.05, compare: null });
+    expect(r.accounting).toMatchObject({ status: 'ok', attribution: 'graded', forfeitures: 'estimate', forfeitureRate: 0.05 });
+    expect(r.accounting.compare).toHaveLength(17);
     expect(ids(r, 'notModeled')).toEqual([]);
   });
 
@@ -165,10 +166,24 @@ describe('stage 3: locks', () => {
     expect(r.accounting).toMatchObject({ attribution: 'straight', forfeitures: 'asOccur' });
   });
 
-  it('leaves straight-line with an estimate not modeled (CLAUDE.md 7.10.5)', () => {
+  it('models straight-line with an estimate under US GAAP (CLAUDE.md 7.6.13)', () => {
     const r = run({ 'settings.accounting.forfeitures': 'estimate' });
-    expect(r.accounting.status).toBe('notModeled');
-    expect(ids(r, 'notModeled')).toEqual(['straightLineEstimate']);
+    expect(r.accounting).toMatchObject({ status: 'ok', attribution: 'straight', forfeitures: 'estimate', forfeitureRate: 0.05 });
+    expect(r.accounting.quarters.reduce((s, q) => s + q.expense, 0)).toBe(18200);
+    expect(ids(r, 'notModeled')).toEqual([]);
+  });
+
+  it('reverses nothing on a termination when the floor already holds the vested value', () => {
+    const r = run({ 'settings.accounting.forfeitures': 'estimate' }, [{ id: 'e1', type: 'termination', date: '2027-10-01', reason: 'withoutCause' }]);
+    expect(r.accounting.reversal).toMatchObject({ booked: 7580, vestedValue: 7580, reversal: 0 });
+  });
+
+  it('says under IFRS 2 that every tranche uses one fair value (CLAUDE.md 7.6.14)', () => {
+    const r = run({ 'settings.accounting.standard': 'ifrs2' });
+    const notice = r.findings.find((f) => f.id === 'ifrs2OneFairValue');
+    expect(notice).toMatchObject({ level: 'notice', items: ['accounting'], values: { fairValue: 4.55, expectedTerm: 6.08, count: 37 } });
+    expect(notice.cite).toBe('IFRS 2.B6 and IG11');
+    expect(ids(run({}), 'notice')).not.toContain('ifrs2OneFairValue');
   });
 });
 
