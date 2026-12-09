@@ -161,8 +161,7 @@ export const registry = [
   // Tax: editor group 5, How It Works sheet 5. Company payroll is the
   // administrator's (CLAUDE.md 7.11.4); the holder's own rates only drive
   // estimates. Aggregate withholding has no rule yet, so it shows as Next
-  // (open question 10, settled). The corporate rate lives here but only moves
-  // the Accounting lens (sheet 11).
+  // (open question 10, settled). The corporate rate lives here and is tagged with Tax and  // Accounting, as sheet 11 marks it.
   field({
     path: 'settings.tax.withholdingMethod',
     group: 'tax',
@@ -177,7 +176,7 @@ export const registry = [
   field({ path: 'settings.tax.underSSWageBase', group: 'tax', control: 'toggle', owner: 'admin', lenses: ['tax'], key: 'fields.underSSWageBase' }),
   field({ path: 'settings.tax.additionalMedicare', group: 'tax', control: 'toggle', owner: 'admin', lenses: ['tax'], key: 'fields.additionalMedicare' }),
   field({ path: 'settings.tax.covered162m', group: 'tax', control: 'toggle', owner: 'admin', panel: 'admin', lenses: ['tax'], key: 'fields.covered162m' }),
-  field({ path: 'settings.tax.corporateRate', group: 'tax', control: 'percent', owner: 'admin', panel: 'admin', lenses: ['accounting'], key: 'fields.corporateRate' }),
+  field({ path: 'settings.tax.corporateRate', group: 'tax', control: 'percent', owner: 'admin', panel: 'admin', lenses: ['tax', 'accounting'], key: 'fields.corporateRate' }),
   field({
     path: 'settings.tax.participant.bracket',
     group: 'tax',

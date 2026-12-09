@@ -220,8 +220,8 @@ This differs from the How It's Built doc in five places:
   - `engine/validation.js` (stage 2), `engine/limits.js` (limits that depend on the scenario, such as shares held on the sale date) and `engine/reference.js` (stage 1, the year files).
   - `state/changes.js` (reading and writing state paths) and `state/ui.js` (the view, lenses, focus and selection).
   - `fields/controls.js` (how each control shows, parses and formats a value).
-  - A pure helper beside a component that needs one, so its words and layout are tested without a browser: `GrantStrip/phrases.js`, `SettingsPanel/fieldText.js`, `Timeline/model.js`, `Timeline/taxBand.js` (one band model per lens), `DetailsPanel/details.js`, and the panel models `panels/participant/tax.js` and `panels/admin/tax.js`.
-  - `panels/panel.js` (what every bottom panel shares) and `panels/BottomPanel.jsx`, which draws whichever panel the lens in focus has. The panel folders hold models, not components.
+  - A pure helper beside a component that needs one, so its words and layout are tested without a browser: `GrantStrip/phrases.js`, `SettingsPanel/fieldText.js`, `Timeline/model.js`, `Timeline/taxBand.js` and `Timeline/filingsBand.js` (one band model per lens), `DetailsPanel/details.js`, `ConflictBanner/banner.js` (the banner's words, buttons and the lens conflict counts), and the panel models `panels/participant/tax.js`, `panels/admin/tax.js`, `panels/participant/filings.js` and `panels/admin/filings.js`.
+  - `panels/panel.js` (what every bottom panel shares), `panels/filingsCalendar.js` (the dated lines both Filings panels share) and `panels/BottomPanel.jsx`, which draws whichever panel the lens in focus has. The panel folders hold models, not components.
   - `tests/fixtures/dependency-matrix.json`, How It Works sheet 11 as data, which the registry's lens tags are checked against.
 
 ### Using content.json

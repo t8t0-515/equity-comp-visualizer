@@ -40,7 +40,7 @@
       "lenses": ["tax"]
     },
     { "setting": "162(m) covered", "source": "sheet 11", "paths": ["settings.tax.covered162m"], "lenses": ["tax"] },
-    { "setting": "Corporate tax rate", "source": "sheet 11", "paths": ["settings.tax.corporateRate"], "lenses": ["accounting"] },
+    { "setting": "Corporate tax rate", "source": "sheet 11", "paths": ["settings.tax.corporateRate"], "lenses": ["tax", "accounting"] },
     { "setting": "Section 16 officer", "source": "sheet 11", "paths": ["settings.filings.section16"], "lenses": ["filings"] },
     { "setting": "Affiliate", "source": "sheet 11", "paths": ["settings.filings.affiliate"], "lenses": ["filings", "whatIf"] },
     { "setting": "Trading windows and days", "source": "sheet 11", "paths": ["settings.filings.showWindows", "settings.filings.windowCloseDay", "settings.filings.windowClosedThroughDay"], "lenses": ["filings"] },
