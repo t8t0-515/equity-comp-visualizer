@@ -53,6 +53,17 @@ export function canReset(state) {
   return !isEqual(ignore(state), ignore(defaults));
 }
 
+/**
+ * Whether the scenario differs from the shared link the page was opened from
+ * (sheet 17E). Only what Undo tracks counts: switching the view, opening
+ * lenses or moving focus isn't a change to the scenario.
+ */
+export function changedSinceLink(state, linked) {
+  if (!linked) return false;
+  const scenario = (s) => ({ ...s, ui: { dismissed: s.ui.dismissed } });
+  return !isEqual(scenario(state), scenario(linked));
+}
+
 export function undo(store) {
   const last = store.past.at(-1);
   if (!last) return store;

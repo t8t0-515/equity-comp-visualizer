@@ -1,0 +1,216 @@
+// Renders each part of the screen to HTML (react-dom/server, no browser), in
+// both views. In tests a missing content key or placeholder throws, so this
+// also checks the keys the components build at run time.
+
+import { renderToStaticMarkup } from 'react-dom/server';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import App from '../../src/App.jsx';
+import { DetailsPanel } from '../../src/components/DetailsPanel/DetailsPanel.jsx';
+import { GrantStrip } from '../../src/components/GrantStrip/GrantStrip.jsx';
+import { Header } from '../../src/components/Header/Header.jsx';
+import { LensBar } from '../../src/components/LensBar/LensBar.jsx';
+import { SettingsPanel } from '../../src/components/SettingsPanel/SettingsPanel.jsx';
+import { Timeline } from '../../src/components/Timeline/Timeline.jsx';
+import { compute } from '../../src/engine/compute.js';
+import { fieldAt, isShown } from '../../src/fields/registry.js';
+import { groupById, SCENARIO_GROUPS } from '../../src/fields/groups.js';
+import { t } from '../../src/lib/text.js';
+import { applyChanges } from '../../src/state/changes.js';
+import { defaults } from '../../src/state/defaults.js';
+import { LENSES, VIEWS } from '../../src/state/ui.js';
+import { hashFor } from '../../src/state/urlSync.js';
+
+const html = (element) => renderToStaticMarkup(element);
+const noop = () => {};
+// Text as a reader sees it: tags dropped, entities read.
+const text = (markup) =>
+  markup
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&#x27;/g, "'")
+    .replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ');
+
+const shownFor = (state) => ({ state, results: compute(state) });
+
+describe('header (sheet 17)', () => {
+  it('shows the vehicles, the view and Share, with Reset only when it would change something', () => {
+    for (const view of VIEWS) {
+      const plain = text(html(<Header view={view} canReset={false} changedSinceLink={false} onReset={noop} onSetView={noop} getLink={noop} />));
+      expect(plain).toContain('Equity Comp Visualizer');
+      expect(plain).toContain('ISO · coming later');
+      expect(plain).toContain('Share');
+      expect(plain).not.toContain('Reset');
+      const edited = text(html(<Header view={view} canReset changedSinceLink onReset={noop} onSetView={noop} getLink={noop} />));
+      expect(edited).toContain('Changed since the shared link');
+      expect(edited).toContain('Reset');
+    }
+  });
+
+  it('presses the view in use', () => {
+    const markup = html(<Header view="admin" canReset={false} changedSinceLink={false} onReset={noop} onSetView={noop} getLink={noop} />);
+    expect(markup).toMatch(/aria-pressed="true"[^>]*>Administrator</);
+    expect(markup).toMatch(/aria-pressed="false"[^>]*>Participant</);
+  });
+});
+
+describe('grant strip (sheet 19)', () => {
+  it('states the scenario and offers Edit scenario', () => {
+    for (const view of VIEWS) {
+      const plain = text(html(<GrantStrip view={view} lenses={['tax']} shown={shownFor(defaults)} currentState={defaults} current={compute(defaults)} onEdit={noop} onFixField={noop} />));
+      expect(plain).toContain('4,000 NSOs at $10.00');
+      expect(plain).toContain('Edit scenario');
+      expect(plain.includes('US GAAP · straight-line · $4.55 fair value')).toBe(view === 'admin');
+    }
+  });
+
+  it('keeps the last valid scenario and adds the fix pill while an input needs a fix', () => {
+    const bad = applyChanges(defaults, { 'plan.exercise.shares': 3000 });
+    const plain = text(html(<GrantStrip view="participant" lenses={[]} shown={shownFor(defaults)} currentState={bad} current={compute(bad)} onEdit={noop} onFixField={noop} />));
+    expect(plain).toContain('Exercise 2,000 at $25.00');
+    expect(plain).toContain('Shares exercised needs a fix');
+  });
+
+  it('shows no numbers before there is a valid scenario', () => {
+    const bad = applyChanges(defaults, { 'grant.options': 'abc' });
+    const plain = text(html(<GrantStrip view="participant" lenses={[]} shown={null} currentState={bad} current={compute(bad)} onEdit={noop} onFixField={noop} />));
+    expect(plain).not.toMatch(/\d/);
+    expect(plain).toContain('Options granted needs a fix');
+  });
+});
+
+describe('lens bar (sheet 20)', () => {
+  it('renders every combination of open lenses and focus', () => {
+    const subsets = LENSES.flatMap((a, i) => [[a], ...LENSES.slice(i + 1).map((b) => [a, b])]);
+    for (const lenses of [[], ...subsets, ['tax', 'filings', 'accounting']]) {
+      for (const view of VIEWS) {
+        const markup = html(<LensBar view={view} ui={{ ...defaults.ui, lenses, focus: lenses.at(-1) ?? null }} eventCount={1} onToggle={noop} />);
+        expect(markup).toContain(`${lenses.length} of 3 bands open`);
+      }
+    }
+  });
+
+  it('shows the hint only with nothing open', () => {
+    const hint = 'Turn on a lens to add a band under the timeline';
+    expect(html(<LensBar view="participant" ui={{ ...defaults.ui, lenses: [], focus: null }} eventCount={0} onToggle={noop} />)).toContain(hint);
+    expect(html(<LensBar view="participant" ui={defaults.ui} eventCount={0} onToggle={noop} />)).not.toContain(hint);
+  });
+});
+
+describe('settings panel (sheet 18)', () => {
+  const panel = (state, props = {}) =>
+    text(
+      html(
+        <SettingsPanel
+          view={state.ui.view}
+          ui={state.ui}
+          tab="scenario"
+          onTab={noop}
+          state={state}
+          results={compute(state)}
+          eventCount={state.events.length}
+          onChange={noop}
+          {...props}
+        />,
+      ),
+    );
+
+  it('draws the Scenario tab from the registry: every field it shows, with its label', () => {
+    for (const view of VIEWS) {
+      const state = applyChanges(defaults, { 'ui.view': view });
+      const plain = panel(state);
+      for (const groupId of SCENARIO_GROUPS) {
+        for (const section of groupById(groupId).sections) {
+          for (const path of section.fields) {
+            const entry = fieldAt(path);
+            if (!isShown(entry, state) || entry.more) continue;
+            expect(plain).toContain(t(`${entry.key}.label`, {}, view));
+          }
+        }
+      }
+    }
+  });
+
+  it('hides fields their settings turn off', () => {
+    const off = panel(applyChanges(defaults, { 'plan.exercise.enabled': false }));
+    expect(off).toContain('Nothing is taxed until you exercise.');
+    expect(off).not.toContain('Shares exercised');
+    expect(off).not.toContain('Sale date');
+  });
+
+  it('opens More by itself when a field in it needs a fix', () => {
+    expect(panel(defaults)).not.toContain('Vesting start');
+    const plain = panel(applyChanges(defaults, { 'vesting.start': '2026-02-30', 'ui.view': 'admin' }));
+    expect(plain).toContain('Vesting start');
+    expect(plain).toContain('Enter a full date, with the month, day and year.');
+  });
+
+  it('names the lens in focus on the Lens settings tab, in each lens and view', () => {
+    for (const lens of LENSES) {
+      for (const view of VIEWS) {
+        const state = applyChanges(defaults, { 'ui.view': view, 'ui.lenses': [lens], 'ui.focus': lens });
+        expect(panel(state, { tab: 'lens' })).toMatch(/\S/);
+      }
+    }
+  });
+});
+
+describe('timeline (sheet 22) and Details (sheet 24)', () => {
+  it('draws the axis, the spine and the vesting row', () => {
+    const plain = text(html(<Timeline view="participant" shown={shownFor(defaults)} dimmed={false} />));
+    expect(plain).toContain('Jan 2026 – Jun 2030');
+    for (const label of ['Grant', 'Cliff vest · 1,000', 'Exercise · 2,000', 'Sale · 2,000', 'Fully vested', 'Expires']) {
+      expect(plain).toContain(label);
+    }
+    expect(plain).toContain('25% at the cliff, then 1/48 a month');
+  });
+
+  it('shows only its title before there is a valid scenario', () => {
+    expect(text(html(<Timeline view="participant" shown={null} dimmed />)).trim()).toBe('Timeline');
+  });
+
+  it('is never blank in Details', () => {
+    expect(text(html(<DetailsPanel view="admin" dimmed={false} />))).toContain('Click anything on the timeline');
+  });
+});
+
+describe('the whole screen', () => {
+  let saved;
+  beforeEach(() => {
+    saved = globalThis.window;
+  });
+  afterEach(() => {
+    globalThis.window = saved;
+  });
+
+  const open = (hash) => {
+    globalThis.window = { location: { hash, origin: 'http://localhost', pathname: '/', search: '' } };
+    return text(html(<App />));
+  };
+
+  it('opens on the default example', () => {
+    const plain = open('');
+    expect(plain).toContain('Exercise 2,000 at $25.00 · Mar 2, 2028');
+    expect(plain).toContain('A teaching tool, not tax or legal advice.');
+    expect(plain).not.toContain('Reset');
+  });
+
+  it('opens a shared link on its own scenario, in its own view', () => {
+    const linked = applyChanges(defaults, { 'plan.exercise.date': '2028-06-01', 'ui.view': 'admin' });
+    const plain = open(hashFor(linked));
+    expect(plain).toContain('Exercise 2,000 at $25.00 · Jun 1, 2028');
+    expect(plain).toContain('US GAAP · straight-line');
+    expect(plain).toContain('Reset');
+    expect(plain).not.toContain('Changed since the shared link');
+  });
+
+  it('opens a link with a bad value on the field to fix, with no numbers for it', () => {
+    const plain = open(hashFor(applyChanges(defaults, { 'plan.exercise.shares': 3000 })));
+    expect(plain).toContain('Only 2,083 are vested on Mar 2, 2028.');
+    expect(plain).toContain('Shares exercised needs a fix');
+    expect(plain).not.toContain('Cliff vest');
+  });
+
+  it('says so when a link can\'t be read', () => {
+    expect(open('#s=not-a-scenario')).toContain('This link couldn\'t be read');
+  });
+});

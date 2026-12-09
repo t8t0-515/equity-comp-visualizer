@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { applyChanges } from '../../src/state/changes.js';
 import { defaults } from '../../src/state/defaults.js';
-import { canReset, createStore, reduce, resetState, UNDO_LIMIT } from '../../src/state/useAppState.js';
+import { canReset, changedSinceLink, createStore, reduce, resetState, UNDO_LIMIT } from '../../src/state/useAppState.js';
 
 const run = (store, ...actions) => actions.reduce(reduce, store);
 const change = (changes) => ({ type: 'change', changes });
@@ -99,6 +99,26 @@ describe('Reset (CLAUDE.md 7.11.3)', () => {
     expect(canReset(applyChanges(defaults, { 'ui.view': 'admin', 'ui.selection': 'sale' }))).toBe(false);
     expect(canReset(applyChanges(defaults, { 'ui.lenses': [], 'ui.focus': null }))).toBe(true);
     expect(canReset(edited)).toBe(true);
+  });
+});
+
+describe('changed since the shared link (sheet 17E)', () => {
+  const linked = applyChanges(defaults, { 'plan.sale.date': '2029-04-26' });
+
+  it('is false without a link, and until the scenario changes', () => {
+    expect(changedSinceLink(linked, null)).toBe(false);
+    expect(changedSinceLink(linked, linked)).toBe(false);
+  });
+
+  it('ignores the view, lenses, focus and selection', () => {
+    const looked = applyChanges(linked, { 'ui.view': 'admin', 'ui.lenses': ['filings'], 'ui.focus': 'filings', 'ui.selection': 'sale' });
+    expect(changedSinceLink(looked, linked)).toBe(false);
+  });
+
+  it('counts any change Undo tracks, Reset and dismissals included', () => {
+    expect(changedSinceLink(applyChanges(linked, { 'plan.sale.date': '2029-05-01' }), linked)).toBe(true);
+    expect(changedSinceLink(resetState(linked), linked)).toBe(true);
+    expect(changedSinceLink(applyChanges(linked, { 'ui.dismissed': ['discountedOption:{}'] }), linked)).toBe(true);
   });
 });
 
