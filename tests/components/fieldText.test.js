@@ -16,7 +16,7 @@ const results = compute(defaults);
 const at = (path) => fieldAt(path);
 
 describe('field words, from the registry and content.json', () => {
-  it('has a label and readable hint for every Scenario field, in both views', () => {
+  it('has a label and readable hint for every field, in both views', () => {
     for (const entry of registry) {
       for (const view of ['participant', 'admin']) {
         expect(fieldLabel(entry, view)).toMatch(/\S/);
@@ -98,6 +98,37 @@ describe('field words, from the registry and content.json', () => {
       },
     ]);
     expect(fieldErrors(at('plan.exercise.date'), compute(state), 'participant')).toEqual([]);
+  });
+
+  it('names the rates for the exercise year in the Tax settings (sheets 18A and 18B)', () => {
+    const method = at('settings.tax.withholdingMethod');
+    expect(fieldLabel(method, 'participant')).toBe('Withholding at exercise');
+    expect(fieldLabel(method, 'admin')).toBe('Federal withholding method');
+    expect(displayValue(method, 'flat', 'participant', defaults, results)).toBe('Flat 22% supplemental');
+    expect(fieldHint(method, defaults, results, 'participant')).toBe('Set by your employer');
+    expect(fieldOptions(method, 'admin', { short: true, state: defaults })).toEqual([
+      { value: 'flat', label: 'Flat 22%', later: false },
+      { value: 'aggregate', label: 'Aggregate · next', later: true },
+    ]);
+    expect(fieldLabel(at('settings.tax.participant.niit'), 'participant', defaults)).toBe('Net investment income tax (3.8%)');
+  });
+
+  it("shows a toggle's hint while it's off, unless it has its own words for off", () => {
+    expect(fieldHint(at('settings.tax.over1M'), defaults, results, 'admin')).toBe('Forces 37% on the excess');
+    expect(fieldHint(at('settings.tax.covered162m'), defaults, results, 'admin')).toBe('Caps the deduction at $1M a year');
+    const ssBase = at('settings.tax.underSSWageBase');
+    expect(fieldHint(ssBase, defaults, results, 'admin')).toBe('6.2% applies on both sides');
+    const over = applyChanges(defaults, { 'settings.tax.underSSWageBase': false });
+    expect(fieldHint(ssBase, over, compute(over), 'admin')).toBe('Over the wage base: no 6.2% on either side');
+    expect(fieldHint(ssBase, over, compute(over), 'participant')).toBe('Set by your employer');
+  });
+
+  it('labels the rate choices as percents, and an unset state rate as None', () => {
+    expect(fieldOptions(at('settings.tax.participant.bracket'), 'participant').map((o) => o.label)).toEqual(['10%', '12%', '22%', '24%', '32%', '35%', '37%']);
+    expect(fieldOptions(at('settings.tax.participant.ltRate'), 'participant').map((o) => o.label)).toEqual(['0%', '15%', '20%']);
+    expect(displayValue(at('settings.tax.participant.stateRate'), null, 'participant')).toBe('None');
+    expect(displayValue(at('settings.tax.participant.stateRate'), 0.05, 'participant')).toBe('5%');
+    expect(fieldHint(at('settings.tax.corporateRate'), defaults, results, 'admin')).toBe('0% to 40%');
   });
 
   it('reads limits in the field\'s own format', () => {

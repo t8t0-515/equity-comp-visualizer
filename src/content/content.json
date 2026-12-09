@@ -631,6 +631,76 @@
         "public": "Public",
         "private": "Private · later"
       }
+    },
+    "withholdingMethod": {
+      "label": {
+        "participant": "Withholding at exercise",
+        "admin": "Federal withholding method"
+      },
+      "hint": {
+        "participant": "Set by your employer",
+        "admin": "For supplemental wages"
+      },
+      "options": {
+        "flat": {
+          "participant": "Flat {supplementalRate} supplemental",
+          "admin": "Optional flat rate ({supplementalRate})"
+        },
+        "aggregate": {
+          "participant": "Aggregate with pay · next",
+          "admin": "Aggregate with regular pay · next"
+        }
+      },
+      "short": {
+        "flat": "Flat {supplementalRate}",
+        "aggregate": "Aggregate · next"
+      }
+    },
+    "over1M": {
+      "label": "Over $1M supplemental wages this year",
+      "hint": "Forces {mandatoryRate} on the excess"
+    },
+    "underSSWageBase": {
+      "label": "Under the Social Security wage base",
+      "hint": {
+        "participant": "Set by your employer",
+        "admin": "{ssRate} applies on both sides"
+      },
+      "hintOff": {
+        "participant": "Set by your employer",
+        "admin": "Over the wage base: no {ssRate} on either side"
+      }
+    },
+    "additionalMedicare": {
+      "label": "Wages over $200,000 this year",
+      "hint": {
+        "participant": "Adds {addlMedicareRate} on the excess",
+        "admin": "Adds {addlMedicareRate} withholding on the excess, with no employer match"
+      }
+    },
+    "covered162m": {
+      "label": "Covered employee under 162(m)",
+      "hint": "Caps the deduction at $1M a year"
+    },
+    "corporateRate": {
+      "label": "Corporate tax rate",
+      "hint": "{min} to {max}"
+    },
+    "federalBracket": {
+      "label": "Federal bracket",
+      "hint": "For the estimate at filing"
+    },
+    "longTermRate": {
+      "label": "Long-term rate",
+      "hint": "For gains held over a year"
+    },
+    "stateRate": {
+      "label": "State income tax",
+      "hint": "A flat rate only; state rules aren't modeled",
+      "none": "None"
+    },
+    "niit": {
+      "label": "Net investment income tax ({niitRate})"
     }
   },
   "editor": {
@@ -661,7 +731,12 @@
         }
       },
       "tax": {
-        "name": "Tax"
+        "name": "Tax",
+        "description": "What's withheld at exercise, what's owed at filing, and what the company deducts.",
+        "sections": {
+          "payroll": "Company payroll",
+          "estimates": "The holder's estimates"
+        }
       },
       "fil": {
         "name": "Filings"
@@ -690,69 +765,9 @@
     "fromOtherLenses": "From other lenses · read-only",
     "focusMoved": "Focus moved here when you clicked {item} in the {lens} band.",
     "tax": {
-      "participant": {
-        "withholding": {
-          "label": "Withholding at exercise",
-          "options": {
-            "flat": "Flat {supplementalRate} supplemental",
-            "aggregate": "Aggregate with pay"
-          },
-          "hint": "Set by your employer"
-        },
-        "bracket": {
-          "label": "Federal bracket"
-        },
-        "ltRate": {
-          "label": "Long-term rate"
-        },
-        "state": {
-          "label": "State income tax",
-          "options": {
-            "none": "None",
-            "flat": "Add a state rate"
-          },
-          "hint": "A flat rate only; state rules aren't modeled"
-        },
-        "ssWageBase": {
-          "label": "Under the Social Security wage base"
-        },
-        "addlMedicare": {
-          "label": "Wages over $200,000 this year",
-          "hint": "Adds {addlMedicareRate} on the excess"
-        },
-        "niit": {
-          "label": "Net investment income tax ({niitRate})"
-        },
-        "note": "Rates only drive the estimates. The income amounts come from the grant."
-      },
-      "admin": {
-        "withholdingMethod": {
-          "label": "Federal withholding method",
-          "options": {
-            "flat": "Optional flat rate ({supplementalRate})",
-            "aggregate": "Aggregate with regular pay"
-          }
-        },
-        "over1M": {
-          "label": "Over $1M supplemental wages this year",
-          "hint": "Forces {mandatoryRate} on the excess"
-        },
-        "ssWageBase": {
-          "label": "Under the Social Security wage base",
-          "hint": "{ssRate} applies on both sides"
-        },
-        "addlMedicare": {
-          "label": "Wages over $200,000 this year",
-          "hint": "Adds {addlMedicareRate} withholding on the excess, with no employer match"
-        },
-        "section162m": {
-          "label": "Covered employee under 162(m)",
-          "hint": "Caps the deduction at $1M a year"
-        },
-        "corporateRate": {
-          "label": "Corporate tax rate"
-        },
-        "note": "Policy inputs. The bracket and gains rate aren't here: they're the participant's business, not the company's."
+      "note": {
+        "participant": "Rates only drive the estimates. The income amounts come from the grant.",
+        "admin": "Policy inputs. The bracket and gains rate aren't here: they're the participant's business, not the company's."
       }
     },
     "filings": {

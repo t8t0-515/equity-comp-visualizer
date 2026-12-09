@@ -280,6 +280,7 @@ export const defaults = {
 - Forfeiture rate: 0% to 50% a year.
 - Volatility: 5% to 150%. Risk-free rate and dividend yield: 0% to 10%.
 - Corporate rate: 0% to 40%.
+- State income tax rate: 0% to 15%, or empty for none (open question 49).
 - Acceleration window: 3 to 24 months.
 - Event dates fall within the grant's life.
 
@@ -349,6 +350,7 @@ These are the judgment calls. Each one is decided here so the engine, the tests 
 13. **Years with no rule file:**
     - An event in a year after the latest `rules/years/us-YYYY.js` uses that latest file.
     - Every figure it produces is labeled "projected from {year}" wherever it shows (2026 today).
+      - In a lens, one note under the band names the projected years. The bottom panel repeats it in its footnote, and Details' rule line says "projected from {year}". Chips keep their two lines.
     - A year before the earliest file stays Not modeled. Only figures that use year-file values are affected. The Accounting lens uses none, so it stays visible for a grant in such a year, and any accounting figure that later uses a year-file value shows Not modeled there.
     - This replaces the Rules doc's "a missing year shows Not modeled" for later years.
 
@@ -387,6 +389,8 @@ These are the judgment calls. Each one is decided here so the engine, the tests 
 8. **Cash needed:**
    - Cash method: exercise cost + total withheld.
    - Same-day sale: $0.
+9. **Aggregate withholding** has no rule in version 1. Its option shows dimmed with "Next" and can't be picked (open question 10).
+10. **Rate choices:** the federal bracket and the long-term rate are picked from lists in the year file (`incomeTaxRates`, `longTermGainRates`), with their sources.
 
 ### 7.5 Filings
 

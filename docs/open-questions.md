@@ -4,8 +4,7 @@ These questions came from comparing CLAUDE.md with the docs. Each one is settled
 
 ## Before milestone 3 (Tax)
 
-10. **The "Aggregate" withholding method** appears in sheets 5 and 18B, but there's no rule for it. *Recommended: show it as Not modeled, or label it Next.*
-11. **Sell-to-cover and net exercise** (CLAUDE.md 7.10).
+11. **Sell-to-cover and net exercise** (CLAUDE.md 7.10). Until this is settled, the Tax lens shows both methods as Not modeled.
     - Do the shares cover the price, the tax or both?
     - Are shares rounded up to whole shares?
     - Where does leftover cash go?
@@ -52,6 +51,9 @@ These questions came from comparing CLAUDE.md with the docs. Each one is settled
 
 ## Settled
 
+- **10. Aggregate withholding:** shown dimmed with "Next" and can't be picked (CLAUDE.md 7.4.9). Settled Dec 9, 2026.
+- **49. State rate limits:** a flat state rate is 0% to 15%, or empty for none (CLAUDE.md section 6). Settled Dec 9, 2026.
+- **50. Labeling projected figures in a lens:** one note under the band, repeated in the bottom panel's footnote and in Details' rule line (CLAUDE.md 7.2.13). Settled Dec 9, 2026.
 - **16. Forfeiture estimate:** the rate compounds to each tranche's vest date (days ÷ 365), trued up to actual at vest (CLAUDE.md 7.6.12). IFRS 2 2026 expense at 5% is $9,460.
 - **27. Year length for years to vest:** days ÷ 365 everywhere (CLAUDE.md 7.6.2). IFRS 2 2026 expense is $9,460; the wireframe's $9,461 is in 7.9.
 - **33. Same-day sale date:** with a same-day sale, the sale follows the exercise date (CLAUDE.md 7.11.1). Settled with question 39.

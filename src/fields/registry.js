@@ -7,12 +7,19 @@
 // Beyond the brief's shape, an entry may have:
 //   when      (state) → boolean: whether the field shows. Hidden fields keep
 //             their values in state.
-//   later     option values shown dimmed with "coming later", never chosen.
+//   later     option values shown dimmed and never chosen; their labels say
+//             "coming later" or "next" (CLAUDE.md section 2).
 //   nullable  null is a valid value: { key } is the content shown in its place,
 //             and value names a helper that gives the number it follows.
+//   panel     the views whose lens side panel shows the field: both |
+//             participant | admin (How It Works sheet 5, "Shown in"). The
+//             Settings editor shows every field in both views.
+//   optionFormat  options that are numbers labeled by a format ('percent'),
+//             not by content keys.
 
 import { FIELD_LIMITS } from '../engine/validation.js';
 import { heldOnSaleDate, sellsAllHeld, separateSale, vestedOnExerciseDate } from '../engine/limits.js';
+import { latestRules } from '../engine/reference.js';
 import { cliffPercentFromLength } from '../engine/vesting.js';
 import { getPath } from '../state/changes.js';
 import { defaults } from '../state/defaults.js';
@@ -20,6 +27,7 @@ import { defaults } from '../state/defaults.js';
 export const GROUPS = ['grant', 'vest', 'plan', 'holder', 'tax', 'fil', 'acct', 'wi'];
 export const CONTROLS = ['number', 'money', 'percent', 'date', 'select', 'segment', 'toggle', 'fixed', 'derived'];
 export const LENS_TAGS = ['timeline', 'tax', 'filings', 'accounting', 'whatIf'];
+export const PANELS = ['both', 'participant', 'admin'];
 
 /** Engine helpers a registry entry can name, in limits or nullable.value. */
 export const helpers = { vestedOnExerciseDate, heldOnSaleDate, cliffPercentFromLength };
@@ -47,6 +55,8 @@ function field(entry) {
     when: null,
     later: null,
     nullable: null,
+    panel: 'both',
+    optionFormat: null,
     ...entry,
     default: getPath(defaults, entry.path),
   };
@@ -130,6 +140,57 @@ export const registry = [
   field({ path: 'holder.type', group: 'holder', control: 'segment', options: ['employee', 'director', 'consultant'], lenses: ['tax'], key: 'fields.holderType' }),
   field({ path: 'holder.country', group: 'holder', control: 'select', options: ['US'], lenses: ['tax'], key: 'fields.country' }),
   field({ path: 'company.type', group: 'holder', control: 'segment', options: ['public', 'private'], later: ['private'], lenses: ['filings'], key: 'fields.companyType' }),
+
+  // Tax: editor group 5, How It Works sheet 5. Company payroll is the
+  // administrator's (CLAUDE.md 7.11.4); the holder's own rates only drive
+  // estimates. Aggregate withholding has no rule yet, so it shows as Next
+  // (open question 10, settled). The corporate rate lives here but only moves
+  // the Accounting lens (sheet 11).
+  field({
+    path: 'settings.tax.withholdingMethod',
+    group: 'tax',
+    control: 'segment',
+    options: ['flat', 'aggregate'],
+    later: ['aggregate'],
+    owner: 'admin',
+    lenses: ['tax'],
+    key: 'fields.withholdingMethod',
+  }),
+  field({ path: 'settings.tax.over1M', group: 'tax', control: 'toggle', owner: 'admin', panel: 'admin', lenses: ['tax'], key: 'fields.over1M' }),
+  field({ path: 'settings.tax.underSSWageBase', group: 'tax', control: 'toggle', owner: 'admin', lenses: ['tax'], key: 'fields.underSSWageBase' }),
+  field({ path: 'settings.tax.additionalMedicare', group: 'tax', control: 'toggle', owner: 'admin', lenses: ['tax'], key: 'fields.additionalMedicare' }),
+  field({ path: 'settings.tax.covered162m', group: 'tax', control: 'toggle', owner: 'admin', panel: 'admin', lenses: ['tax'], key: 'fields.covered162m' }),
+  field({ path: 'settings.tax.corporateRate', group: 'tax', control: 'percent', owner: 'admin', panel: 'admin', lenses: ['accounting'], key: 'fields.corporateRate' }),
+  field({
+    path: 'settings.tax.participant.bracket',
+    group: 'tax',
+    control: 'select',
+    options: latestRules().incomeTaxRates,
+    optionFormat: 'percent',
+    panel: 'participant',
+    lenses: ['tax'],
+    key: 'fields.federalBracket',
+  }),
+  field({
+    path: 'settings.tax.participant.ltRate',
+    group: 'tax',
+    control: 'select',
+    options: latestRules().longTermGainRates,
+    optionFormat: 'percent',
+    panel: 'participant',
+    lenses: ['tax'],
+    key: 'fields.longTermRate',
+  }),
+  field({
+    path: 'settings.tax.participant.stateRate',
+    group: 'tax',
+    control: 'percent',
+    panel: 'participant',
+    nullable: { key: 'fields.stateRate.none' },
+    lenses: ['tax'],
+    key: 'fields.stateRate',
+  }),
+  field({ path: 'settings.tax.participant.niit', group: 'tax', control: 'toggle', panel: 'participant', lenses: ['tax'], key: 'fields.niit' }),
 ];
 
 const BY_PATH = new Map(registry.map((entry) => [entry.path, entry]));
@@ -142,6 +203,9 @@ export const isShown = (entry, state) => (entry.when ? entry.when(state) : true)
 
 /** Whether the field can be edited in this view: admin-owned fields are read-only for participants. */
 export const isEditable = (entry, view) => entry.owner === 'both' || view === 'admin';
+
+/** Whether this view's lens side panel shows the field (sheet 5, "Shown in"). */
+export const inPanel = (entry, view) => entry.panel === 'both' || entry.panel === view;
 
 /**
  * Whether a value is one this field could hold. Typed fields accept any plain

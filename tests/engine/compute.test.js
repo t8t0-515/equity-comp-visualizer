@@ -99,6 +99,13 @@ describe('stage 2: input errors stop the pipeline and show no numbers', () => {
     expect(only(run({ 'settings.accounting.volatility': 2 }))).toEqual(['outOfRange']);
     expect(only(run({ 'grant.strike': 0 }))).toEqual(['mustBePositive']);
   });
+
+  it('takes a state rate from 0% to 15%, or none (open question 49)', () => {
+    expect(run({ 'settings.tax.participant.stateRate': null }).status).toBe('ok');
+    expect(run({ 'settings.tax.participant.stateRate': 0.15 }).status).toBe('ok');
+    expect(only(run({ 'settings.tax.participant.stateRate': 0.151 }))).toEqual(['outOfRange']);
+    expect(only(run({ 'settings.tax.participant.stateRate': '5x' }))).toEqual(['outOfRange']);
+  });
 });
 
 describe('the sale follows the exercise (CLAUDE.md 7.11.1)', () => {

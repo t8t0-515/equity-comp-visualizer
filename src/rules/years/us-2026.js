@@ -42,7 +42,16 @@ export default {
     source: 'IRC §3102(f)(1)',
   },
 
-  // Participant estimates
+  // Participant estimates. The bracket and long-term rate are the reader's
+  // own choices; these are the rates they choose from (How It Works sheet 5).
+  incomeTaxRates: {
+    value: [0.1, 0.12, 0.22, 0.24, 0.32, 0.35, 0.37],
+    source: 'IRC §1(j)(2)',
+  },
+  longTermGainRates: {
+    value: [0, 0.15, 0.2],
+    source: 'IRC §1(h)(1)',
+  },
   niitRate: {
     value: 0.038,
     source: 'IRC §1411',

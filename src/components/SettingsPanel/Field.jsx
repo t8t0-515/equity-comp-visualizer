@@ -70,18 +70,20 @@ function TextInput({ entry, value, placeholder, invalid, describedBy, onChange }
   );
 }
 
-function Select({ entry, value, view, invalid, describedBy, onChange }) {
+function Select({ entry, value, view, state, invalid, describedBy, onChange }) {
+  // A select's value is text; store the option itself, which may be a number.
+  const choose = (text) => entry.options.find((option) => String(option) === text);
   return (
     <select
       id={fieldId(entry.path)}
       className="select"
-      value={value}
+      value={String(value)}
       aria-invalid={invalid || undefined}
       aria-describedby={describedBy}
-      onChange={(event) => onChange({ [entry.path]: event.target.value })}
+      onChange={(event) => onChange({ [entry.path]: choose(event.target.value) })}
     >
-      {fieldOptions(entry, view).map((option) => (
-        <option key={option.value} value={option.value} disabled={option.later}>
+      {fieldOptions(entry, view, { state }).map((option) => (
+        <option key={option.value} value={String(option.value)} disabled={option.later}>
           {option.label}
         </option>
       ))}
@@ -89,8 +91,8 @@ function Select({ entry, value, view, invalid, describedBy, onChange }) {
   );
 }
 
-function Segment({ entry, value, view, labelId, describedBy, onChange }) {
-  const options = fieldOptions(entry, view, { short: true });
+function Segment({ entry, value, view, state, labelId, describedBy, onChange }) {
+  const options = fieldOptions(entry, view, { short: true, state });
   return (
     <div className="segment" role="group" aria-labelledby={labelId} aria-describedby={describedBy}>
       {options.map((option) => {
@@ -114,7 +116,7 @@ function Segment({ entry, value, view, labelId, describedBy, onChange }) {
 
 export function Field({ entry, view, state, results, onChange, lastValidNote = false }) {
   const value = getPath(state, entry.path);
-  const label = fieldLabel(entry, view);
+  const label = fieldLabel(entry, view, state);
   const hint = fieldHint(entry, state, results, view);
   const errors = fieldErrors(entry, results, view);
   const editable = isEditable(entry, view);
@@ -164,9 +166,9 @@ export function Field({ entry, view, state, results, onChange, lastValidNote = f
       </div>
     );
   } else if (entry.control === 'select') {
-    control = <Select entry={entry} value={value} view={view} invalid={invalid} describedBy={describedBy} onChange={onChange} />;
+    control = <Select entry={entry} value={value} view={view} state={state} invalid={invalid} describedBy={describedBy} onChange={onChange} />;
   } else if (entry.control === 'segment') {
-    control = <Segment entry={entry} value={value} view={view} labelId={labelId} describedBy={describedBy} onChange={onChange} />;
+    control = <Segment entry={entry} value={value} view={view} state={state} labelId={labelId} describedBy={describedBy} onChange={onChange} />;
   } else {
     const placeholder = entry.nullable ? followsText(entry, state, results, view) : undefined;
     control = (
