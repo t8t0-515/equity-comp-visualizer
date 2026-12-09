@@ -109,12 +109,12 @@ describe('coolingOff (CLAUDE.md 7.2.9, section 8)', () => {
   });
 
   it('runs to 2 business days after the report when that is later than day 90', () => {
-    // Adopted Feb 10, 2029: day 90 = May 11; Q1 10-Q filed May 10 (provisional) + 2 business days = May 14.
+    // Adopted Feb 10, 2029: day 90 = May 11; Q1 10-Q filed May 10 + 2 business days = May 14.
     expect(coolingOff({ adoptionDate: '2029-02-10', fiscalYearEnd: '12-31' }).through).toBe('2029-05-14');
   });
 
   it('is capped at day 120', () => {
-    // Adopted Oct 1, 2028: 10-K for 2028 filed Mar 1, 2029 (provisional); day 120 = Jan 29, 2029.
+    // Adopted Oct 1, 2028: 10-K for 2028 filed Mar 1, 2029; day 120 = Jan 29, 2029.
     expect(coolingOff({ adoptionDate: '2028-10-01', fiscalYearEnd: '12-31' }).through).toBe('2029-01-29');
   });
 });

@@ -81,11 +81,10 @@ export const coolingOffRule = {
   cite: 'Rule 10b5-1(c)(1)(ii)(B)(1)',
 };
 
-// PROVISIONAL: periodic report filing deadlines used for cooling-off. This is
-// the proposal in CLAUDE.md 7.10 (large accelerated filer: 10-Q 40 days,
-// 10-K 60 days after period end), not a settled rule. Open question 12.
+// Periodic report filing dates (CLAUDE.md 7.5.5): the large accelerated filer
+// deadlines, used for cooling-off and the Item 402(x) check.
 export const periodicReportDays = {
   tenQ: 40,
   tenK: 60,
-  source: 'CLAUDE.md 7.10 proposal (large accelerated filer deadlines); not settled',
+  source: 'Form 10-Q General Instruction A.1; Form 10-K General Instruction A.(2) (large accelerated filer)',
 };

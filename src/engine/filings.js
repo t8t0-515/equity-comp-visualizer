@@ -36,7 +36,7 @@ export const blackoutOn = (windows, date) => windows.find((w) => w.start <= date
  * 10b5-1 cooling-off (7.2.9): the later of day 90 after adoption, or 2
  * business days after the 10-Q or 10-K for the fiscal quarter of adoption,
  * capped at day 120. Day 1 is the day after adoption. The first permitted
- * trade is the day after it ends. Report dates are provisional (open question 12).
+ * trade is the day after it ends. Report dates per CLAUDE.md 7.5.5.
  */
 export function coolingOff({ adoptionDate, fiscalYearEnd, isHoliday = isFederalHoliday }) {
   const fyeMonth = Number(fiscalYearEnd.slice(0, 2));
@@ -57,7 +57,7 @@ export function coolingOff({ adoptionDate, fiscalYearEnd, isHoliday = isFederalH
   const through = later > day120 ? day120 : later;
   return {
     adoptionDate,
-    report: { kind: isFiscalYearEnd ? '10-K' : '10-Q', periodEnd: quarterEnd, filed: reportFiled, provisional: true },
+    report: { kind: isFiscalYearEnd ? '10-K' : '10-Q', periodEnd: quarterEnd, filed: reportFiled },
     through,
     firstSaleDate: addCalendarDays(through, 1),
     cite: coolingOffRule.cite,
