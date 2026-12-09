@@ -9,10 +9,11 @@ import { forView } from '../../lib/text.js';
 import { LENSES } from '../../state/ui.js';
 import { Band, BandLabel } from './Band.jsx';
 import { makeScale, stackLabels, timelineModel, toUtc } from './model.js';
+import { filingsBand } from './filingsBand.js';
 import { taxBand } from './taxBand.js';
 
-// The band each lens draws. The other lenses join with their milestones (4 to 6).
-const BANDS = { tax: taxBand };
+// The band each lens draws. The other lenses join with their milestones (5 and 6).
+export const BANDS = { tax: taxBand, filings: filingsBand };
 
 // A width to lay out with before the track is measured (and on the server).
 const FALLBACK_WIDTH = 880;

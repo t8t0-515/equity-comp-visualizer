@@ -10,12 +10,13 @@
 import { rulesForYear, yearOf } from '../../engine/reference.js';
 import { longTermFrom } from '../../engine/tax.js';
 import { addCalendarDays } from '../../lib/dates.js';
-import { forView, lookup } from '../../lib/text.js';
+import { forView, lookup, tf } from '../../lib/text.js';
 import { LENSES } from '../../state/ui.js';
+import { filingsBand } from '../Timeline/filingsBand.js';
 import { chipSelection, taxBand } from '../Timeline/taxBand.js';
 
-// The band each lens draws. The other lenses join with their milestones (4 to 6).
-const BANDS = { tax: taxBand };
+// The band each lens draws. The other lenses join with their milestones (5 and 6).
+const BANDS = { tax: taxBand, filings: filingsBand };
 
 // Topics whose numbers come from a year file, and the date that picks the
 // file. Their rule line names the file, or the year it's projected from
@@ -47,6 +48,8 @@ function findItem(selection, state, results, view, lenses) {
   if (span) return { lens: sel.lens, item: span, date: span.to, heading: span.text, text: null };
   const note = band.notes.find((n) => n.id === sel.id && n.topic);
   if (note) return { lens: sel.lens, item: note, date: note.date, heading: note.label, text: note.text };
+  const shaded = (band.windows ?? []).find((w) => w.id === sel.id);
+  if (shaded) return { lens: sel.lens, item: shaded, date: shaded.start, heading: null, text: null };
   return null;
 }
 
@@ -99,6 +102,32 @@ function taxValues(state, results) {
   };
 }
 
+/**
+ * Every raw value a Filings topic can name. Some depend on the item: a
+ * window names its own dates, and "Why there's no Form 144" counts the
+ * shares sold, not exercised.
+ */
+function filingsValues(state, results, item) {
+  if (results.status !== 'ok') return {};
+  const { filings, tx } = results;
+  const values = { strike: state.grant.strike, expiration: results.expiration };
+  if (item.start) Object.assign(values, { blackoutStart: item.start, blackoutEnd: item.end });
+  const thresholds = filings.form144?.thresholds;
+  if (thresholds) Object.assign(values, { form144Shares: thresholds.shares, form144Dollars: thresholds.dollars });
+  if (filings.affiliateUntil) values.lookbackEnds = filings.affiliateUntil;
+  if (results.accounting?.status === 'ok') values.totalExpense = results.accounting.fairValue.total;
+  if (item.topic === 'noForm144' && tx.sale && thresholds) {
+    // The lowest price, to the cent, at which this sale would pass the dollar limit (7.2.11).
+    Object.assign(values, { shares: tx.sale.shares, saleValue: tx.sale.value, nextPrice: (Math.floor((thresholds.dollars * 100) / tx.sale.shares) + 1) / 100 });
+  }
+  if (item.topic === 'item402x' && filings.proxy) {
+    const timing = filings.proxy.grantTiming;
+    const key = `details.topics.item402x.grantTiming.${timing.flagged ? 'flagged' : 'clear'}`;
+    values.grantTiming = timing.flagged ? tf(key, { report: timing.report.kind, date: timing.report.periodEnd, due: timing.report.filed }) : tf(key);
+  }
+  return values;
+}
+
 // The topic's math lines, with Additional Medicare added before the total
 // when it was withheld, so the total is the sum of the lines above it.
 function mathLines(key, topic, values, tfUsing) {
@@ -139,7 +168,7 @@ export function detailsFor(selection, state, results, view, lenses) {
 
   const key = `details.topics.${item.topic}`;
   const topic = lookup(key);
-  const values = taxValues(state, results);
+  const values = { ...taxValues(state, results), ...filingsValues(state, results, item) };
   const heading = tfUsing(`${key}.title`, values);
   return {
     ...empty,

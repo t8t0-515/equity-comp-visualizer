@@ -211,7 +211,9 @@
         "rule",
         "length",
         "cliff",
-        "unit"
+        "unit",
+        "nextCode",
+        "grantTiming"
       ]
     }
   },
@@ -1116,7 +1118,8 @@
       "windows": "Trading windows",
       "windowsKey": "Shaded = closed",
       "proxy": "Proxy",
-      "fiscalYear": "Fiscal year ends {fyEnd}"
+      "fiscalYear": "Fiscal year ends {fyEnd}",
+      "proxySub": "After each fiscal year"
     },
     "events": {
       "grant": "Grant",
@@ -1161,7 +1164,9 @@
     "windows": {
       "blackout": "Blackout",
       "landsIn": "Sale lands in this blackout",
-      "open": "Open: the window closes {closeShort}"
+      "open": "Open: the window closes {closeShort}",
+      "requestLandsIn": "Pre-clearance request lands here",
+      "range": "Blackout · {blackoutStart} – {blackoutEnd}, {year}"
     },
     "whatIfWindow": "{days}-day window · closes {windowClose}",
     "bars": {
@@ -1319,6 +1324,18 @@
         "nothingToFile": {
           "title": "Nothing to file",
           "sub": "Not an insider or affiliate"
+        },
+        "form4Conversion": {
+          "title": "Form 4 · options converted",
+          "sub": "Due {due}"
+        },
+        "officerStatusEnds": {
+          "title": "Officer status ends",
+          "sub": "{date}"
+        },
+        "stillAffiliate": {
+          "title": "Still an affiliate",
+          "sub": "For Rule 144 until {lookbackEnds}"
         }
       },
       "admin": {
@@ -1374,7 +1391,30 @@
         "baselineForms": {
           "title": "Form 4s · exercise and sale",
           "sub": "Baseline"
+        },
+        "form4ByHolder": {
+          "title": "Form 4 · {item}",
+          "sub": "The holder files, due {due}"
+        },
+        "proxySctNoAmount": {
+          "title": "{year} proxy",
+          "sub": "Summary Compensation Table"
+        },
+        "nothingToFile": {
+          "title": "Nothing to file",
+          "sub": "Not an insider or affiliate"
         }
+      },
+      "items": {
+        "grant": "grant",
+        "exercise": "exercise",
+        "sale": "sale",
+        "exerciseAndSale": "exercise and sale"
+      },
+      "codeJoin": "{code} and {nextCode}",
+      "notModeled": {
+        "title": "{label}",
+        "sub": "Not modeled"
       }
     },
     "accounting": {
@@ -1931,9 +1971,15 @@
         "lens": "filings",
         "title": "Item 402(x) grant timing",
         "body": [
-          "If an option goes to a named executive officer within 4 business days before or 1 business day after a 10-Q, 10-K or an 8-K with inside news, the proxy adds a table about that grant."
+          "If an option goes to a named executive officer within 4 business days before or 1 business day after a 10-Q, 10-K or an 8-K with inside news, the proxy adds a table about that grant.",
+          "{grantTiming}"
         ],
-        "rule": "Regulation S-K Item 402(x)"
+        "rule": "Regulation S-K Item 402(x)",
+        "notModeled": "8-Ks with inside news. Only the 10-Q and 10-K dates are checked, taken as filed 40 and 60 days after the period ends.",
+        "grantTiming": {
+          "clear": "This grant is clear of the 10-Q and 10-K dates.",
+          "flagged": "This grant falls near the {report} for the period ending {date}, taken as filed {due}, so the proxy needs the table."
+        }
       },
       "fairValuePlain": {
         "view": "participant",
@@ -2144,6 +2190,36 @@
         "actions": [
           "Copy details"
         ]
+      },
+      "form4Holder": {
+        "view": "both",
+        "lens": "filings",
+        "title": "Who files a Form 4",
+        "body": [
+          {
+            "participant": "Your company doesn't file insiders' Form 4s, so you file each one yourself, within 2 business days of the trade. A late form is yours, and the proxy names late filers.",
+            "admin": "The company doesn't file insiders' Form 4s here, so the officer files each one, within 2 business days of the trade. The proxy still names late filers."
+          }
+        ],
+        "rule": "Exchange Act §16(a) and Rule 16a-3; Regulation S-K Item 405"
+      },
+      "proxyOutstanding": {
+        "view": "admin",
+        "lens": "filings",
+        "title": "Outstanding Equity Awards table",
+        "body": [
+          "Each proxy lists the officer's options still outstanding at the fiscal year end, split into exercisable and unexercisable, with the {strike} exercise price and the {expiration} expiration."
+        ],
+        "rule": "Regulation S-K Item 402(f)"
+      },
+      "proxyExercises": {
+        "view": "admin",
+        "lens": "filings",
+        "title": "Option Exercises and Stock Vested table",
+        "body": [
+          "The proxy after the year of the exercise reports the {shares} options exercised and the value realized: the {spread} spread, the same amount taxed as income."
+        ],
+        "rule": "Regulation S-K Item 402(g)"
       }
     },
     "ratesFrom": "rates from the {year} reference file",
@@ -2635,6 +2711,10 @@
       "yearNotLoaded": {
         "label": "Not modeled: {year} rules",
         "text": "The rules for {year} aren't loaded, so tax for this date isn't shown."
+      },
+      "form4AfterLeaving": {
+        "label": "Not modeled: Form 4s after leaving",
+        "text": "A trade within 6 months after officer status ends can still need a Form 4 when it matches one from before. That matching is left out."
       }
     }
   }

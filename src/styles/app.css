@@ -1070,6 +1070,72 @@ button {
   border-color: var(--ink-600);
 }
 
+.band-name.filings[aria-pressed='true'] .band-lens {
+  text-decoration-color: var(--filings-line);
+}
+
+.chip.filings.event {
+  border-color: var(--filings-line);
+  background: var(--filings-fill);
+}
+
+.chip.filings.event .chip-title {
+  color: var(--filings-text);
+}
+
+.chip.filings.selected {
+  border-color: var(--filings-line);
+  box-shadow: 0 0 0 1px var(--filings-line);
+}
+
+/* A row under a band's own (sheets 8 and 22C): the proxy, the windows. */
+.band-subrow {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: 110px minmax(0, 1fr);
+  padding-top: 6px;
+  border-top: 1px dashed var(--ink-200);
+}
+
+.sub-row-label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 4px;
+  font-size: 12px;
+}
+
+/* Shaded = closed. The window a trade lands in turns red (sheet 22C). */
+.window {
+  display: block;
+  width: 100%;
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--ink-400);
+  border-radius: 2px;
+  background: repeating-linear-gradient(135deg, var(--ink-200) 0 3px, var(--white) 3px 6px);
+}
+
+.window.conflict {
+  border-color: var(--conflict-red);
+  background: repeating-linear-gradient(135deg, var(--conflict-border) 0 3px, var(--conflict-fill) 3px 6px);
+}
+
+.window.selected {
+  box-shadow: 0 0 0 2px var(--ink-900);
+}
+
+.window-caption {
+  position: absolute;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--conflict-red);
+  font-weight: 600;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
 .band-span {
   position: absolute;
   height: 8px;

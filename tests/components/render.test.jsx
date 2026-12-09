@@ -255,6 +255,16 @@ describe('timeline (sheet 22) and Details (sheet 24)', () => {
     expect(plain).toContain('25% at the cliff, then 1/48 a month');
   });
 
+  it('draws the Filings band with its proxy and window rows (sheet 22C, screen 6)', () => {
+    const state = applyChanges(defaults, { 'ui.view': 'admin', 'ui.lenses': ['filings'], 'ui.focus': 'filings' });
+    const markup = html(<Timeline view="admin" shown={shownFor(state)} dimmed={false} ui={state.ui} />);
+    const plain = text(markup);
+    for (const label of ['File Form 4 · code A', 'Due Jan 20, 2026', '2027 proxy', 'SCT option award $18,200', 'Proxy', 'Trading windows', 'Shaded = closed', 'Pre-clearance request lands here']) {
+      expect(plain).toContain(label);
+    }
+    expect(markup).toContain('aria-label="Blackout · Mar 15 – Apr 25, 2029. Pre-clearance request lands here"');
+  });
+
   it('shows only its title before there is a valid scenario', () => {
     expect(text(html(<Timeline view="participant" shown={null} dimmed />)).trim()).toBe('Timeline');
   });
