@@ -128,7 +128,8 @@
         "blackoutStart",
         "blackoutEnd",
         "closeShort",
-        "reopenShort"
+        "reopenShort",
+        "firstSaleShort"
       ]
     },
     "monthYear": {
@@ -989,7 +990,8 @@
       "conflict": "Conflict",
       "warning": "Warning",
       "fixed": "Fixed",
-      "notModeled": "Not modeled"
+      "notModeled": "Not modeled",
+      "fixedLead": "Fixed:"
     },
     "pager": "{n} of {total}",
     "nextFinding": "Next",
@@ -1007,6 +1009,13 @@
         "admin": {
           "lead": "Pre-clearance:",
           "text": "{holderPossessive} planned sale on {saleDate} falls in the blackout ({blackoutStart} – {blackoutEnd}). Deny it, or clear it for {reopenShort} or later.",
+          "fixes": {
+            "moveSale": "Suggest {reopenShort}"
+          }
+        },
+        "adminBlackout": {
+          "lead": "Blackout conflict:",
+          "text": "{holderPossessive} planned sale on {saleDate} falls in the quarterly blackout ({blackoutStart} – {blackoutEnd}). Move it to {reopenShort} or later.",
           "fixes": {
             "moveSale": "Suggest {reopenShort}"
           }
@@ -1038,7 +1047,7 @@
           "lead": "Cooling-off conflict:",
           "text": "a plan adopted {adoptionDate} is cooling off through {coolingOffEnds}, so it doesn't cover the {saleDate} sale. Officers wait the later of 90 days or 2 business days after the {report}.",
           "fixes": {
-            "moveSale": "Move sale to {firstSaleDate}",
+            "moveSale": "Move sale to {firstSaleShort}",
             "adoptEarlier": "Adopt earlier"
           }
         },
@@ -1046,7 +1055,7 @@
           "lead": "Cooling-off conflict:",
           "text": "{holderPossessive} plan adopted {adoptionDate} is cooling off through {coolingOffEnds}, so it can't make the {saleDate} sale.",
           "fixes": {
-            "moveSale": "Suggest {firstSaleDate}"
+            "moveSale": "Suggest {firstSaleShort}"
           }
         }
       },
@@ -1104,8 +1113,21 @@
       "exerciseMoved": "exercise moved to {newDate} for the {shares} vested options. The plan conflict is cleared, and tax and the sale now use {shares} shares.",
       "planAdded": "10b5-1 plan added, adopted {adoptionDate}. Cooling-off ends {coolingOffEnds}.",
       "priceSet": "exercise price set to {price}. The Section 409A warning is cleared.",
-      "windowExtended": "window extended to {windowClose}. The Accounting band now shows the modification."
-    }
+      "windowExtended": "window extended to {windowClose}. The Accounting band now shows the modification.",
+      "saleMovedNoForm144": "sale moved to {newDate}. The blackout conflict is cleared, and the Form 4 due date moved with it.",
+      "coolingOffSaleMoved": "sale moved to {newDate}. The cooling-off conflict is cleared, and the filings moved with it."
+    },
+    "holderPossessive": {
+      "officer": "the officer's",
+      "director": "the director's",
+      "employee": "the employee's",
+      "consultant": "the consultant's"
+    },
+    "dismissed": {
+      "label": "Dismissed",
+      "showAgain": "Show again"
+    },
+    "region": "Conflicts and warnings"
   },
   "timeline": {
     "title": "Timeline",

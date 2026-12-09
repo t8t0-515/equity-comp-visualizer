@@ -11,6 +11,7 @@ import { forView, hasKey } from '../../lib/text.js';
 import { date as formatDate, percent } from '../../lib/format.js';
 import { sharesSold } from '../../engine/limits.js';
 import { vestingStart } from '../../engine/vesting.js';
+import { FINDING_LENS } from '../ConflictBanner/banner.js';
 
 // The axis runs past the last dated item by this much, so its label has room.
 const TAIL_MONTHS = 6;
@@ -74,22 +75,54 @@ function events(state, results, view) {
   return list.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 }
 
+// Spine items a finding can name, by the id the finding uses.
+const SPINE_ITEMS = ['grant', 'exercise', 'sale'];
+
+/**
+ * Marks the spine items a conflict names red, while the conflict's lens is
+ * open (sheet 22C, CLAUDE.md 7.8.4). A sale in a blackout says so on the
+ * spine: blocked, or waiting for clearance in the admin view (7.5.7).
+ */
+function markConflicts(list, state, results, view, lenses) {
+  const { t, tf } = forView(view);
+  const conflicts = results.findings.filter((f) => f.level === 'conflict' && lenses.includes(FINDING_LENS[f.id]));
+  return list.map((mark) => {
+    const hits = conflicts.filter((f) => SPINE_ITEMS.includes(mark.id) && f.items.includes(mark.id));
+    if (hits.length === 0) return mark;
+    let { name } = mark;
+    if (mark.id === 'sale' && hits.some((f) => f.id === 'saleInBlackout')) {
+      name =
+        view === 'admin' && state.settings.filings.preClearance
+          ? t('timeline.events.saleNeedsClearance')
+          : tf('timeline.events.saleBlocked', { shares: sharesSold(state) });
+    }
+    return { ...mark, name, conflict: true };
+  });
+}
+
 /**
  * The timeline for a scenario that has results (status 'ok' or 'notModeled').
  * Returns { domain, range, years, events, expiry, vesting }:
  * - domain: [first day, day after the last day] of the axis.
  * - years: [{ year, date }] for each Jan 1 on the axis.
  * - events: the spine's marks in date order, [{ id, kind, date, name, dateText }].
- *   kind 'event' is a filled dot, 'milestone' a hollow one (CLAUDE.md 7.8.4).
+ *   kind 'event' is a filled dot, 'milestone' a hollow one (CLAUDE.md 7.8.4);
+ *   conflict marks one a conflict names, while its lens is open.
  * - expiry: the expiration, which sits at the right end, past the axis when
  *   it's later (sheet 22A).
  * - vesting: { status: 'ok', start, firstVest, lastVest, vests: [{ date, cliff }], summary }
  *   or { status: 'notModeled', start, end }.
  */
-export function timelineModel(state, results, view = 'participant') {
+export function timelineModel(state, results, view = 'participant', lenses = []) {
   const { t, tf } = forView(view);
   const start = vestingStart(state) < state.grant.date ? vestingStart(state) : state.grant.date;
-  const marks = events(state, results, view).map((e) => ({ ...e, dateText: formatDate(e.date) }));
+  const marks = markConflicts(
+    events(state, results, view).map((e) => ({ ...e, dateText: formatDate(e.date) })),
+    state,
+    results,
+    view,
+    lenses,
+  );
   const tranches = results.status === 'ok' ? results.schedule.tranches : null;
   const vestEnd = tranches ? tranches.at(-1).date : addCalendarMonths(vestingStart(state), state.vesting.lengthMonths);
   const last = maxDate([vestEnd, ...marks.map((e) => e.date)]);

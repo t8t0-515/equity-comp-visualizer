@@ -1396,3 +1396,137 @@ button.band-note[aria-pressed='true'] {
   border-style: solid;
   border-color: var(--tax-line);
 }
+
+/* ── Conflict banner (sheet 21, CLAUDE.md 7.8.2 and 7.8.7) ───────────── */
+
+.banner-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  border: 1px solid;
+  border-radius: var(--radius);
+  font-size: 14px;
+}
+
+.banner p {
+  margin: 0;
+}
+
+.banner.conflict {
+  border-color: var(--conflict-border);
+  background: var(--conflict-fill);
+  color: var(--conflict-text);
+}
+
+.banner.conflict strong {
+  color: var(--conflict-red);
+}
+
+.banner.warning {
+  border-color: var(--warning-border);
+  background: var(--warning-fill);
+  color: var(--warning-text);
+}
+
+.banner.fixed {
+  border-color: var(--fixed-border);
+  background: var(--fixed-fill);
+  color: var(--fixed-text);
+}
+
+.banner-rows {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.banner-row {
+  font-size: 13px;
+}
+
+.banner-row.warning {
+  color: var(--warning-text);
+}
+
+.banner-pager {
+  margin-right: 8px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+
+.banner-side,
+.banner-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.button.primary.conflict {
+  border-color: var(--conflict-text);
+  background: var(--conflict-text);
+  color: var(--white);
+}
+
+.button.primary.conflict:hover {
+  background: var(--conflict-red);
+}
+
+.button.primary.warning {
+  border-color: var(--warning-text);
+  background: var(--warning-text);
+  color: var(--white);
+}
+
+.button[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.badge-next {
+  padding: 0 6px;
+  border-radius: var(--pill);
+  background: var(--ink-200);
+  color: var(--ink-700);
+  font-size: 11px;
+}
+
+/* The lens button's red count, shown open or closed (CLAUDE.md 7.5.4). */
+.lens-conflicts {
+  margin-left: 8px;
+  color: var(--conflict-red);
+  font-weight: 600;
+  font-size: 13px;
+}
+
+/* A spine marker for an item a conflict names (CLAUDE.md 7.8.4). */
+.dot.conflict {
+  border-color: var(--conflict-red);
+  background: var(--conflict-red);
+  box-shadow: 0 0 0 3px var(--conflict-fill);
+}
+
+.event-label.conflict .name,
+.event-label.conflict .date {
+  color: var(--conflict-red);
+}
+
+/* Warnings the reader dismissed stay in Details (CLAUDE.md 7.11.2). */
+.details-dismissed {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--ink-200);
+  color: var(--ink-700);
+  font-size: 13px;
+}

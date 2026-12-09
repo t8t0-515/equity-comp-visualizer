@@ -5,12 +5,15 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { compute } from './engine/compute.js';
+import { applyChanges } from './state/changes.js';
 import { groupById } from './fields/groups.js';
 import { fieldAt, withLinks } from './fields/registry.js';
 import { forView } from './lib/text.js';
-import { canOpenLens } from './state/ui.js';
+import { canOpenLens, LENSES } from './state/ui.js';
 import { decodeHash, shareUrl, useUrlSync } from './state/urlSync.js';
 import { canReset, changedSinceLink, useAppState } from './state/useAppState.js';
+import { bannerMessage, conflictCount, dismissedFindings, dismissKey, fixedMessage } from './components/ConflictBanner/banner.js';
+import { ConflictBanner } from './components/ConflictBanner/ConflictBanner.jsx';
 import { DetailsPanel } from './components/DetailsPanel/DetailsPanel.jsx';
 import { detailsFor, suggestionsFor } from './components/DetailsPanel/details.js';
 import { GrantStrip } from './components/GrantStrip/GrantStrip.jsx';
@@ -22,6 +25,9 @@ import { SettingsPanel } from './components/SettingsPanel/SettingsPanel.jsx';
 import { Timeline } from './components/Timeline/Timeline.jsx';
 
 const FIRST_FIELD = 'grant.date';
+
+// How long "Fixed" stays before it fades (sheet 21H: "a few seconds").
+const FIXED_MS = 6000;
 
 function openedLink() {
   const loaded = decodeHash(window.location.hash);
@@ -36,6 +42,10 @@ function BottomRow({ view, shown, ui, dimmed, actions }) {
   const panel = shown ? bottomPanel(shown.state, shown.results, view, ui.focus) : null;
   const details = shown ? detailsFor(ui.selection, shown.state, shown.results, view, ui.lenses) : null;
   const suggestions = shown && !details ? suggestionsFor(shown.state, shown.results, view, ui.lenses) : [];
+  const dismissed = shown
+    ? dismissedFindings(shown.results, ui.dismissed).map((f) => ({ key: dismissKey(f), ...bannerMessage(f, shown.state, view) }))
+    : [];
+  const showAgain = (key) => actions.change({ 'ui.dismissed': ui.dismissed.filter((k) => k !== key) });
   return (
     <div className={`bottom-row${panel ? ' with-panel' : ''}`}>
       {panel && <BottomPanel panel={panel} dimmed={dimmed} />}
@@ -45,6 +55,8 @@ function BottomRow({ view, shown, ui, dimmed, actions }) {
         details={details}
         suggestions={suggestions}
         selection={ui.selection}
+        dismissed={dismissed}
+        onShowAgain={showAgain}
         onSelect={actions.select}
         onFocusLens={actions.focusLens}
         onChange={actions.change}
@@ -136,6 +148,31 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [actions]);
 
+  // The banner's buttons (CLAUDE.md 7.11.2): a fix changes state in one Undo
+  // step and says what moved; open goes to the setting; dismiss hides a warning.
+  const [fixed, setFixed] = useState(null);
+  useEffect(() => {
+    if (!fixed) return undefined;
+    const timer = setTimeout(() => setFixed(null), FIXED_MS);
+    return () => clearTimeout(timer);
+  }, [fixed]);
+  const onBannerButton = (message, button) => {
+    const finding = results.findings.find((f) => f.id === message.id);
+    if (button.kind === 'change') {
+      setFixed(fixedMessage(finding, button, compute(applyChanges(state, button.change)), view));
+      actions.change(button.change);
+    } else if (button.kind === 'open') {
+      goToField(button.field);
+    } else if (button.kind === 'dismiss') {
+      actions.change({ 'ui.dismissed': [...state.ui.dismissed, button.key] });
+    }
+  };
+  const onUndoFix = () => {
+    actions.undo();
+    setFixed(null);
+  };
+  const conflicts = Object.fromEntries(LENSES.map((lens) => [lens, conflictCount(shown?.results, lens)]));
+
   // A setting's linked switches move with it, in the same Undo step.
   const onFieldChange = useCallback((changes, coalesce) => actions.change(withLinks(changes), coalesce), [actions]);
 
@@ -175,7 +212,10 @@ export default function App() {
             onEdit={() => goToField(FIRST_FIELD)}
             onFixField={goToField}
           />
-          <LensBar view={view} ui={state.ui} eventCount={state.events.length} onToggle={onToggleLens} />
+          <LensBar view={view} ui={state.ui} eventCount={state.events.length} conflicts={conflicts} onToggle={onToggleLens} />
+          {shown && (
+            <ConflictBanner view={view} state={shown.state} results={shown.results} fixed={fixed} onButton={onBannerButton} onUndo={onUndoFix} />
+          )}
           <Timeline
             view={view}
             shown={shown}

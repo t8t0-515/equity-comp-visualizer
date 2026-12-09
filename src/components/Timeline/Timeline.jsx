@@ -55,7 +55,7 @@ const noop = () => {};
 export function Timeline({ view, shown, dimmed, ui, onSelect = noop, onFocusLens = noop, onPlanExercise = noop }) {
   const { t } = forView(view);
   const [trackRef, width] = useTrackWidth();
-  const model = shown ? timelineModel(shown.state, shown.results, view) : null;
+  const model = shown ? timelineModel(shown.state, shown.results, view, ui?.lenses ?? []) : null;
   const x = model ? makeScale(model.domain, width) : null;
   const at = (date) => Math.round(x(toUtc(date)));
 
@@ -97,7 +97,7 @@ export function Timeline({ view, shown, dimmed, ui, onSelect = noop, onFocusLens
                 {labels.map((mark) => (
                   <li
                     key={mark.id}
-                    className={`event-label${mark.past ? ' past' : ''}`}
+                    className={`event-label${mark.past ? ' past' : ''}${mark.conflict ? ' conflict' : ''}`}
                     style={{ left: mark.center - mark.w / 2, width: mark.w, top: (rowsUsed - 1 - mark.row) * LABEL_ROW + 4 }}
                   >
                     <span className="name">
@@ -113,7 +113,7 @@ export function Timeline({ view, shown, dimmed, ui, onSelect = noop, onFocusLens
                 .map((mark) => (
                   <span
                     key={mark.id}
-                    className={`dot${mark.kind === 'milestone' ? ' milestone' : ''}`}
+                    className={`dot${mark.kind === 'milestone' ? ' milestone' : ''}${mark.conflict ? ' conflict' : ''}`}
                     style={{ left: mark.x, top: spineTop }}
                     aria-hidden="true"
                   />
