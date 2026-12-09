@@ -1,0 +1,156 @@
+// One entry per setting the reader can change (CLAUDE.md section 4, "The
+// registry"). The side panel, the Scenario tab and the Settings editor all
+// draw their fields from here, so a label, limit, lock or check can't differ
+// between them. Words live in content.json under each entry's key; defaults
+// are read from state/defaults.js; numeric limits from the engine.
+//
+// Beyond the brief's shape, an entry may have:
+//   when      (state) → boolean: whether the field shows. Hidden fields keep
+//             their values in state.
+//   later     option values shown dimmed with "coming later", never chosen.
+//   nullable  null is a valid value: { key } is the content shown in its place,
+//             and value names a helper that gives the number it follows.
+
+import { FIELD_LIMITS } from '../engine/validation.js';
+import { heldOnSaleDate, vestedOnExerciseDate } from '../engine/limits.js';
+import { cliffPercentFromLength } from '../engine/vesting.js';
+import { getPath } from '../state/changes.js';
+import { defaults } from '../state/defaults.js';
+
+export const GROUPS = ['grant', 'vest', 'plan', 'holder', 'tax', 'fil', 'acct', 'wi'];
+export const CONTROLS = ['number', 'money', 'percent', 'date', 'select', 'segment', 'toggle', 'fixed', 'derived'];
+export const LENS_TAGS = ['timeline', 'tax', 'filings', 'accounting', 'whatIf'];
+
+/** Engine helpers a registry entry can name, in limits or nullable.value. */
+export const helpers = { vestedOnExerciseDate, heldOnSaleDate, cliffPercentFromLength };
+
+const EVERY_BAND = LENS_TAGS;
+const VESTING_ROW = ['timeline', 'accounting', 'whatIf']; // sheet 11: vesting schedule and start
+const SALE_ROW = ['timeline', 'tax', 'filings', 'whatIf']; // sheet 11: sale date, shares, price
+
+const exercising = (s) => s.plan.exercise.enabled;
+const selling = (s) => s.plan.exercise.enabled && s.plan.sale.enabled;
+const hasCliff = (s) => s.vesting.schedule === 'cliffThenPeriodic';
+
+function field(entry) {
+  return {
+    options: null,
+    limits: FIELD_LIMITS[entry.path] ?? null,
+    owner: 'both',
+    lock: null,
+    more: false,
+    when: null,
+    later: null,
+    nullable: null,
+    ...entry,
+    default: getPath(defaults, entry.path),
+  };
+}
+
+export const registry = [
+  // Grant: editor group 1, How It Works sheet 4
+  field({ path: 'grant.date', group: 'grant', control: 'date', lenses: EVERY_BAND, key: 'fields.grantDate' }),
+  field({ path: 'grant.options', group: 'grant', control: 'number', lenses: ['timeline', 'filings', 'accounting', 'whatIf'], key: 'fields.optionsGranted' }),
+  field({ path: 'grant.strike', group: 'grant', control: 'money', lenses: ['tax', 'accounting', 'whatIf'], key: 'fields.exercisePrice' }),
+  field({ path: 'grant.fmvAtGrant', group: 'grant', control: 'money', lenses: ['accounting'], key: 'fields.fmvAtGrant' }),
+  field({ path: 'grant.termYears', group: 'grant', control: 'segment', options: [5, 7, 10], lenses: ['timeline', 'accounting', 'whatIf'], key: 'fields.term' }),
+
+  // Vesting: editor group 2. "All at once" hides the cliff and rhythm fields.
+  field({ path: 'vesting.schedule', group: 'vest', control: 'select', options: ['cliffThenPeriodic', 'periodic', 'allAtOnce'], lenses: VESTING_ROW, key: 'fields.vestingSchedule' }),
+  field({ path: 'vesting.lengthMonths', group: 'vest', control: 'number', lenses: VESTING_ROW, key: 'fields.vestingLength' }),
+  field({ path: 'vesting.cliffMonths', group: 'vest', control: 'number', lenses: VESTING_ROW, when: hasCliff, key: 'fields.cliffMonths' }),
+  field({
+    path: 'vesting.cliffPercent',
+    group: 'vest',
+    control: 'percent',
+    lenses: VESTING_ROW,
+    when: hasCliff,
+    nullable: { key: 'fields.cliffPercent.followsLength', value: 'cliffPercentFromLength' },
+    key: 'fields.cliffPercent',
+  }),
+  field({
+    path: 'vesting.frequency',
+    group: 'vest',
+    control: 'segment',
+    options: ['month', 'quarter', 'year'],
+    lenses: VESTING_ROW,
+    when: (s) => s.vesting.schedule !== 'allAtOnce',
+    key: 'fields.vestingFrequency',
+  }),
+  field({
+    path: 'vesting.start',
+    group: 'vest',
+    control: 'date',
+    owner: 'admin',
+    more: true,
+    lenses: VESTING_ROW,
+    nullable: { key: 'fields.vestingStart.followsGrant' },
+    key: 'fields.vestingStart',
+  }),
+  // Not on sheet 11: tags from editor group 2.
+  field({
+    path: 'vesting.rounding',
+    group: 'vest',
+    control: 'select',
+    options: ['cumulativeFloor', 'roundEachSettleLast'],
+    owner: 'admin',
+    more: true,
+    lenses: ['timeline', 'accounting'],
+    key: 'fields.vestingRounding',
+  }),
+
+  // Exercise and sale: editor group 3. Turning the exercise off is provisional
+  // (open question 36): no sheet shows it, so it carries the exercise date's tags.
+  field({ path: 'plan.exercise.enabled', group: 'plan', control: 'toggle', lenses: EVERY_BAND, key: 'fields.exercisePlanned' }),
+  field({ path: 'plan.exercise.date', group: 'plan', control: 'date', lenses: EVERY_BAND, when: exercising, key: 'fields.exerciseDate' }),
+  field({ path: 'plan.exercise.shares', group: 'plan', control: 'number', lenses: ['timeline', 'tax', 'filings', 'accounting'], when: exercising, key: 'fields.sharesExercised' }),
+  field({ path: 'plan.exercise.fmv', group: 'plan', control: 'money', lenses: ['tax', 'accounting'], when: exercising, key: 'fields.fmvAtExercise' }),
+  field({
+    path: 'plan.exercise.method',
+    group: 'plan',
+    control: 'select',
+    options: ['cash', 'sellToCover', 'sameDaySale', 'netExercise'],
+    lenses: ['timeline', 'tax', 'filings', 'accounting'],
+    when: exercising,
+    key: 'fields.exerciseMethod',
+  }),
+  field({ path: 'plan.sale.enabled', group: 'plan', control: 'toggle', lenses: SALE_ROW, when: exercising, key: 'fields.sellShares' }),
+  field({ path: 'plan.sale.date', group: 'plan', control: 'date', lenses: SALE_ROW, when: selling, key: 'fields.saleDate' }),
+  field({ path: 'plan.sale.shares', group: 'plan', control: 'number', lenses: SALE_ROW, when: selling, key: 'fields.sharesSold' }),
+  field({ path: 'plan.sale.price', group: 'plan', control: 'money', lenses: SALE_ROW, when: selling, key: 'fields.salePrice' }),
+
+  // Holder and company: editor group 4. Country and company type aren't on
+  // sheet 11: tags from editor group 4.
+  field({ path: 'holder.type', group: 'holder', control: 'segment', options: ['employee', 'director', 'consultant'], lenses: ['tax'], key: 'fields.holderType' }),
+  field({ path: 'holder.country', group: 'holder', control: 'select', options: ['US'], lenses: ['tax'], key: 'fields.country' }),
+  field({ path: 'company.type', group: 'holder', control: 'segment', options: ['public', 'private'], later: ['private'], lenses: ['filings'], key: 'fields.companyType' }),
+];
+
+const BY_PATH = new Map(registry.map((entry) => [entry.path, entry]));
+
+/** The registry entry for a state path, or undefined. */
+export const fieldAt = (path) => BY_PATH.get(path);
+
+/** Whether a field shows for this state. */
+export const isShown = (entry, state) => (entry.when ? entry.when(state) : true);
+
+/** Whether the field can be edited in this view: admin-owned fields are read-only for participants. */
+export const isEditable = (entry, view) => entry.owner === 'both' || view === 'admin';
+
+/**
+ * Whether a value is one this field could hold. Typed fields accept any plain
+ * value, since a half-typed number stays in state for stage 2 to report.
+ * Choices must be an option that isn't "later"; toggles must be true or false.
+ */
+export function acceptsValue(entry, value) {
+  if (entry.control === 'toggle') return typeof value === 'boolean';
+  if (entry.options) return entry.options.includes(value) && !(entry.later ?? []).includes(value);
+  if (entry.nullable && value === null) return true;
+  return value === null || ['string', 'number', 'boolean'].includes(typeof value);
+}
+
+/** Resolves a limit that names a helper: the number, or null when it isn't known yet. */
+export function resolveLimit(limit, state, results) {
+  if (typeof limit === 'number' || limit === undefined) return limit ?? null;
+  return helpers[limit](state, results);
+}

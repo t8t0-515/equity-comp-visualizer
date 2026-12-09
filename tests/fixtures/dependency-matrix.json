@@ -1,0 +1,31 @@
+{
+  "_about": "Lens tags for each setting, transcribed from How It Works sheet 11 (the dependency matrix). The 'Events and vesting' column is the 'timeline' tag. Settings sheet 11 doesn't name take their tags from the Settings editor group sheets, as noted in source. tests/fields/registry.test.js checks every registry entry against this file.",
+  "rows": [
+    { "setting": "Grant date", "source": "sheet 11", "paths": ["grant.date"], "lenses": ["timeline", "tax", "filings", "accounting", "whatIf"] },
+    { "setting": "Options granted", "source": "sheet 11", "paths": ["grant.options"], "lenses": ["timeline", "filings", "accounting", "whatIf"] },
+    { "setting": "Exercise price", "source": "sheet 11", "paths": ["grant.strike"], "lenses": ["tax", "accounting", "whatIf"] },
+    { "setting": "FMV at grant", "source": "sheet 11", "paths": ["grant.fmvAtGrant"], "lenses": ["accounting"] },
+    { "setting": "Term", "source": "sheet 11", "paths": ["grant.termYears"], "lenses": ["timeline", "accounting", "whatIf"] },
+    {
+      "setting": "Vesting schedule and start",
+      "source": "sheet 11",
+      "paths": ["vesting.schedule", "vesting.start", "vesting.lengthMonths", "vesting.cliffMonths", "vesting.cliffPercent", "vesting.frequency"],
+      "lenses": ["timeline", "accounting", "whatIf"]
+    },
+    { "setting": "Rounding", "source": "Settings editor groups, sheet 2", "paths": ["vesting.rounding"], "lenses": ["timeline", "accounting"] },
+    { "setting": "Exercise date", "source": "sheet 11", "paths": ["plan.exercise.date"], "lenses": ["timeline", "tax", "filings", "accounting", "whatIf"] },
+    { "setting": "Plan an exercise", "source": "provisional, open question 36: no sheet shows it; follows the exercise date", "paths": ["plan.exercise.enabled"], "lenses": ["timeline", "tax", "filings", "accounting", "whatIf"] },
+    { "setting": "Shares exercised", "source": "sheet 11", "paths": ["plan.exercise.shares"], "lenses": ["timeline", "tax", "filings", "accounting"] },
+    { "setting": "FMV at exercise", "source": "sheet 11", "paths": ["plan.exercise.fmv"], "lenses": ["tax", "accounting"] },
+    { "setting": "Exercise method", "source": "sheet 11", "paths": ["plan.exercise.method"], "lenses": ["timeline", "tax", "filings", "accounting"] },
+    {
+      "setting": "Sale date, shares, price",
+      "source": "sheet 11; Settings editor groups sheet 3 agrees for the toggle, date and shares, and tags the price Tax and Filings only (open question 38)",
+      "paths": ["plan.sale.enabled", "plan.sale.date", "plan.sale.shares", "plan.sale.price"],
+      "lenses": ["timeline", "tax", "filings", "whatIf"]
+    },
+    { "setting": "Holder type", "source": "sheet 11", "paths": ["holder.type"], "lenses": ["tax"] },
+    { "setting": "Country", "source": "Settings editor groups, sheet 4", "paths": ["holder.country"], "lenses": ["tax"] },
+    { "setting": "Company type", "source": "Settings editor groups, sheet 4", "paths": ["company.type"], "lenses": ["filings"] }
+  ]
+}

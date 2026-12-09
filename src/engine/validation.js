@@ -4,24 +4,35 @@
 // (open question 18, recommended reading).
 
 import { isIsoDate } from '../lib/dates.js';
+import { heldOnSaleDate } from './limits.js';
 import { vestedOn } from './vesting.js';
 
 const CITE = 'Input limits (How It Works sheets 4 to 6)';
 
-// Limits from CLAUDE.md section 6. Each: [path, min, max, integer?]
-const RANGES = [
-  ['grant.options', 1, 10_000_000, true],
-  ['vesting.lengthMonths', 1, 120, true],
-  ['vesting.cliffMonths', 0, 24, true],
-  ['settings.accounting.forfeitureRate', 0, 0.5, false],
-  ['settings.accounting.volatility', 0.05, 1.5, false],
-  ['settings.accounting.riskFreeRate', 0, 0.1, false],
-  ['settings.accounting.dividendYield', 0, 0.1, false],
-  ['settings.tax.corporateRate', 0, 0.4, false],
-  ['settings.whatIf.acceleration.windowMonths', 3, 24, true],
-];
+// Limits by state path, from CLAUDE.md section 6. The field registry reads
+// them from here, so each limit is written once. min and max are inclusive and
+// above is exclusive. A max that is a name is a helper in limits.js; that
+// limit depends on the schedule and is checked in validatePlan.
+export const FIELD_LIMITS = {
+  'grant.options': { min: 1, max: 10_000_000, integer: true },
+  'grant.strike': { above: 0 },
+  'grant.fmvAtGrant': { above: 0 },
+  'vesting.lengthMonths': { min: 1, max: 120, integer: true },
+  'vesting.cliffMonths': { min: 0, max: 24, integer: true },
+  'plan.exercise.shares': { min: 1, max: 'vestedOnExerciseDate', integer: true },
+  'plan.exercise.fmv': { above: 0 },
+  'plan.sale.shares': { min: 1, max: 'heldOnSaleDate', integer: true },
+  'plan.sale.price': { above: 0 },
+  'settings.accounting.forfeitureRate': { min: 0, max: 0.5 },
+  'settings.accounting.volatility': { min: 0.05, max: 1.5 },
+  'settings.accounting.riskFreeRate': { min: 0, max: 0.1 },
+  'settings.accounting.dividendYield': { min: 0, max: 0.1 },
+  'settings.tax.corporateRate': { min: 0, max: 0.4 },
+  'settings.whatIf.acceleration.windowMonths': { min: 3, max: 24, integer: true },
+};
 
-const POSITIVE = ['grant.strike', 'grant.fmvAtGrant', 'plan.exercise.fmv', 'plan.sale.price'];
+const RANGES = Object.entries(FIELD_LIMITS).filter(([, l]) => typeof l.max === 'number');
+const POSITIVE = Object.keys(FIELD_LIMITS).filter((path) => 'above' in FIELD_LIMITS[path]);
 
 const get = (obj, path) => path.split('.').reduce((o, k) => (o == null ? undefined : o[k]), obj);
 
@@ -47,7 +58,7 @@ export function validateFields(state) {
 
   for (const [path, value] of datesInUse(state)) if (!isIsoDate(value)) errors.push(err('notADate', path));
 
-  for (const [path, min, max, integer] of RANGES) {
+  for (const [path, { min, max, integer }] of RANGES) {
     const v = get(state, path);
     if (typeof v !== 'number' || Number.isNaN(v)) errors.push(err('outOfRange', path, { min, max }));
     else if (integer && !Number.isInteger(v)) errors.push(err('wholeNumber', path));
@@ -61,12 +72,14 @@ export function validateFields(state) {
     const v = get(state, path);
     if (path.startsWith('plan.exercise') && !plan.exercise.enabled) continue;
     if (path.startsWith('plan.sale') && !plan.sale.enabled) continue;
-    if (!(typeof v === 'number' && v > 0)) errors.push(err('mustBePositive', path));
+    if (!(typeof v === 'number' && v > FIELD_LIMITS[path].above)) errors.push(err('mustBePositive', path));
   }
-  if (plan.exercise.enabled && (!Number.isInteger(plan.exercise.shares) || plan.exercise.shares < 1)) {
+  const exerciseMin = FIELD_LIMITS['plan.exercise.shares'].min;
+  if (plan.exercise.enabled && (!Number.isInteger(plan.exercise.shares) || plan.exercise.shares < exerciseMin)) {
     errors.push(err('wholeNumber', 'plan.exercise.shares'));
   }
-  if (plan.sale.enabled && (!Number.isInteger(plan.sale.shares) || plan.sale.shares < 1)) {
+  const saleMin = FIELD_LIMITS['plan.sale.shares'].min;
+  if (plan.sale.enabled && (!Number.isInteger(plan.sale.shares) || plan.sale.shares < saleMin)) {
     errors.push(err('wholeNumber', 'plan.sale.shares'));
   }
   return errors;
@@ -96,7 +109,7 @@ export function validatePlan(state, { schedule, expiration }) {
 
   const sale = plan.sale;
   if (sale.enabled) {
-    const held = ex.enabled ? ex.shares : 0;
+    const held = heldOnSaleDate(state);
     if (sale.shares > held) {
       errors.push(err('tooManySold', 'plan.sale.shares', { held, date: sale.date }, held > 0 ? { label: 'useHeld', change: { 'plan.sale.shares': held } } : null));
     }

@@ -7,7 +7,8 @@
 
 import { useEffect, useRef } from 'react';
 import { compute } from '../engine/compute.js';
-import { isEqual } from './changes.js';
+import { acceptsValue, registry } from '../fields/registry.js';
+import { getPath, isEqual } from './changes.js';
 import { defaults } from './defaults.js';
 import { migrate } from './migrations.js';
 import { isValidUi } from './ui.js';
@@ -96,6 +97,7 @@ export function decodeHash(hash) {
   if (!isPlainObject(linked.ui)) return unreadable;
   const state = { ...linked, ui: { ...linked.ui, selection: null } };
   if (!sameShape(state, defaults) || !isValidUi(state.ui)) return unreadable;
+  if (!registry.every((field) => acceptsValue(field, getPath(state, field.path)))) return unreadable;
 
   // Last check: the engine must be able to run on it. Bad values the reader
   // could type come back as input errors; anything that throws wasn't made here.

@@ -96,6 +96,12 @@ describe('links this version can\'t read', () => {
     expect(decodeHash(hashOf({ ...edited, ui: null })).notice).toBe('unreadable');
   });
 
+  it('resets a link with a choice no field offers', () => {
+    expect(decodeHash(hashOf(applyChanges(edited, { 'company.type': 'private' }))).notice).toBe('unreadable');
+    expect(decodeHash(hashOf(applyChanges(edited, { 'vesting.frequency': 'week' }))).notice).toBe('unreadable');
+    expect(decodeHash(hashOf(applyChanges(edited, { 'plan.sale.enabled': 'yes' }))).notice).toBe('unreadable');
+  });
+
   it('resets a link the engine can\'t run', () => {
     expect(decodeHash(hashOf({ ...edited, events: [null] })).notice).toBe('unreadable');
   });

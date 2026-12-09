@@ -259,6 +259,11 @@
     "linkCopied": "Link copied",
     "shareHelp": "The link carries every input, the view, the open lenses and any what-if events. Whoever opens it lands on this exact screen; nothing is saved on a server.",
     "changedSinceLink": "Changed since the shared link",
+    "linkNotice": {
+      "unknownVersion": "This link was made by a version of the tool this page doesn't know, so the example grant is shown instead.",
+      "unreadable": "This link couldn't be read, so the example grant is shown instead.",
+      "dismiss": "Dismiss"
+    },
     "reset": "Reset",
     "resetHelp": "Returns every input, lens and event to the example grant.",
     "undo": "Undo",
@@ -374,8 +379,14 @@
     "granted": "Granted {grantDate}",
     "vesting": "{length}, {cliff}, {period}",
     "vestingParts": {
-      "lengthYears": "{years} yrs",
-      "lengthMonths": "{months} mos",
+      "lengthYears": {
+        "one": "{years} yr",
+        "other": "{years} yrs"
+      },
+      "lengthMonths": {
+        "one": "{months} mo",
+        "other": "{months} mos"
+      },
       "cliffYear": "1-yr cliff",
       "cliffMonths": "{months}-mo cliff",
       "noCliff": "no cliff"
@@ -397,155 +408,20 @@
     },
     "whatIfPill": "What-if: {event} {date}",
     "accountingPill": "{standard} · {attribution} · {fairValue} fair value",
+    "standards": {
+      "usgaap": "US GAAP",
+      "ifrs2": "IFRS 2"
+    },
+    "attributions": {
+      "straight": "straight-line",
+      "graded": "graded"
+    },
     "fixPill": "{field} needs a fix",
     "edit": "Edit scenario"
   },
   "scenarioTab": {
     "tab": "Scenario",
     "settingsTab": "Lens settings",
-    "groups": {
-      "grant": {
-        "title": "Grant",
-        "fields": {
-          "grantDate": {
-            "label": "Grant date"
-          },
-          "optionsGranted": {
-            "label": "Options granted"
-          },
-          "exercisePrice": {
-            "label": "Exercise price"
-          },
-          "fmvAtGrant": {
-            "label": "FMV at grant"
-          },
-          "term": {
-            "label": "Term",
-            "options": {
-              "5": "5 years",
-              "7": "7 years",
-              "10": "10 years"
-            }
-          }
-        }
-      },
-      "vesting": {
-        "title": "Vesting",
-        "fields": {
-          "schedule": {
-            "label": "Schedule",
-            "options": {
-              "cliffThenPeriodic": "Cliff then periodic",
-              "periodic": "Periodic, no cliff",
-              "allAtOnce": "All at once"
-            }
-          },
-          "vestingStart": {
-            "label": "Vesting start",
-            "hint": "The grant date, or an earlier start such as a hire date"
-          },
-          "length": {
-            "label": "Length",
-            "unit": "months"
-          },
-          "cliff": {
-            "label": "Cliff",
-            "unit": "months",
-            "percentHint": "Follows the length unless you type a percent"
-          },
-          "frequency": {
-            "label": "After the cliff",
-            "options": {
-              "month": "Monthly",
-              "quarter": "Quarterly",
-              "year": "Yearly"
-            },
-            "adverb": {
-              "month": "monthly",
-              "quarter": "quarterly",
-              "year": "yearly"
-            },
-            "unit": {
-              "month": "month",
-              "quarter": "quarter",
-              "year": "year"
-            }
-          },
-          "rounding": {
-            "label": "Rounding",
-            "options": {
-              "cumulativeFloor": "Cumulative floor",
-              "roundEachSettleLast": "Round each vest, settle the rest at the end"
-            }
-          }
-        }
-      },
-      "plan": {
-        "title": "Exercise and sale",
-        "fields": {
-          "exerciseDate": {
-            "label": "Exercise date"
-          },
-          "sharesExercised": {
-            "label": "Shares exercised"
-          },
-          "fmvAtExercise": {
-            "label": "FMV at exercise"
-          },
-          "exerciseMethod": {
-            "label": "Method",
-            "options": {
-              "cash": "Cash",
-              "sellToCover": "Sell-to-cover",
-              "sameDaySale": "Same-day sale",
-              "netExercise": "Net exercise"
-            }
-          },
-          "sellShares": {
-            "label": "Sell the shares",
-            "hintOff": "Off keeps the shares"
-          },
-          "saleDate": {
-            "label": "Sale date"
-          },
-          "sharesSold": {
-            "label": "Shares sold"
-          },
-          "salePrice": {
-            "label": "Sale price"
-          }
-        },
-        "noExercisePrompt": "Nothing is taxed until you exercise.",
-        "planExercise": "+ Plan an exercise"
-      },
-      "holder": {
-        "title": "Holder and company",
-        "fields": {
-          "holderType": {
-            "label": "Holder type",
-            "options": {
-              "employee": "Employee",
-              "director": "Non-employee director",
-              "consultant": "Consultant"
-            }
-          },
-          "country": {
-            "label": "Country",
-            "options": {
-              "US": "United States"
-            },
-            "otherNotModeled": "Other countries aren't modeled yet."
-          },
-          "companyType": {
-            "label": "Company type",
-            "options": {
-              "public": "Public",
-              "private": "Private · coming later"
-            }
-          }
-        }
-      }
-    },
     "errors": {
       "tooManyExercised": {
         "message": "Only {vested} are vested on {date}.",
@@ -588,6 +464,215 @@
       }
     },
     "lastValidNote": "The rest of the screen keeps the last valid result, dimmed, until this is fixed."
+  },
+  "fields": {
+    "grantDate": {
+      "label": "Grant date",
+      "hint": "Every date follows from this one"
+    },
+    "optionsGranted": {
+      "label": "Options granted",
+      "hint": "{min} to {max}"
+    },
+    "exercisePrice": {
+      "label": "Exercise price",
+      "hint": "Per share"
+    },
+    "fmvAtGrant": {
+      "label": "FMV at grant",
+      "hint": "Above the exercise price means a discounted option"
+    },
+    "term": {
+      "label": "Term",
+      "hint": "How long the options can be exercised",
+      "options": {
+        "5": "5 years",
+        "7": "7 years",
+        "10": "10 years"
+      }
+    },
+    "vestingSchedule": {
+      "label": "Schedule",
+      "hint": "The shape of vesting",
+      "options": {
+        "cliffThenPeriodic": "Cliff then periodic",
+        "periodic": "Periodic, no cliff",
+        "allAtOnce": "All at once"
+      }
+    },
+    "vestingLength": {
+      "label": "Length",
+      "hint": "{min} to {max} months",
+      "unit": "months"
+    },
+    "cliffMonths": {
+      "label": "Cliff",
+      "hint": "{min} to {max} months",
+      "unit": "months"
+    },
+    "cliffPercent": {
+      "label": "Vests at the cliff",
+      "hint": "Follows the length unless you type a percent",
+      "followsLength": "follows the length"
+    },
+    "vestingFrequency": {
+      "label": "After the cliff",
+      "hint": "How often the rest vests",
+      "options": {
+        "month": "Monthly",
+        "quarter": "Quarterly",
+        "year": "Yearly"
+      },
+      "adverb": {
+        "month": "monthly",
+        "quarter": "quarterly",
+        "year": "yearly"
+      },
+      "unit": {
+        "month": "month",
+        "quarter": "quarter",
+        "year": "year"
+      }
+    },
+    "vestingStart": {
+      "label": "Vesting start",
+      "hint": "An earlier start, such as a hire date",
+      "followsGrant": "Grant date"
+    },
+    "vestingRounding": {
+      "label": "Rounding",
+      "hint": "Who gets the odd share",
+      "options": {
+        "cumulativeFloor": "Cumulative floor",
+        "roundEachSettleLast": "Round each vest, settle the rest at the end"
+      }
+    },
+    "exercisePlanned": {
+      "label": "Plan an exercise",
+      "hintOff": "Nothing is taxed until you exercise."
+    },
+    "exerciseDate": {
+      "label": "Exercise date",
+      "hint": "{vested} options vested by then"
+    },
+    "sharesExercised": {
+      "label": "Shares exercised",
+      "hint": "Up to {vested}"
+    },
+    "fmvAtExercise": {
+      "label": "FMV at exercise",
+      "hint": "Sets the spread: FMV minus {strike}"
+    },
+    "exerciseMethod": {
+      "label": "Method",
+      "hint": "How the exercise is paid for",
+      "options": {
+        "cash": "Cash",
+        "sellToCover": "Sell-to-cover",
+        "sameDaySale": "Same-day sale",
+        "netExercise": "Net exercise"
+      }
+    },
+    "sellShares": {
+      "label": "Sell the shares",
+      "hintOff": "Off keeps the shares"
+    },
+    "saleDate": {
+      "label": "Sale date",
+      "hint": "Long-term from {longTermDate}"
+    },
+    "sharesSold": {
+      "label": "Shares sold",
+      "hint": "Up to the {held} exercised"
+    },
+    "salePrice": {
+      "label": "Sale price",
+      "hint": "Per share"
+    },
+    "holderType": {
+      "label": "Holder type",
+      "hint": "Decides W-2 or 1099-NEC",
+      "options": {
+        "employee": "Employee",
+        "director": "Non-employee director",
+        "consultant": "Consultant"
+      },
+      "short": {
+        "employee": "Employee",
+        "director": "Director",
+        "consultant": "Consultant"
+      }
+    },
+    "country": {
+      "label": "Country",
+      "hint": "Other countries aren't modeled yet.",
+      "options": {
+        "US": "United States"
+      }
+    },
+    "companyType": {
+      "label": "Company type",
+      "hint": "Private comes later",
+      "options": {
+        "public": "Public",
+        "private": "Private · coming later"
+      },
+      "short": {
+        "public": "Public",
+        "private": "Private · later"
+      }
+    }
+  },
+  "editor": {
+    "title": "Edit scenario",
+    "groups": {
+      "grant": {
+        "name": "Grant",
+        "description": "What was granted, at what price, and for how long."
+      },
+      "vest": {
+        "name": "Vesting",
+        "description": "When the options become exercisable."
+      },
+      "plan": {
+        "name": "Exercise and sale",
+        "description": "When you buy the shares and when you sell them. These settings move more bands than any others.",
+        "sections": {
+          "exercise": "Exercise",
+          "sale": "Sale"
+        }
+      },
+      "holder": {
+        "name": "Holder and company",
+        "description": "Who holds the grant, and the company that granted it.",
+        "sections": {
+          "holder": "Holder",
+          "company": "Company"
+        }
+      },
+      "tax": {
+        "name": "Tax"
+      },
+      "fil": {
+        "name": "Filings"
+      },
+      "acct": {
+        "name": "Accounting"
+      },
+      "wi": {
+        "name": "What-if and plan terms"
+      }
+    },
+    "more": {
+      "label": "More",
+      "note": "rarely changed",
+      "show": "Show",
+      "hide": "Hide"
+    },
+    "toggle": {
+      "on": "On",
+      "off": "Off"
+    }
   },
   "lensSettings": {
     "drivesThis": "drives this chip",

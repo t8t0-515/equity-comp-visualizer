@@ -1,0 +1,24 @@
+// Limits that depend on the scenario (CLAUDE.md section 4). FIELD_LIMITS in
+// validation.js and the field registry name these helpers; stage 2 enforces
+// the same rules, and the Settings editor shows them as hints ("Up to 2,083").
+
+import { vestedOn } from './vesting.js';
+
+/**
+ * Options vested on the exercise date: the most that can be exercised. Read
+ * from a run's schedule, so it's null when that run stopped before building
+ * one (an input error) or when no exercise is planned.
+ */
+export function vestedOnExerciseDate(state, results) {
+  if (!state.plan.exercise.enabled || !results?.schedule) return null;
+  return vestedOn(results.schedule, state.plan.exercise.date);
+}
+
+/**
+ * Shares held on the sale date: every share exercised, since nothing is sold
+ * or withheld at exercise yet (CLAUDE.md 7.11.1). Sell-to-cover and net
+ * exercise will make it fewer once 7.10.1 is settled.
+ */
+export function heldOnSaleDate(state) {
+  return state.plan.exercise.enabled ? state.plan.exercise.shares : 0;
+}
