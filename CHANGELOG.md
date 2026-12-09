@@ -2,7 +2,7 @@
 
 ## Milestone 2: interface (in progress, Dec 9, 2026)
 
-The screen from Participant vs Admin screen 2, without the lens bands. Changing a Scenario field moves the timeline, and a copied link restores the scenario in a new tab. `npm test`: 618 passed.
+The screen from Participant vs Admin screen 2, without the lens bands. Changing a Scenario field moves the timeline, and a copied link restores the scenario in a new tab. `npm test`: 622 passed.
 
 - **State** (`state/`):
   - One store with Undo. Each change to the scenario is one step, and one visit to a field is one step however many keys are typed.
@@ -32,9 +32,9 @@ The screen from Participant vs Admin screen 2, without the lens bands. Changing 
 
 ### Differences from the wireframes
 
-- **Prices in the strip** show cents ($25.00, $32.00), per CLAUDE.md 7.1.2. Sheet 19 shows $25 and $32 (open question 44).
-- **The holder phrase** is outlined as a whole. Sheets 19B and 19E outline only the holder part (open question 40).
-- **The settings panel** opens on the Scenario tab. The wireframes open on Lens settings, whose fields arrive with each lens (open question 36).
+- **Prices in the strip** show cents ($25.00, $32.00), per CLAUDE.md 7.1.2. Sheet 19 shows $25 and $32 (open question 44, settled: cents stay).
+- **The holder phrase** is outlined as a whole. Sheets 19B and 19E outline only the holder part. The split comes in the design pass (open question 40).
+- **The settings panel** opens on the Scenario tab. The wireframes open on Lens settings, whose fields arrive with each lens. It switches in milestone 3 (open question 36).
 - **The focus in the band count** is named whenever two or more bands are open. Sheets 20C and 20E leave it out (open question 37).
 - **Not built until their milestone:**
   - The conflict banner, red counts and red markers (milestone 4). The default blackout conflict is computed but not shown yet.
@@ -46,20 +46,22 @@ The screen from Participant vs Admin screen 2, without the lens bands. Changing 
 - **Layout left to the design pass** (milestone 8):
   - Fields sit one per row. Sheet 18F pairs FMV at exercise with Method.
   - Timeline labels that would collide move to a second line.
-- **Where the tabs fold:** below 1,160px, not at about 1,100px, because with Reset showing the full header needs about 1,130px. While "Changed since the shared link" shows, they fold below 1,360px; sheet 17E shows that state only at full width.
+- **Where the tabs fold** (CLAUDE.md 7.8.10): below 1,160px, not at about 1,100px, because with Reset showing the full header needs about 1,130px. While "Changed since the shared link" shows, they fold below 1,360px; sheet 17E shows that state only at full width.
 - **Not in the wireframes:**
   - Under the first field with an error, the panel repeats `scenarioTab.lastValidNote`.
   - Ctrl+Z undoes the last change outside a text field (open question 41).
+
+### Settled with Alex, Dec 9, 2026
+
+- The sale follows the exercise (`plan.sale.allExercised`), merged into this branch.
+- The CLAUDE.md additions: 7.11.1 (no exercise means no sale; a same-day sale sells on the exercise date at the FMV at exercise), 7.11.5 (Undo steps and typing) and 7.8.10 (where the header folds).
+- Open questions 33 to 48 as recommended, except 41 (where Undo lives), which stays open. Built now: 38, 39, 42, 45 and 46. Recorded for later milestones: 36 (milestone 3), 40 and 43 (milestone 8).
+- CLAUDE.md section 5 lists every file the build added (question 34).
 
 ### Provisional choices to review
 
 - **The axis** runs from the grant's month (or an earlier vesting start) to six months past the last dated item, by month. The expiration sits at the right end with an arrow when it falls later. With the defaults that's Jan 2026 – Jun 2030, as on screen 2.
 - **"Changed since the shared link"** counts changes Undo tracks, not the view, lenses or focus.
-- **CLAUDE.md 7.11.5** (new) records the Undo and typing rules the store already follows.
-- **Files beyond the section 5 list:**
-  - `fields/controls.js` and `state/ui.js`.
-  - The pure helpers beside their components: `GrantStrip/phrases.js`, `SettingsPanel/fieldText.js` and `Timeline/model.js`.
-  - See open question 34.
 
 ### Still to do in milestone 2
 
