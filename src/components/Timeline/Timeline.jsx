@@ -1,0 +1,151 @@
+// Timeline (How It Works sheet 22): the date axis, the events row and the
+// vesting row. Filled dots are events and hollow dots milestones (CLAUDE.md
+// 7.8.4). The expiration sits at the right end; when it falls past the axis,
+// an arrow says it's later.
+
+import { useLayoutEffect, useRef, useState } from 'react';
+import { forView } from '../../lib/text.js';
+import { makeScale, stackLabels, timelineModel, toUtc } from './model.js';
+
+// A width to lay out with before the track is measured (and on the server).
+const FALLBACK_WIDTH = 880;
+// Roughly the width of one character of a 12px label, for the overlap check.
+const CHAR_WIDTH = 6.8;
+const LABEL_ROW = 34;
+
+function useTrackWidth() {
+  const ref = useRef(null);
+  const [width, setWidth] = useState(FALLBACK_WIDTH);
+  useLayoutEffect(() => {
+    const track = ref.current;
+    if (!track || typeof ResizeObserver === 'undefined') return undefined;
+    const measure = () => setWidth(track.getBoundingClientRect().width || FALLBACK_WIDTH);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(track);
+    return () => observer.disconnect();
+  }, []);
+  return [ref, width];
+}
+
+const labelWidth = (mark) => Math.max(mark.name.length, mark.dateText.length) * CHAR_WIDTH + 8;
+
+// Where each label goes: centered on its date, kept inside the track, and
+// lifted to a second line when it would run into the one before.
+function placeLabels(marks, width) {
+  const placed = marks.map((mark) => {
+    const w = labelWidth(mark);
+    const center = Math.min(Math.max(mark.x, w / 2), width - w / 2);
+    return { ...mark, w, center };
+  });
+  const rows = stackLabels(placed.map((m) => ({ x: m.center, width: m.w })));
+  return placed.map((m, i) => ({ ...m, row: rows[i] }));
+}
+
+export function Timeline({ view, shown, dimmed }) {
+  const { t } = forView(view);
+  const [trackRef, width] = useTrackWidth();
+  const model = shown ? timelineModel(shown.state, shown.results, view) : null;
+  const x = model ? makeScale(model.domain, width) : null;
+  const at = (date) => Math.round(x(toUtc(date)));
+
+  let labels = [];
+  let rowsUsed = 1;
+  if (model) {
+    const marks = model.events.map((e) => ({ ...e, x: at(e.date) }));
+    if (model.expiry) {
+      const { expiry } = model;
+      marks.push({ id: 'expires', kind: 'event', name: expiry.name, dateText: expiry.dateText, x: expiry.past ? width : at(expiry.date), past: expiry.past });
+    }
+    labels = placeLabels(marks, width);
+    rowsUsed = Math.max(...labels.map((l) => l.row)) + 1;
+  }
+  const spineTop = rowsUsed * LABEL_ROW + 14;
+
+  return (
+    <section className={`card timeline${dimmed ? ' dimmed' : ''}`} aria-label={t('timeline.title')}>
+      <div className="timeline-head">
+        <h2>{t('timeline.title')}</h2>
+        {model && <span className="range">{model.range}</span>}
+      </div>
+      <div className="timeline-grid">
+        <div />
+        <div className="track axis" ref={trackRef} aria-hidden="true">
+          {model?.years.map((y) => (
+            <span key={y.year} className="axis-tick" style={{ left: at(y.date) }}>
+              {y.year}
+            </span>
+          ))}
+        </div>
+
+        {model && (
+          <>
+            <div className="row-label">{t('timeline.rows.events')}</div>
+            <div className="track events-row" style={{ height: spineTop + 22 }}>
+              <div className="spine" style={{ top: spineTop - 1 }} aria-hidden="true" />
+              <ol className="event-list">
+                {labels.map((mark) => (
+                  <li
+                    key={mark.id}
+                    className={`event-label${mark.past ? ' past' : ''}`}
+                    style={{ left: mark.center - mark.w / 2, width: mark.w, top: (rowsUsed - 1 - mark.row) * LABEL_ROW + 4 }}
+                  >
+                    <span className="name">
+                      {mark.name}
+                      {mark.past && <span aria-hidden="true"> →</span>}
+                    </span>
+                    <span className="date">{mark.dateText}</span>
+                  </li>
+                ))}
+              </ol>
+              {labels
+                .filter((mark) => !mark.past)
+                .map((mark) => (
+                  <span
+                    key={mark.id}
+                    className={`dot${mark.kind === 'milestone' ? ' milestone' : ''}`}
+                    style={{ left: mark.x, top: spineTop }}
+                    aria-hidden="true"
+                  />
+                ))}
+            </div>
+
+            <div className="row-label">
+              {t('timeline.rows.vesting')}
+              {model.vesting.summary && <span className="sr-only">{model.vesting.summary}</span>}
+            </div>
+            <div className="track vesting-row" aria-hidden="true">
+              <VestingRow vesting={model.vesting} at={at} />
+            </div>
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function VestingRow({ vesting, at }) {
+  if (vesting.status !== 'ok') {
+    const left = at(vesting.start);
+    return (
+      <>
+        <span className="vest-bar unvested" style={{ left, width: at(vesting.end) - left }} />
+        <span className="vest-note" style={{ left }}>
+          {vesting.label}
+        </span>
+      </>
+    );
+  }
+  const start = at(vesting.start);
+  const first = at(vesting.firstVest);
+  const last = at(vesting.lastVest);
+  return (
+    <>
+      <span className="vest-bar unvested" style={{ left: start, width: Math.max(first - start, 0) }} />
+      <span className="vest-bar" style={{ left: first, width: Math.max(last - first, 0) }} />
+      {vesting.vests.map((vest) => (
+        <span key={vest.date} className={`vest-tick${vest.cliff ? ' cliff' : ''}`} style={{ left: at(vest.date) }} />
+      ))}
+    </>
+  );
+}
