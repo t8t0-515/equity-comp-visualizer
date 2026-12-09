@@ -1,5 +1,6 @@
 // The default example (CLAUDE.md section 6). Every number on the wireframes
-// comes from it. Any change to this shape bumps STATE_VERSION and adds a migration.
+// comes from it. Any change to this shape bumps STATE_VERSION and adds a
+// migration, except before the first deploy: version 1 is fixed then.
 
 export const STATE_VERSION = 1;
 
@@ -63,5 +64,6 @@ export const defaults = {
     },
   },
   events: [], // e.g. { id: 'e1', type: 'termination', date: '2027-10-01', reason: 'withoutCause' }
-  ui: { view: 'participant', lenses: ['tax'], focus: 'tax', selection: null },
+  // dismissed: warnings the reader chose to keep, as '{id}:{values as JSON}' (CLAUDE.md 7.11.2).
+  ui: { view: 'participant', lenses: ['tax'], focus: 'tax', selection: null, dismissed: [] },
 };
