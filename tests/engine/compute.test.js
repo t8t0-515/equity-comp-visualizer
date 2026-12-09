@@ -63,7 +63,34 @@ describe('stage 2: input errors stop the pipeline and show no numbers', () => {
 
   it('flags a sale before the exercise and selling more than held', () => {
     expect(only(run({ 'plan.sale.date': '2028-01-01' }))).toEqual(['saleBeforeExercise']);
-    expect(only(run({ 'plan.sale.shares': 2001 }))).toEqual(['tooManySold']);
+    expect(only(run({ 'plan.sale.allExercised': false, 'plan.sale.shares': 2001 }))).toEqual(['tooManySold']);
+  });
+
+  it('flags a date that isn\'t a full calendar date, in any date field', () => {
+    for (const [path, value] of [
+      ['grant.date', ''],
+      ['vesting.start', '2026-02-30'],
+      ['plan.exercise.date', 'Mar 2'],
+      ['plan.sale.date', '2029-4-10'],
+    ]) {
+      const r = run({ [path]: value });
+      expect(only(r)).toEqual(['notADate']);
+      expect(r.findings[0].items).toEqual([path]);
+    }
+    expect(only(run({}, [{ id: 'e1', type: 'termination', date: '', reason: 'withoutCause' }]))).toEqual(['notADate']);
+  });
+
+  it('skips the date checks for an exercise or sale that is off', () => {
+    expect(run({ 'plan.sale.enabled': false, 'plan.sale.date': '' }).status).toBe('ok');
+    expect(run({ 'vesting.start': null }).status).toBe('ok');
+  });
+
+  it('treats the sale as off while no exercise is planned, keeping its settings', () => {
+    // The Scenario tab hides the sale then, so nothing may be reported on it.
+    expect(run({ 'plan.exercise.enabled': false }).status).toBe('ok');
+    expect(run({ 'plan.exercise.enabled': false, 'plan.sale.shares': 'abc', 'plan.sale.date': '' }).status).toBe('ok');
+    const r = run({ 'plan.exercise.enabled': false });
+    expect(r.tx.sale).toBeNull();
   });
 
   it('checks the section 6 limits', () => {
@@ -71,6 +98,37 @@ describe('stage 2: input errors stop the pipeline and show no numbers', () => {
     expect(only(run({ 'grant.options': 4000.5 }))).toContain('wholeNumber');
     expect(only(run({ 'settings.accounting.volatility': 2 }))).toEqual(['outOfRange']);
     expect(only(run({ 'grant.strike': 0 }))).toEqual(['mustBePositive']);
+  });
+});
+
+describe('the sale follows the exercise (CLAUDE.md 7.11.1)', () => {
+  it('sells every share exercised by default, and never stores the number', () => {
+    const state = applyChanges(defaults, { 'plan.exercise.shares': 1500 });
+    const r = compute(state);
+    expect(r.status).toBe('ok');
+    expect(r.tx.sale).toMatchObject({ shares: 1500, value: 48000 });
+    expect(state.plan.sale.shares).toBe(2000);
+  });
+
+  it("uses the reader's own number once it's off, and checks it only then", () => {
+    expect(run({ 'plan.sale.allExercised': false, 'plan.sale.shares': 1200 }).tx.sale.shares).toBe(1200);
+    expect(run({ 'plan.sale.shares': 2001 }).status).toBe('ok');
+    expect(run({ 'plan.sale.shares': 'abc' }).status).toBe('ok');
+    expect(ids(run({ 'plan.sale.allExercised': false, 'plan.sale.shares': 'abc' }), 'inputError')).toEqual(['wholeNumber']);
+  });
+
+  it('is forced on by a same-day sale, leaving the setting as it was', () => {
+    const state = applyChanges(defaults, {
+      'plan.exercise.method': 'sameDaySale',
+      'plan.sale.date': '2028-03-02',
+      'plan.sale.price': 25,
+      'plan.sale.allExercised': false,
+      'plan.sale.shares': 5000,
+    });
+    const r = compute(state);
+    expect(r.status).toBe('ok');
+    expect(r.tx.sale).toMatchObject({ shares: 2000, value: 50000 });
+    expect(state.plan.sale.allExercised).toBe(false);
   });
 });
 

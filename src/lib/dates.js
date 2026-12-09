@@ -8,6 +8,13 @@ export function toIsoDate(date) {
   return format(date, 'yyyy-MM-dd');
 }
 
+/** True for a real calendar date written 'YYYY-MM-DD': '2028-02-29' yes, '2027-02-29' no. */
+export function isIsoDate(x) {
+  if (typeof x !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(x)) return false;
+  const date = parseISO(x);
+  return !Number.isNaN(date.getTime()) && toIsoDate(date) === x;
+}
+
 export function addCalendarDays(isoDate, n) {
   return toIsoDate(addDays(parseISO(isoDate), n));
 }

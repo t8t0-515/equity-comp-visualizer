@@ -9,6 +9,17 @@ export function expirationDate(grant) {
   return addCalendarYears(grant.date, grant.termYears);
 }
 
+/**
+ * The share of the grant the cliff vests when no percent is typed: the cliff
+ * as a share of the length (CLAUDE.md 7.3.2), 12 of 48 months = 25%. Null
+ * when either isn't a usable number yet.
+ */
+export function cliffPercentFromLength(state) {
+  const { cliffMonths, lengthMonths } = state.vesting;
+  if (!Number.isFinite(cliffMonths) || !Number.isFinite(lengthMonths) || lengthMonths <= 0) return null;
+  return cliffMonths / lengthMonths;
+}
+
 /** The vesting start: the grant date unless an earlier start is set. */
 export function vestingStart(state) {
   return state.vesting.start ?? state.grant.date;

@@ -1,6 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { addBusinessDays, addCalendarDays, onOrNextBusinessDay } from '../../src/lib/dates.js';
+import { addBusinessDays, addCalendarDays, isIsoDate, onOrNextBusinessDay } from '../../src/lib/dates.js';
 import { isFederalHoliday } from '../../src/rules/holidays.js';
+
+describe('isIsoDate (CLAUDE.md 7.2.1)', () => {
+  it('accepts real calendar dates written YYYY-MM-DD', () => {
+    expect(isIsoDate('2026-01-15')).toBe(true);
+    expect(isIsoDate('2028-02-29')).toBe(true);
+  });
+
+  it('refuses anything else', () => {
+    for (const x of ['2027-02-29', '2026-13-01', '2026-1-15', 'Mar 2, 2028', '', null, undefined, 20260115]) {
+      expect(isIsoDate(x)).toBe(false);
+    }
+  });
+});
 
 describe('addCalendarDays (CLAUDE.md 7.2.2)', () => {
   it('adds calendar days', () => {

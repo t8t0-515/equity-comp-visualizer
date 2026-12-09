@@ -5,6 +5,7 @@
 // status: 'ok' | 'inputError' | 'notModeled'. With inputError, only the
 // findings come back: a wrong number does more harm than a missing one.
 
+import { isIsoDate } from '../lib/dates.js';
 import { cents, dollars } from '../lib/money.js';
 import { isFederalHoliday } from '../rules/holidays.js';
 import {
@@ -26,6 +27,7 @@ import {
   makeInsiderOn,
 } from './filings.js';
 import { checkInvariants } from './invariants.js';
+import { sharesSold } from './limits.js';
 import { applyLocks } from './locks.js';
 import { rulesForYear, yearOf } from './reference.js';
 import { cashAndNet, exerciseTax, filingEstimate, formDueDate, saleTax, stateTaxLine } from './tax.js';
@@ -61,7 +63,8 @@ export function compute(state) {
     ...state.events.map((e) => [e.id, e.date]),
   ];
   const reference = { projected: [], notLoaded: [] };
-  for (const [item, date] of datesUsed) {
+  // A date that isn't a real calendar date is an input error in stage 2.
+  for (const [item, date] of datesUsed.filter(([, d]) => isIsoDate(d))) {
     const r = rulesForYear(yearOf(date));
     if (r.status !== 'ok') reference.notLoaded.push({ item, date, year: r.year });
     else if (r.projectedFrom) reference.projected.push({ item, date, year: r.year, projectedFrom: r.projectedFrom });
@@ -88,9 +91,11 @@ export function compute(state) {
 
   // ── Stage 4: baseline ─────────────────────────────────────────────────
   const ex = plan.exercise.enabled ? { ...plan.exercise } : null;
+  // Shares sold follow the exercise unless the reader turned that off (7.11.1).
   // The unrounded value (to the cent) is compared with the Form 144 thresholds;
   // rounding is for display only (CLAUDE.md 7.2.11).
-  const sale = ex && plan.sale.enabled ? { ...plan.sale, value: cents(plan.sale.shares * plan.sale.price) } : null;
+  const soldShares = sharesSold(state);
+  const sale = ex && plan.sale.enabled ? { ...plan.sale, shares: soldShares, value: cents(soldShares * plan.sale.price) } : null;
   const tx = {
     grant: { date: working.grant.date },
     exercise: ex,

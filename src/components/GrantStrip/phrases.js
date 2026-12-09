@@ -1,0 +1,139 @@
+// The grant strip's words (How It Works sheet 19): one line that states the
+// whole scenario, so a screenshot never loses its assumptions. The order is
+// fixed: the grant, its terms, the plan, then who holds it. A part is
+// "changed" when a setting it states differs from the default example, and the
+// strip outlines it.
+//
+// Pure: state and results in, phrases out. The component only lays them out.
+
+import { addCalendarMonths } from '../../lib/dates.js';
+import { forView } from '../../lib/text.js';
+import { heldOnSaleDate, sharesSold } from '../../engine/limits.js';
+import { vestingStart } from '../../engine/vesting.js';
+import { getPath, isEqual } from '../../state/changes.js';
+import { defaults } from '../../state/defaults.js';
+import { fieldAt } from '../../fields/registry.js';
+
+// The settings each part states. Term and FMV at grant have no words in the
+// strip (sheet 19A), so a change to them outlines the grant part.
+const GRANT = ['grant.options', 'grant.strike', 'grant.fmvAtGrant', 'grant.termYears'];
+const GRANTED = ['grant.date'];
+const VESTING = ['vesting'];
+const EXERCISE = ['plan.exercise'];
+const SALE = ['plan.sale'];
+const HOLDER = ['holder', 'company', 'settings.filings.section16', 'settings.filings.affiliate'];
+
+const differs = (state, paths) => paths.some((path) => !isEqual(getPath(state, path), getPath(defaults, path)));
+
+function vestingPhrase(state, results, { t, tf }) {
+  const v = state.vesting;
+  if (v.schedule === 'allAtOnce') {
+    const date = results?.schedule?.tranches?.[0]?.date ?? addCalendarMonths(vestingStart(state), v.lengthMonths);
+    return tf('grantStrip.allAtOnce', { date });
+  }
+  const years = v.lengthMonths / 12;
+  const length = Number.isInteger(years)
+    ? tf('grantStrip.vestingParts.lengthYears', { years, count: years })
+    : tf('grantStrip.vestingParts.lengthMonths', { months: v.lengthMonths, count: v.lengthMonths });
+  let cliff;
+  if (v.schedule === 'periodic' || v.cliffMonths === 0) cliff = t('grantStrip.vestingParts.noCliff');
+  else if (v.cliffMonths === 12) cliff = t('grantStrip.vestingParts.cliffYear');
+  else cliff = tf('grantStrip.vestingParts.cliffMonths', { months: v.cliffMonths });
+  const period = t(`fields.vestingFrequency.adverb.${v.frequency}`);
+  return t('grantStrip.vesting', { length, cliff, period });
+}
+
+function holderPhrase(state, { t }) {
+  const { type } = state.holder;
+  if (type === 'director') return t('grantStrip.holder.director');
+  if (type === 'consultant') return t('grantStrip.holder.consultant');
+  const { section16, affiliate } = state.settings.filings;
+  if (section16 && affiliate) return t('grantStrip.holder.officerAffiliate');
+  if (section16) return t('grantStrip.holder.officer');
+  if (affiliate) return t('grantStrip.holder.affiliate');
+  return t('grantStrip.holder.notInsider');
+}
+
+/**
+ * The strip's parts, in order: [{ id, text, changed }]. state and results are
+ * the ones on screen (the last valid pair while an input needs a fix).
+ */
+export function stripParts(state, results, view = 'participant') {
+  const words = forView(view);
+  const { t, tf } = words;
+  const ex = state.plan.exercise;
+  const sale = state.plan.sale;
+  const sameDaySale = ex.enabled && sale.enabled && ex.method === 'sameDaySale';
+
+  const parts = [
+    { id: 'grant', text: tf('grantStrip.grant', { options: state.grant.options, strike: state.grant.strike }), changed: differs(state, GRANT) },
+    { id: 'granted', text: tf('grantStrip.granted', { grantDate: state.grant.date }), changed: differs(state, GRANTED) },
+    { id: 'vesting', text: vestingPhrase(state, results, words), changed: differs(state, VESTING) },
+  ];
+
+  if (!ex.enabled) {
+    parts.push({ id: 'exercise', text: t('grantStrip.noExercise'), changed: differs(state, [...EXERCISE, ...SALE]) });
+  } else if (sameDaySale) {
+    // One transaction, so one phrase; the sale's own date and price drop out (sheet 19C).
+    const text = tf('grantStrip.exerciseAndSell', { shares: ex.shares, price: ex.fmv, exerciseDate: ex.date });
+    parts.push({ id: 'exercise', text, changed: differs(state, [...EXERCISE, ...SALE]) });
+  } else {
+    const text = tf('grantStrip.exercise', { shares: ex.shares, price: ex.fmv, exerciseDate: ex.date });
+    parts.push({ id: 'exercise', text, changed: differs(state, EXERCISE) });
+    let saleText;
+    if (!sale.enabled) saleText = t('grantStrip.noSale');
+    else if (sharesSold(state) === heldOnSaleDate(state)) saleText = tf('grantStrip.sale', { salePrice: sale.price, saleDate: sale.date });
+    else saleText = tf('grantStrip.saleShares', { shares: sharesSold(state), salePrice: sale.price, saleDate: sale.date });
+    parts.push({ id: 'sale', text: saleText, changed: differs(state, SALE) });
+  }
+
+  parts.push({ id: 'holder', text: holderPhrase(state, words), changed: differs(state, HOLDER) });
+  return parts;
+}
+
+/**
+ * The accounting basis pill (sheet 19G): always in the Administrator view, and
+ * in the Participant view while the Accounting lens is open. Null when there's
+ * no fair value to state.
+ */
+export function accountingPill(results, view = 'participant', lenses = []) {
+  const showing = view === 'admin' || lenses.includes('accounting');
+  const acct = results?.status === 'ok' ? results.accounting : null;
+  if (!showing || acct?.status !== 'ok' || !acct.fairValue?.perOption) return null;
+  const { t, tf } = forView(view);
+  // Fair value per option shows to the cent (CLAUDE.md 7.6.1); standard and
+  // attribution are text and pass through as they are.
+  return tf('grantStrip.accountingPill', {
+    standard: t(`grantStrip.standards.${acct.standard}`),
+    attribution: t(`grantStrip.attributions.${acct.attribution}`),
+    fairValue: acct.fairValue.perOption,
+  });
+}
+
+/**
+ * The fields that need a fix, in the order the engine reports them:
+ * [{ path, label }]. Each becomes a red pill that leads to its field (sheet 19H).
+ */
+export function fixPills(state, results, view = 'participant') {
+  if (results?.status !== 'inputError') return [];
+  const { t } = forView(view);
+  const seen = new Set();
+  const pills = [];
+  for (const finding of results.findings) {
+    if (finding.level !== 'inputError') continue;
+    const path = finding.items[0];
+    if (seen.has(path)) continue;
+    seen.add(path);
+    pills.push({ path, text: t('grantStrip.fixPill', { field: fieldName(state, path, t) }) });
+  }
+  return pills;
+}
+
+// A field's label, or for a what-if event's date, the event's name.
+function fieldName(state, path, t) {
+  const entry = fieldAt(path);
+  if (entry) return t(`${entry.key}.label`);
+  const event = /^events\.(\d+)\./.exec(path);
+  const type = event ? state.events[Number(event[1])]?.type : null;
+  return type ? t(`events.types.${type}.name`) : t('scenarioTab.tab');
+}

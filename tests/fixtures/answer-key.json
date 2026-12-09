@@ -400,6 +400,7 @@
       "source": "CLAUDE.md section 8 edge cases; proposed Dec 4, 2026, confirmed by Alex",
       "changes": {
         "plan.sale.date": "2029-05-01",
+        "plan.sale.allExercised": false,
         "plan.sale.shares": 1050,
         "plan.sale.price": 47.62
       },
@@ -419,6 +420,7 @@
       "source": "CLAUDE.md section 8 edge cases; proposed Dec 4, 2026, confirmed by Alex",
       "changes": {
         "plan.sale.date": "2029-05-01",
+        "plan.sale.allExercised": false,
         "plan.sale.shares": 360,
         "plan.sale.price": 138.89
       },

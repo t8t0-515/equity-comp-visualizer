@@ -2,7 +2,7 @@
 
 Read this file at the start of every coding session. It is the contract for how the tool is built. When this brief, the design documents and your own judgment disagree, this brief wins. When it says nothing, stop and ask instead of guessing.
 
-Last updated Dec 4, 2026. Owner: Alex.
+Last updated Dec 9, 2026. Owner: Alex.
 
 ---
 
@@ -520,7 +520,8 @@ Everything else open is listed in `docs/open-questions.md`, each with the milest
    - `plan.sale.allExercised` is on by default. While it's on, the sale is every share still held from the exercise. Stage 4 calculates that number, and it's never stored.
    - "Held" means after any shares sold or withheld at exercise. Today that's every share exercised. Sell-to-cover and net exercise (7.10.1) will make it fewer.
    - Turning it off uses `plan.sale.shares`, the reader's own number, which was kept while the setting was on. The `tooManySold` check applies only then.
-   - Same-day sale forces it on.
+   - Same-day sale forces it on, without changing state: the switch and "Shares sold" leave the Scenario tab, and the reader's own setting is kept.
+   - With no exercise planned, the sale is off too, whatever its own switch says. Stage 2 skips its checks, and its settings are kept for when the exercise comes back.
 2. **Buttons that don't change state.**
    - "Try a 10b5-1 plan" is `{ kind: 'open', group: 'fil', field: 'settings.filings.tenb51.enabled' }`. It opens the Settings editor at that field, and the impact preview shows the effect. The tool doesn't pick an adoption date.
    - "Add to the notice" is an admin task outside the model. It shows dimmed with the "Next" label.
@@ -532,6 +533,12 @@ Everything else open is listed in `docs/open-questions.md`, each with the milest
    - `underSSWageBase`, `additionalMedicare` and `over1M` are `owner: 'admin'`. They decide withholding, which depends on wages this employer has paid during the year (IRC §3102(f) for Additional Medicare).
    - What the participant actually owes in Additional Medicare depends on filing status and is settled on the return. That would be a separate participant setting, and it isn't in version 1.
    - Editor screen 5 shows these settings as participant estimates. Follow this item, not the screen.
+5. **Undo steps and typing.**
+   - A change to the scenario is one Undo step: a field edit, a fix, Reset, a dismissal or an applied draft. Undo keeps the last 100.
+   - One visit to a field is one step, however many keys are typed. A visit that ends where it began leaves no step.
+   - Switching the view, opening or closing lenses, moving the focus and selecting aren't steps. Undo leaves them as they are, unless the step it undoes changed them (Reset changes the lenses). Everything else returns exactly to the state before the step.
+   - A typed field updates state on every keystroke that reads as a value. On leaving the field, text that doesn't is stored as typed, so it stays in the field, shows its input error and travels in the link. A field that can follow another value stores null when left empty.
+   - A link opened in the tab starts a fresh history.
 
 ---
 
