@@ -319,18 +319,14 @@ function computeAccounting({ working, schedule, outcome, tx, tax, findings }) {
     return { status: 'notModeled', reasons: [fv.reason] };
   }
   const estimate = a.forfeitures === 'estimate' ? a.forfeitureRate : null;
-  if (estimate != null && a.attribution === 'straight') {
-    // Straight-line with an estimate isn't defined yet (CLAUDE.md 7.10.5).
-    findings.push(notModeled('straightLineEstimate', ['accounting'], { rate: estimate }));
-    return { status: 'notModeled', reasons: ['straightLineEstimate'], fairValue: fv };
-  }
 
   const grantDate = working.grant.date;
   const perOption = fv.perOption;
-  // With an estimate only graded is defined, so there's no straight-line compare.
+  // Both attributions use the same forfeiture policy, so the compare outline
+  // differs only by attribution (7.6.13).
   const curves = {
     graded: baselineCurve({ grantDate, schedule, perOption, attribution: 'graded', forfeitureRate: estimate }),
-    ...(estimate == null ? { straight: baselineCurve({ grantDate, schedule, perOption, attribution: 'straight' }) } : {}),
+    straight: baselineCurve({ grantDate, schedule, perOption, attribution: 'straight', forfeitureRate: estimate }),
   };
   const lastVest = schedule.tranches.at(-1).date;
   const cic = outcome.changeInControl;

@@ -460,7 +460,14 @@ These are the judgment calls. Each one is decided here so the engine, the tests 
     - When a tranche vests, it's trued up to actual: from the start of its vest date it carries its full cost.
     - On a termination, unvested tranches are trued up to zero, so the reversal is cumulative cost recognized − (vested options × fair value), as in 7.6.7.
     - With the defaults under IFRS 2 at 5%: 2026 expense $9,460, against $10,310 graded with no estimate and $4,372 straight-line.
-    - Straight-line attribution with an estimate isn't defined yet (7.10.5) and shows Not modeled.
+    - Under straight-line attribution the estimate applies as in 7.6.13.
+13. **Straight-line with an estimate** (US GAAP only, settled Dec 9, 2026; open question 35):
+    - The award's expected cost on a day = the full cost of tranches vested by then + the 7.6.12 expected cost of the rest.
+    - Cost recognized at the start of day d = expected cost on d × (d − grant date) ÷ (last vest date − grant date). When a tranche vests and is trued up, the change is a cumulative catch-up (ASC 718-10-35-3).
+    - The 7.6.4 floor still applies (ASC 718-10-35-8), and terminations reverse as in 7.6.12.
+    - The compare outline uses the same forfeiture policy, so it differs only by attribution.
+    - With the defaults at 5%: 2026 expense $3,920; the floor sets Jan 15, 2027 at $4,550; the 17 quarters sum to $18,200. A termination on Oct 1, 2027 reverses $0, because the floor already holds the vested value of $7,580.
+14. **IFRS 2 and one fair value** (settled Dec 9, 2026; open question 17): every tranche uses the one fair value of 7.6.1. Under IFRS 2, with more than one tranche, the notice `ifrs2OneFairValue` says so in Details, citing IFRS 2.B6 and IG11. It changes no number.
 
 ### 7.7 Events
 
@@ -544,8 +551,8 @@ One severity also differs. The rules doc lists "withholding below the estimated 
    - Decide where the leftover cash goes.
 2. *Settled Dec 9, 2026: see 7.5.5.*
 3. *Settled Dec 4, 2026: see 7.11.1. The number is kept so references to 7.10.4 and 7.10.5 stay valid.*
-4. **IFRS 2 and one fair value.** IFRS 2 values each tranche on its own expected term, and the simplified expected term is SEC guidance. Version 1 uses one fair value for every tranche. Decide whether to show a notice under IFRS 2 saying so.
-5. **Straight-line with an estimate.** US GAAP allows straight-line attribution with estimated forfeitures, but 7.6.12 sets the estimate per tranche. Decide how the estimate applies to a single straight line (for example, the award's expected cost recognized straight-line, trued up at each vest), and whether the 7.6.4 floor still applies.
+4. *Settled Dec 9, 2026: see 7.6.14.*
+5. *Settled Dec 9, 2026: see 7.6.13.*
 
 Everything else open is listed in `docs/open-questions.md`, each with the milestone it blocks.
 

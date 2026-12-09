@@ -9,10 +9,6 @@ These questions came from comparing CLAUDE.md with the docs. Each one is settled
     - Are shares rounded up to whole shares?
     - Where does leftover cash go?
 
-## Before milestone 5 (Accounting)
-
-17. **IFRS 2 fair value** (CLAUDE.md 7.10). Should IFRS 2 show a notice that every tranche uses one fair value?
-
 ## Before milestone 6 (What-if)
 
 18. **Exercise after the window: input error or conflict?** content.json has both `scenarioTab.errors.afterWindow` and `banner.messages.exerciseAfterWindow`. *Recommended:* stage 2 checks only the baseline vesting schedule, and anything a what-if causes is a stage-7 conflict. That includes exercising 2,000 shares when only 1,666 are kept.
@@ -32,8 +28,6 @@ These questions came from comparing CLAUDE.md with the docs. Each one is settled
 29. **Form 144 due date.** The engine dates the Form 144 on the sale date (filed no later than placing the order, Rule 144(h)). Confirm the timeline should show it there.
 30. **Gain tax rounding.** The engine rounds the income-tax part and the NIIT part separately, then adds them (7.1.3: round each component). Every section 8 figure is the same either way. Confirm.
 32. **Blackouts and a 10b5-1 plan.** The engine doesn't raise the blackout conflict for a sale on or after the plan's first permitted sale date. The banner text implies this ("or set up a 10b5-1 plan well before"), but the brief doesn't say it. Confirm.
-
-35. **Straight-line with an estimate** (CLAUDE.md 7.10.5). How does a per-tranche estimate apply to straight-line attribution under US GAAP, and does the floor still apply? Not modeled until settled.
 
 ## Raised in milestone 2 (interface)
 
@@ -57,6 +51,8 @@ These questions came from comparing CLAUDE.md with the docs. Each one is settled
 - **10. Aggregate withholding:** shown dimmed with "Next" and can't be picked (CLAUDE.md 7.4.9). Settled Dec 9, 2026.
 - **49. State rate limits:** a flat state rate is 0% to 15%, or empty for none (CLAUDE.md section 6). Settled Dec 9, 2026.
 - **50. Labeling projected figures in a lens:** one note under the band, repeated in the bottom panel's footnote and in Details' rule line (CLAUDE.md 7.2.13). Settled Dec 9, 2026.
+- **17. IFRS 2 fair value:** one fair value for every tranche, with a notice under IFRS 2 saying so (CLAUDE.md 7.6.14). Settled Dec 9, 2026.
+- **35. Straight-line with an estimate:** the award's expected cost recognized straight-line, trued up as tranches vest, with the floor (CLAUDE.md 7.6.13). Default 2026 expense at 5% is $3,920. Settled Dec 9, 2026.
 - **16. Forfeiture estimate:** the rate compounds to each tranche's vest date (days ÷ 365), trued up to actual at vest (CLAUDE.md 7.6.12). IFRS 2 2026 expense at 5% is $9,460.
 - **27. Year length for years to vest:** days ÷ 365 everywhere (CLAUDE.md 7.6.2). IFRS 2 2026 expense is $9,460; the wireframe's $9,461 is in 7.9.
 - **33. Same-day sale date:** with a same-day sale, the sale follows the exercise date (CLAUDE.md 7.11.1). Settled with question 39.

@@ -2252,6 +2252,16 @@
           "The proxy after the year of the exercise reports the {shares} options exercised and the value realized: the {spread} spread, the same amount taxed as income."
         ],
         "rule": "Regulation S-K Item 402(g)"
+      },
+      "ifrs2OneFairValue": {
+        "view": "admin",
+        "lens": "accounting",
+        "title": "One fair value for every tranche",
+        "body": [
+          "IFRS 2 treats each of the {count} vesting tranches as its own award, valued on its own expected term. This tool values them all at {fairValue}, from one expected term of {expectedTerm} years, so each tranche's cost is an approximation."
+        ],
+        "notModeled": "A separate fair value for each tranche.",
+        "rule": "IFRS 2.B6 and IG11; the simplified expected term is SEC SAB Topic 14.D.2"
       }
     },
     "ratesFrom": "rates from the {year} reference file",

@@ -172,7 +172,36 @@ describe('forfeitures estimated, IFRS 2 at 5% (CLAUDE.md 7.6.12)', () => {
     }
   });
 
-  it('is only defined with graded attribution', () => {
-    expect(() => baselineCurve({ ...base, attribution: 'straight', forfeitureRate: 0.05 })).toThrow();
+});
+
+describe('straight-line with a 5% estimate, US GAAP (CLAUDE.md 7.6.13)', () => {
+  const estimated = baselineCurve({ ...base, attribution: 'straight', forfeitureRate: 0.05 });
+  const rows = expenseByQuarter({ curve: estimated, quarters, corporateRate: 0.21 });
+  const year = (y) => rows.filter((r) => r.fiscalYear === y).reduce((s, r) => s + r.expense, 0);
+  // The award's expected cost before any tranche vests: each tranche × 0.95^(days ÷ 365).
+  const expected = schedule.tranches.reduce((s, t) => s + t.shares * 4.55 * 0.95 ** (daysBetween('2026-01-15', t.date) / 365), 0);
+
+  it("recognizes the award's expected cost straight-line before the first vest", () => {
+    expect(estimated('2026-04-01')).toBeCloseTo((expected * 76) / 1461, 9);
+    expect(year(2026)).toBe(3920);
+  });
+
+  it('applies the floor: on the cliff date the vested value wins', () => {
+    expect(estimated('2027-01-14')).toBeCloseTo((expected * 364) / 1461, 9);
+    expect(estimated('2027-01-15')).toBe(4550);
+    expect(estimated('2027-03-15')).toBeCloseTo(5305.3, 9);
+  });
+
+  it('never falls below the vested value, and ends at exactly options × fair value', () => {
+    for (let d = '2026-01-16'; d <= '2030-01-15'; d = addCalendarDays(d, 1)) {
+      expect(estimated(d) + 1e-9).toBeGreaterThanOrEqual(vestedOn(schedule, d) * 4.55);
+    }
+    expect(rows.reduce((s, r) => s + r.expense, 0)).toBe(18200);
+    expect(rows.at(-1).dtaBalance).toBe(3822);
+  });
+
+  it('is below straight-line without an estimate, and equals it once everything vests', () => {
+    for (const d of ['2026-06-30', '2028-06-30', '2029-12-31']) expect(estimated(d)).toBeLessThanOrEqual(straight(d) + 1e-9);
+    expect(estimated('2030-01-15')).toBeCloseTo(straight('2030-01-15'), 9);
   });
 });
