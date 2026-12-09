@@ -2,7 +2,8 @@
 // 1 and 5), checked against the section 8 figures.
 
 import { describe, expect, it } from 'vitest';
-import { adminTaxPanel, participantTaxPanel } from '../../src/components/panels/taxPanels.js';
+import { adminTaxPanel } from '../../src/components/panels/admin/tax.js';
+import { participantTaxPanel } from '../../src/components/panels/participant/tax.js';
 import { compute } from '../../src/engine/compute.js';
 import { applyChanges } from '../../src/state/changes.js';
 import { defaults } from '../../src/state/defaults.js';

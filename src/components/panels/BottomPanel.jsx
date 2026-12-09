@@ -3,14 +3,16 @@
 // get forms and tasks. It sits left of Details and follows the lens in focus
 // (CLAUDE.md 7.8.6); a lens without a panel yet leaves Details on its own.
 
-import { taxPanel } from './taxPanels.js';
+import { adminTaxPanel } from './admin/tax.js';
+import { participantTaxPanel } from './participant/tax.js';
 
-// The panel each lens draws. The other lenses join with their milestones (4 to 6).
-const PANELS = { tax: taxPanel };
+// The panel each lens draws, by view. The other lenses join with their
+// milestones (4 to 6).
+const PANELS = { tax: { participant: participantTaxPanel, admin: adminTaxPanel } };
 
 /** The panel for the lens in focus, or null when it has none. */
 export function bottomPanel(state, results, view, focus) {
-  return focus && PANELS[focus] ? PANELS[focus](state, results, view) : null;
+  return focus && PANELS[focus] ? PANELS[focus][view](state, results) : null;
 }
 
 export function BottomPanel({ panel, dimmed }) {
