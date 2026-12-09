@@ -1,5 +1,64 @@
 # Changelog
 
+## Milestone 2: interface (in progress, Dec 9, 2026)
+
+The screen from Participant vs Admin screen 2, without the lens bands. Changing a Scenario field moves the timeline, and a copied link restores the scenario in a new tab. `npm test`: 611 passed.
+
+- **State** (`state/`):
+  - One store with Undo. Each change to the scenario is one step, and one visit to a field is one step however many keys are typed.
+  - Reset keeps the view. URL sync writes `#s=` 400 ms after the last change.
+  - A link with an unknown version, or one that can't be read, opens the default example with a notice.
+- **Words** (`lib/format.js`, `lib/text.js`): `t()` and `tf()` pick the voice and the plural and fill placeholders. They throw in development when a key or placeholder is missing.
+- **Field registry** (`fields/registry.js`, `fields/groups.js`, `fields/controls.js`): the 24 Scenario settings, each with its group, control, limits, owner and lens tags. Lens tags are checked against the sheet 11 dependency matrix.
+- **Header** (sheet 17): the vehicle tabs, with a tooltip on each later vehicle, the view switch, Share and Reset. "Changed since the shared link" shows once a linked scenario is edited. At narrower widths the tabs fold into a select, so the header never wraps.
+- **Grant strip** (sheet 19): the scenario in one line, outlining what differs from the default example. Administrators also see the accounting basis pill. While an input needs a fix, the strip keeps the last valid scenario and shows a red pill that leads to the field.
+- **Lens bar** (sheet 20): four toggles, a ring on the lens in focus, the three-band limit with its tooltip, and the band count.
+- **Settings panel** (sheet 18):
+  - The Scenario tab is drawn from the registry. Errors show under the field, with their one-click fix. Admin-owned fields are read-only for participants.
+  - The Lens settings tab names the lens in focus.
+- **Timeline** (sheet 22): the date axis, the events row and the vesting row. Events are filled dots and milestones hollow. The vesting row is described in words for screen readers.
+- **Details** (sheet 24A): the empty state.
+- **Engine fix:** with no exercise planned, stage 2 no longer checks the hidden sale. It used to report `tooManySold` and dim the screen (CLAUDE.md 7.11.1, new bullet).
+- **Tests:**
+  - Pure tests for the strip phrases, lens bar, field words and timeline model.
+  - Render tests (`react-dom/server`, no new dependency) for each part in both views, and for the whole screen opened from a link.
+
+### Differences from the wireframes
+
+- **Prices in the strip** show cents ($25.00, $32.00), per CLAUDE.md 7.1.2. Sheet 19 shows $25 and $32 (open question 44).
+- **The holder phrase** is outlined as a whole. Sheets 19B and 19E outline only the holder part (open question 40).
+- **The settings panel** opens on the Scenario tab. The wireframes open on Lens settings, whose fields arrive with each lens (open question 36).
+- **The focus in the band count** is named whenever two or more bands are open. Sheets 20C and 20E leave it out (open question 37).
+- **Not built until their milestone:**
+  - The conflict banner, red counts and red markers (milestone 4). The default blackout conflict is computed but not shown yet.
+  - The "changed" dot on closed lenses.
+  - The What-if pill.
+  - Details' three suggestions (from milestone 3, once there are topics to open).
+- **Same-day sale:** the sale date and price still show in the Scenario tab. Sheet 19C hides them (open questions 33 and 39).
+- **The term and FMV at grant** have no words in the strip, as in sheet 19A. Changing them outlines the grant part (open question 38).
+- **Layout left to the design pass** (milestone 8):
+  - Fields sit one per row. Sheet 18F pairs FMV at exercise with Method.
+  - Timeline labels that would collide move to a second line.
+- **Where the tabs fold:** below 1,160px, not at about 1,100px, because with Reset showing the full header needs about 1,130px. While "Changed since the shared link" shows, they fold below 1,360px; sheet 17E shows that state only at full width.
+- **Not in the wireframes:**
+  - Under the first field with an error, the panel repeats `scenarioTab.lastValidNote`.
+  - Ctrl+Z undoes the last change outside a text field (open question 41).
+
+### Provisional choices to review
+
+- **The axis** runs from the grant's month (or an earlier vesting start) to six months past the last dated item, by month. The expiration sits at the right end with an arrow when it falls later. With the defaults that's Jan 2026 – Jun 2030, as on screen 2.
+- **"Changed since the shared link"** counts changes Undo tracks, not the view, lenses or focus.
+- **CLAUDE.md 7.11.5** (new) records the Undo and typing rules the store already follows.
+- **Files beyond the section 5 list:**
+  - `fields/controls.js` and `state/ui.js`.
+  - The pure helpers beside their components: `GrantStrip/phrases.js`, `SettingsPanel/fieldText.js` and `Timeline/model.js`.
+  - See open question 34.
+
+### Still to do in milestone 2
+
+- **`plan.sale.allExercised`** (CLAUDE.md 7.11.1) is on branch `milestone-2/sale-follows-exercise`. It waits for Alex's OK because it adds an input to two answer-key scenarios.
+- A screen-reader pass with NVDA or VoiceOver. Keyboard order and accessible names were checked in the browser, and the screen was checked at 1,100, 1,159, 1,160, 1,280, 1,360 and 1,440px.
+
 ## Milestone 1: engine (in progress, Dec 4, 2026)
 
 `compute(state)` runs all eight stages and reproduces every figure in CLAUDE.md section 8, including the edge cases. `npm test`: 453 passed, none pending.
