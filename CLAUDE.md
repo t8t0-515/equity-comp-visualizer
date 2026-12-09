@@ -498,6 +498,10 @@ These are the judgment calls. Each one is decided here so the engine, the tests 
    - The grant strip shows a red "needs a fix" pill.
 9. **Details** is never blank. With nothing selected it suggests three things to click.
 10. **The header never wraps.** The vehicle tabs fold into a select below 1,160px, or below 1,360px while "Changed since the shared link" shows. That is section 3's "about 1,100px", measured: with Reset showing, the full header needs about 1,130px.
+11. **Time held** reads in years and months, rounded to the nearest month: 15 days or more rounds up, counted with `addMonths` from the exercise. Under half a month it reads in days.
+   - Mar 2, 2028 → Apr 10, 2029 is 13 months and 8 days: "1 yr 1 mo" (Participant vs Admin screen 1).
+   - Mar 2, 2028 → Nov 1, 2028 is 7 months and 30 days: "8 mos" (How It Works sheet 23C).
+   - The words only describe; long-term or short-term is decided by 7.2.12.
 
 ### 7.9 Known differences from the wireframes
 

@@ -175,7 +175,10 @@
         "daysTotal",
         "year",
         "min",
-        "max"
+        "max",
+        "fromYear",
+        "firstYear",
+        "lastYear"
       ]
     },
     "text": {
@@ -1129,7 +1132,19 @@
     },
     "holding": {
       "longTerm": "Held {duration} → long-term",
-      "shortTerm": "Held {duration} → short-term"
+      "shortTerm": "Held {duration} → short-term",
+      "years": {
+        "one": "{count} yr",
+        "other": "{count} yrs"
+      },
+      "months": {
+        "one": "{count} mo",
+        "other": "{count} mos"
+      },
+      "days": {
+        "one": "{count} day",
+        "other": "{count} days"
+      }
     },
     "windows": {
       "blackout": "Blackout",
@@ -1145,7 +1160,11 @@
       "participantNote": "Each bar is one quarter of company expense, spread by day, so the first and last are partial. It doesn't move with the stock price.",
       "quarter": "Q{n}"
     },
-    "clickHint": "Click a band label, chip or bar to move focus"
+    "clickHint": "Click a band label, chip or bar to move focus",
+    "projected": {
+      "one": "Tax for {firstYear} uses rates projected from {fromYear}.",
+      "two": "Tax for {firstYear} and {lastYear} uses rates projected from {fromYear}."
+    }
   },
   "chips": {
     "tax": {
@@ -2558,6 +2577,30 @@
       "roundEachSettleLast": {
         "label": "Not modeled yet: rounding each vest",
         "text": "How each vest is rounded under this choice isn't settled yet. Cumulative floor is the choice that's modeled."
+      },
+      "sellToCover": {
+        "label": "Not modeled yet: sell-to-cover",
+        "text": "Which shares are sold to cover the price and tax isn't settled yet, so the tax isn't shown. A cash exercise or a same-day sale is modeled."
+      },
+      "netExercise": {
+        "label": "Not modeled yet: net exercise",
+        "text": "How many shares are held back for the price and tax isn't settled yet, so the tax isn't shown. A cash exercise or a same-day sale is modeled."
+      },
+      "crossesOver1M": {
+        "label": "Not modeled: crossing $1M",
+        "text": "The spread alone passes $1 million, so part of it would be withheld at the higher rate. That split isn't modeled."
+      },
+      "crossesAdditionalMedicare": {
+        "label": "Not modeled: crossing $200,000",
+        "text": "The spread alone passes $200,000, so Additional Medicare would apply to part of it. That split isn't modeled."
+      },
+      "aggregateWithholding": {
+        "label": "Not modeled yet: aggregate withholding",
+        "text": "Only the optional flat rate is modeled."
+      },
+      "yearNotLoaded": {
+        "label": "Not modeled: {year} rules",
+        "text": "The rules for {year} aren't loaded, so tax for this date isn't shown."
       }
     }
   }
