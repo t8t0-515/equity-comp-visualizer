@@ -15,6 +15,7 @@ The screen from Participant vs Admin screen 2, without the lens bands. Changing 
 - **Lens bar** (sheet 20): four toggles, a ring on the lens in focus, the three-band limit with its tooltip, and the band count.
 - **Settings panel** (sheet 18):
   - The Scenario tab is drawn from the registry. Errors show under the field, with their one-click fix. Admin-owned fields are read-only for participants.
+  - A hint whose number comes from a field that needs a fix is hidden until it's fixed (open question 42).
   - The Lens settings tab names the lens in focus.
 - **Timeline** (sheet 22): the date axis, the events row and the vesting row. Events are filled dots and milestones hollow. The vesting row is described in words for screen readers.
 - **Details** (sheet 24A): the empty state.

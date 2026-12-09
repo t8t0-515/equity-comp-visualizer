@@ -54,7 +54,6 @@ These questions came from comparing CLAUDE.md with the docs. Each one is settled
 38. **Term and FMV at grant in the strip.** Sheet 19A has no words for either, so a 7-year term or a discounted FMV only outlines the grant part. *Recommended: add a short phrase only when either differs from the default, for example "7-yr term" or "FMV $12.00 at grant". Both need new content keys.*
 40. **Outlining part of the holder phrase.** Sheets 19B and 19E outline only the holder part ("Employee, not an insider"), not "public". The content keeps each holder phrase as one string. *Recommended: split the company part into its own key in the design pass.*
 41. **Where Undo lives.** The wireframes show Undo only on the "Fixed" banner (milestone 4). The build also takes Ctrl+Z outside text fields. Is a visible Undo wanted anywhere else, such as the header?
-42. **Hints that read an invalid field.** While shares exercised needs a fix, "Shares sold" still says "Up to the 3,000 exercised". *Recommended: hide a hint whose value comes from a field with an input error.*
 43. **Timeline labels that collide.** Sheet 22 never shows two labels close together. The build lifts the later label onto a second line. *Recommended: settle the layout in the design pass, with `lib/layout.js`.*
 44. **Cents in the strip.** CLAUDE.md 7.1.2 shows per-share prices to the cent, but sheet 19 drops them in the strip ("Exercise 2,000 at $25"). The build follows the brief. Confirm.
 45. **Vesting in words for other shapes.** `timeline.vesting.summary` describes only the cliff-then-periodic shape. Periodic and all-at-once vesting have no screen-reader words yet. *Recommended: add two content keys.*
@@ -68,6 +67,7 @@ These questions came from comparing CLAUDE.md with the docs. Each one is settled
 - **27. Year length for years to vest:** days ÷ 365 everywhere (CLAUDE.md 7.6.2). IFRS 2 2026 expense is $9,460; the wireframe's $9,461 is in 7.9.
 - **33. Same-day sale date:** with a same-day sale, the sale follows the exercise date (CLAUDE.md 7.11.1). Settled with question 39.
 - **39. Same-day sale fields:** a same-day sale sells every share held on the exercise date at the FMV at exercise. The sale date, price and "all exercised" switch leave the Scenario tab, and their stored values are kept (CLAUDE.md 7.11.1, sheet 19C).
+- **42. Hints that read an invalid field:** a hint whose value comes from a field that needs a fix is hidden (`HINT_SOURCES` in `SettingsPanel/fieldText.js`).
 
 ## Minor
 
