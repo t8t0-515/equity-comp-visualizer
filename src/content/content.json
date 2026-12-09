@@ -1103,6 +1103,8 @@
     },
     "vesting": {
       "summary": "{cliffPct} at the cliff, then {fraction} a {unit}",
+      "summaryPeriodic": "{fraction} a {unit}, with no cliff",
+      "summaryAllAtOnce": "All at once on {date}",
       "vestedForfeited": "{vested} vested",
       "forfeitedLastDay": "{forfeited} forfeited on the last day",
       "unvestedForfeited": "{forfeited} unvested options forfeited on the last day",
@@ -2531,6 +2533,14 @@
       "replacementAwards": {
         "label": "Not modeled: replacement awards",
         "text": "The acquirer's fair value for assumed options, and the split between deal price and later expense, are left out."
+      },
+      "cliffPercent": {
+        "label": "Not modeled yet: a typed cliff percent",
+        "text": "How the rest vests after a cliff with its own percent isn't settled yet. Clear the percent to follow the length."
+      },
+      "roundEachSettleLast": {
+        "label": "Not modeled yet: rounding each vest",
+        "text": "How each vest is rounded under this choice isn't settled yet. Cumulative floor is the choice that's modeled."
       }
     }
   }

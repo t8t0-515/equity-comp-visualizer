@@ -56,8 +56,6 @@ These questions came from comparing CLAUDE.md with the docs. Each one is settled
 41. **Where Undo lives.** The wireframes show Undo only on the "Fixed" banner (milestone 4). The build also takes Ctrl+Z outside text fields. Is a visible Undo wanted anywhere else, such as the header?
 43. **Timeline labels that collide.** Sheet 22 never shows two labels close together. The build lifts the later label onto a second line. *Recommended: settle the layout in the design pass, with `lib/layout.js`.*
 44. **Cents in the strip.** CLAUDE.md 7.1.2 shows per-share prices to the cent, but sheet 19 drops them in the strip ("Exercise 2,000 at $25"). The build follows the brief. Confirm.
-45. **Vesting in words for other shapes.** `timeline.vesting.summary` describes only the cliff-then-periodic shape. Periodic and all-at-once vesting have no screen-reader words yet. *Recommended: add two content keys.*
-46. **Why vesting is Not modeled.** A typed cliff percent or "round each" rounding leaves the vesting row reading only "Not modeled" (questions 23 and 24). *Recommended: add `states.notModeledItems.cliffPercent` and `roundEachSettleLast` with a line each, shown in Details.*
 47. **The switch for planning an exercise.** Sheet 22G shows a scenario with no exercise planned, but no sheet shows the switch that turns the exercise off. The Scenario tab has one (`plan.exercise.enabled`, "Plan an exercise"), tagged like the exercise date: every lens. Confirm the switch and its tags.
 48. **Lens tags for the sale price.** Sheet 11 tags the whole sale row (date, shares, price) Timeline, Tax, Filings and What-if. Settings editor groups sheet 3 agrees for the switch, date and shares, but tags the price Tax and Filings only. The registry follows sheet 11, the source of truth for tags. *Recommended: keep sheet 11, which CLAUDE.md section 4 names as the source of lens tags, and fix sheet 3.*
 
@@ -68,6 +66,8 @@ These questions came from comparing CLAUDE.md with the docs. Each one is settled
 - **33. Same-day sale date:** with a same-day sale, the sale follows the exercise date (CLAUDE.md 7.11.1). Settled with question 39.
 - **39. Same-day sale fields:** a same-day sale sells every share held on the exercise date at the FMV at exercise. The sale date, price and "all exercised" switch leave the Scenario tab, and their stored values are kept (CLAUDE.md 7.11.1, sheet 19C).
 - **42. Hints that read an invalid field:** a hint whose value comes from a field that needs a fix is hidden (`HINT_SOURCES` in `SettingsPanel/fieldText.js`).
+- **45. Vesting in words for other shapes:** `timeline.vesting.summaryPeriodic` ("1/48 a month, with no cliff", also used for a 0-month cliff) and `summaryAllAtOnce` ("All at once on Jan 15, 2030").
+- **46. Why vesting is Not modeled:** `states.notModeledItems.cliffPercent` and `roundEachSettleLast` each name what's left out. The vesting row shows the label and gives screen readers the line; Details shows them once it has topics (milestone 3).
 
 ## Minor
 

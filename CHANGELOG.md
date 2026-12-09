@@ -17,7 +17,7 @@ The screen from Participant vs Admin screen 2, without the lens bands. Changing 
   - The Scenario tab is drawn from the registry. Errors show under the field, with their one-click fix. Admin-owned fields are read-only for participants.
   - A hint whose number comes from a field that needs a fix is hidden until it's fixed (open question 42).
   - The Lens settings tab names the lens in focus.
-- **Timeline** (sheet 22): the date axis, the events row and the vesting row. Events are filled dots and milestones hollow. The vesting row is described in words for screen readers.
+- **Timeline** (sheet 22): the date axis, the events row and the vesting row. Events are filled dots and milestones hollow. The vesting row is described in words for screen readers, in every shape. A schedule that isn't modeled names what's left out (open questions 45 and 46).
 - **Details** (sheet 24A): the empty state.
 - **The sale follows the exercise** (CLAUDE.md 7.11.1), on branch `milestone-2/sale-follows-exercise`, waiting for Alex's OK:
   - `plan.sale.allExercised`, on by default. Stage 4 derives the shares sold and never stores them.

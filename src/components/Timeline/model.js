@@ -7,7 +7,7 @@
 
 import { scaleUtc } from 'd3-scale';
 import { addCalendarDays, addCalendarMonths } from '../../lib/dates.js';
-import { forView } from '../../lib/text.js';
+import { forView, hasKey } from '../../lib/text.js';
 import { date as formatDate, percent } from '../../lib/format.js';
 import { sharesSold } from '../../engine/limits.js';
 import { vestingStart } from '../../engine/vesting.js';
@@ -33,19 +33,21 @@ export function makeScale([start, end], width) {
 const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
 const PERIOD_MONTHS = { month: 1, quarter: 3, year: 12 };
 
-// "25% at the cliff, then 1/48 a month": the vesting row in words, for
-// screen readers. Only the cliff-then-periodic shape has words for it.
-function vestingSummary(state, view) {
+// The vesting row in words, for screen readers: "25% at the cliff, then 1/48
+// a month", "1/48 a month, with no cliff" or "All at once on Jan 15, 2030".
+// A cliff of 0 months reads as periodic.
+function vestingSummary(state, tranches, view) {
   const v = state.vesting;
-  if (v.schedule !== 'cliffThenPeriodic' || v.cliffMonths === 0) return null;
-  const { t } = forView(view);
+  const { t, tf } = forView(view);
+  if (v.schedule === 'allAtOnce') return tf('timeline.vesting.summaryAllAtOnce', { date: tranches.at(-1).date });
   const step = PERIOD_MONTHS[v.frequency];
   const divisor = gcd(step, v.lengthMonths);
-  return t('timeline.vesting.summary', {
-    cliffPct: percent(v.cliffMonths / v.lengthMonths),
+  const rhythm = {
     fraction: `${step / divisor}/${v.lengthMonths / divisor}`,
     unit: t(`fields.vestingFrequency.unit.${v.frequency}`),
-  });
+  };
+  if (v.schedule === 'periodic' || v.cliffMonths === 0) return t('timeline.vesting.summaryPeriodic', rhythm);
+  return t('timeline.vesting.summary', { cliffPct: percent(v.cliffMonths / v.lengthMonths), ...rhythm });
 }
 
 function events(state, results, view) {
@@ -116,10 +118,19 @@ export function timelineModel(state, results, view = 'participant') {
       firstVest: tranches[0].date,
       lastVest: tranches.at(-1).date,
       vests: tranches.map((tr, i) => ({ date: tr.date, cliff: i === 0 && state.vesting.schedule !== 'periodic' })),
-      summary: vestingSummary(state, view),
+      summary: vestingSummary(state, tranches, view),
     };
   } else {
-    vesting = { status: 'notModeled', start: vestingStart(state), end: vestEnd, label: t('app.notModeled') };
+    // Name what's left out (open question 46), from the finding stage 1 raised.
+    const reason = results.findings.find((f) => f.level === 'notModeled' && f.items.includes('vesting'))?.id;
+    const item = reason && hasKey(`states.notModeledItems.${reason}`) ? `states.notModeledItems.${reason}` : null;
+    vesting = {
+      status: 'notModeled',
+      start: vestingStart(state),
+      end: vestEnd,
+      label: item ? t(`${item}.label`) : t('app.notModeled'),
+      text: item ? t(`${item}.text`) : null,
+    };
   }
 
   return { domain, range, years, events: marks, expiry, vesting };

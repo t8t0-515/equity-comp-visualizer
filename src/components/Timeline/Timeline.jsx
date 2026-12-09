@@ -132,6 +132,7 @@ function VestingRow({ vesting, at }) {
         <span className="vest-bar unvested" style={{ left, width: at(vesting.end) - left }} />
         <span className="vest-note" style={{ left }}>
           {vesting.label}
+          {vesting.text && <span className="sr-only">{` ${vesting.text}`}</span>}
         </span>
       </>
     );
