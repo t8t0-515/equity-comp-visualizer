@@ -61,6 +61,8 @@ These questions came from comparing CLAUDE.md with the docs. Each one is settled
 44. **Cents in the strip.** CLAUDE.md 7.1.2 shows per-share prices to the cent, but sheet 19 drops them in the strip ("Exercise 2,000 at $25"). The build follows the brief. Confirm.
 45. **Vesting in words for other shapes.** `timeline.vesting.summary` describes only the cliff-then-periodic shape. Periodic and all-at-once vesting have no screen-reader words yet. *Recommended: add two content keys.*
 46. **Why vesting is Not modeled.** A typed cliff percent or "round each" rounding leaves the vesting row reading only "Not modeled" (questions 23 and 24). *Recommended: add `states.notModeledItems.cliffPercent` and `roundEachSettleLast` with a line each, shown in Details.*
+47. **The switch for planning an exercise.** Sheet 22G shows a scenario with no exercise planned, but no sheet shows the switch that turns the exercise off. The Scenario tab has one (`plan.exercise.enabled`, "Plan an exercise"), tagged like the exercise date: every lens. Confirm the switch and its tags.
+48. **Lens tags for the sale price.** Sheet 11 tags the whole sale row (date, shares, price) Timeline, Tax, Filings and What-if. Settings editor groups sheet 3 agrees for the switch, date and shares, but tags the price Tax and Filings only. The registry follows sheet 11, the source of truth for tags. *Recommended: keep sheet 11, which CLAUDE.md section 4 names as the source of lens tags, and fix sheet 3.*
 
 ## Settled
 

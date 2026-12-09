@@ -100,7 +100,7 @@ export const registry = [
   }),
 
   // Exercise and sale: editor group 3. Turning the exercise off is provisional
-  // (open question 36): no sheet shows it, so it carries the exercise date's tags.
+  // (open question 47): no sheet shows it, so it carries the exercise date's tags.
   field({ path: 'plan.exercise.enabled', group: 'plan', control: 'toggle', lenses: EVERY_BAND, key: 'fields.exercisePlanned' }),
   field({ path: 'plan.exercise.date', group: 'plan', control: 'date', lenses: EVERY_BAND, when: exercising, key: 'fields.exerciseDate' }),
   field({ path: 'plan.exercise.shares', group: 'plan', control: 'number', lenses: ['timeline', 'tax', 'filings', 'accounting'], when: exercising, key: 'fields.sharesExercised' }),

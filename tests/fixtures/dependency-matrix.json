@@ -14,13 +14,13 @@
     },
     { "setting": "Rounding", "source": "Settings editor groups, sheet 2", "paths": ["vesting.rounding"], "lenses": ["timeline", "accounting"] },
     { "setting": "Exercise date", "source": "sheet 11", "paths": ["plan.exercise.date"], "lenses": ["timeline", "tax", "filings", "accounting", "whatIf"] },
-    { "setting": "Plan an exercise", "source": "provisional, open question 36: no sheet shows it; follows the exercise date", "paths": ["plan.exercise.enabled"], "lenses": ["timeline", "tax", "filings", "accounting", "whatIf"] },
+    { "setting": "Plan an exercise", "source": "provisional, open question 47: no sheet shows it; follows the exercise date", "paths": ["plan.exercise.enabled"], "lenses": ["timeline", "tax", "filings", "accounting", "whatIf"] },
     { "setting": "Shares exercised", "source": "sheet 11", "paths": ["plan.exercise.shares"], "lenses": ["timeline", "tax", "filings", "accounting"] },
     { "setting": "FMV at exercise", "source": "sheet 11", "paths": ["plan.exercise.fmv"], "lenses": ["tax", "accounting"] },
     { "setting": "Exercise method", "source": "sheet 11", "paths": ["plan.exercise.method"], "lenses": ["timeline", "tax", "filings", "accounting"] },
     {
       "setting": "Sale date, shares, price",
-      "source": "sheet 11; Settings editor groups sheet 3 agrees for the toggle, date and shares, and tags the price Tax and Filings only (open question 38)",
+      "source": "sheet 11; Settings editor groups sheet 3 agrees for the toggle, date and shares, and tags the price Tax and Filings only (open question 48)",
       "paths": ["plan.sale.enabled", "plan.sale.date", "plan.sale.shares", "plan.sale.price"],
       "lenses": ["timeline", "tax", "filings", "whatIf"]
     },
