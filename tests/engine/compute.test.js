@@ -66,6 +66,25 @@ describe('stage 2: input errors stop the pipeline and show no numbers', () => {
     expect(only(run({ 'plan.sale.shares': 2001 }))).toEqual(['tooManySold']);
   });
 
+  it('flags a date that isn\'t a full calendar date, in any date field', () => {
+    for (const [path, value] of [
+      ['grant.date', ''],
+      ['vesting.start', '2026-02-30'],
+      ['plan.exercise.date', 'Mar 2'],
+      ['plan.sale.date', '2029-4-10'],
+    ]) {
+      const r = run({ [path]: value });
+      expect(only(r)).toEqual(['notADate']);
+      expect(r.findings[0].items).toEqual([path]);
+    }
+    expect(only(run({}, [{ id: 'e1', type: 'termination', date: '', reason: 'withoutCause' }]))).toEqual(['notADate']);
+  });
+
+  it('skips the date checks for an exercise or sale that is off', () => {
+    expect(run({ 'plan.sale.enabled': false, 'plan.sale.date': '' }).status).toBe('ok');
+    expect(run({ 'vesting.start': null }).status).toBe('ok');
+  });
+
   it('checks the section 6 limits', () => {
     expect(only(run({ 'grant.options': 0 }))).toContain('outOfRange');
     expect(only(run({ 'grant.options': 4000.5 }))).toContain('wholeNumber');

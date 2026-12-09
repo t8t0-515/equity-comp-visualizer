@@ -5,6 +5,7 @@
 // status: 'ok' | 'inputError' | 'notModeled'. With inputError, only the
 // findings come back: a wrong number does more harm than a missing one.
 
+import { isIsoDate } from '../lib/dates.js';
 import { cents, dollars } from '../lib/money.js';
 import { isFederalHoliday } from '../rules/holidays.js';
 import {
@@ -61,7 +62,8 @@ export function compute(state) {
     ...state.events.map((e) => [e.id, e.date]),
   ];
   const reference = { projected: [], notLoaded: [] };
-  for (const [item, date] of datesUsed) {
+  // A date that isn't a real calendar date is an input error in stage 2.
+  for (const [item, date] of datesUsed.filter(([, d]) => isIsoDate(d))) {
     const r = rulesForYear(yearOf(date));
     if (r.status !== 'ok') reference.notLoaded.push({ item, date, year: r.year });
     else if (r.projectedFrom) reference.projected.push({ item, date, year: r.year, projectedFrom: r.projectedFrom });

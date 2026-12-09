@@ -3,6 +3,7 @@
 // baseline schedule only; anything a what-if causes is a stage-7 conflict
 // (open question 18, recommended reading).
 
+import { isIsoDate } from '../lib/dates.js';
 import { vestedOn } from './vesting.js';
 
 const CITE = 'Input limits (How It Works sheets 4 to 6)';
@@ -26,10 +27,25 @@ const get = (obj, path) => path.split('.').reduce((o, k) => (o == null ? undefin
 
 const err = (id, field, values = {}, fix = null) => ({ id, level: 'inputError', items: [field], values, cite: CITE, fix });
 
+// Date fields in use, as [path, value]. A null vesting start follows the
+// grant date.
+function datesInUse(state) {
+  const { vesting, plan, events } = state;
+  return [
+    ['grant.date', state.grant.date],
+    ...(vesting.start === null ? [] : [['vesting.start', vesting.start]]),
+    ...(plan.exercise.enabled ? [['plan.exercise.date', plan.exercise.date]] : []),
+    ...(plan.sale.enabled ? [['plan.sale.date', plan.sale.date]] : []),
+    ...events.map((event, i) => [`events.${i}.date`, event.date]),
+  ];
+}
+
 /** Field limits. These run first: the schedule can't be built until they pass. */
 export function validateFields(state) {
   const errors = [];
   const { plan } = state;
+
+  for (const [path, value] of datesInUse(state)) if (!isIsoDate(value)) errors.push(err('notADate', path));
 
   for (const [path, min, max, integer] of RANGES) {
     const v = get(state, path);

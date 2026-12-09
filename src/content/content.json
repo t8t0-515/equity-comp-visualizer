@@ -580,6 +580,9 @@
       "outOfRange": {
         "message": "Enter a value from {min} to {max}."
       },
+      "notADate": {
+        "message": "Enter a full date, with the month, day and year."
+      },
       "yearNotLoaded": {
         "message": "The rules for {year} aren't loaded yet, so results for this date aren't modeled."
       }

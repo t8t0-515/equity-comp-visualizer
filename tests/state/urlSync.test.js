@@ -97,7 +97,12 @@ describe('links this version can\'t read', () => {
   });
 
   it('resets a link the engine can\'t run', () => {
-    expect(decodeHash(hashOf({ ...edited, events: [{ id: 'e1', type: 'termination', date: null }] })).notice).toBe('unreadable');
+    expect(decodeHash(hashOf({ ...edited, events: [null] })).notice).toBe('unreadable');
+  });
+
+  it('keeps a link with a date the reader left half typed: stage 2 reports it', () => {
+    const typed = applyChanges(defaults, { 'plan.sale.date': '2029-04' });
+    expect(decodeHash(hashFor(typed))).toEqual({ state: typed, notice: null });
   });
 });
 
