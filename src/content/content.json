@@ -513,7 +513,7 @@
     "cliffPercent": {
       "label": "Vests at the cliff",
       "hint": "Follows the length unless you type a percent",
-      "followsLength": "follows the length"
+      "followsLength": "{cliffPct} · follows the length"
     },
     "vestingFrequency": {
       "label": "After the cliff",
