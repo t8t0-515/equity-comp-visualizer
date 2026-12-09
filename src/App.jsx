@@ -12,6 +12,7 @@ import { canOpenLens } from './state/ui.js';
 import { decodeHash, shareUrl, useUrlSync } from './state/urlSync.js';
 import { canReset, changedSinceLink, useAppState } from './state/useAppState.js';
 import { DetailsPanel } from './components/DetailsPanel/DetailsPanel.jsx';
+import { detailsFor, suggestionsFor } from './components/DetailsPanel/details.js';
 import { GrantStrip } from './components/GrantStrip/GrantStrip.jsx';
 import { Header, LinkNotice } from './components/Header/Header.jsx';
 import { LensBar } from './components/LensBar/LensBar.jsx';
@@ -31,12 +32,23 @@ function openedLink() {
 const isTextField = (el) => el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable);
 
 // The panel for the band in focus, left of Details (sheet 23).
-function BottomRow({ view, shown, focus, dimmed }) {
-  const panel = shown ? bottomPanel(shown.state, shown.results, view, focus) : null;
+function BottomRow({ view, shown, ui, dimmed, actions }) {
+  const panel = shown ? bottomPanel(shown.state, shown.results, view, ui.focus) : null;
+  const details = shown ? detailsFor(ui.selection, shown.state, shown.results, view, ui.lenses) : null;
+  const suggestions = shown && !details ? suggestionsFor(shown.state, shown.results, view, ui.lenses) : [];
   return (
     <div className={`bottom-row${panel ? ' with-panel' : ''}`}>
       {panel && <BottomPanel panel={panel} dimmed={dimmed} />}
-      <DetailsPanel view={view} dimmed={dimmed} />
+      <DetailsPanel
+        view={view}
+        dimmed={dimmed}
+        details={details}
+        suggestions={suggestions}
+        selection={ui.selection}
+        onSelect={actions.select}
+        onFocusLens={actions.focusLens}
+        onChange={actions.change}
+      />
     </div>
   );
 }
@@ -110,6 +122,11 @@ export default function App() {
 
   useEffect(() => {
     const onKeyDown = (event) => {
+      // Escape empties Details (sheet 24A), unless a field is being typed in.
+      if (event.key === 'Escape' && !isTextField(document.activeElement)) {
+        actions.select(null);
+        return;
+      }
       if (event.key.toLowerCase() !== 'z' || !(event.ctrlKey || event.metaKey) || event.shiftKey) return;
       if (isTextField(document.activeElement)) return;
       event.preventDefault();
@@ -164,7 +181,7 @@ export default function App() {
             onFocusLens={actions.focusLens}
             onPlanExercise={() => goToField('plan.exercise.enabled')}
           />
-          <BottomRow view={view} shown={shown} focus={state.ui.focus} dimmed={needsFix} />
+          <BottomRow view={view} shown={shown} ui={state.ui} dimmed={needsFix} actions={actions} />
         </main>
       </div>
       <footer className="footer">

@@ -3,7 +3,7 @@
 // field's content key (CLAUDE.md section 4, "Words"), so the side panel and
 // the Settings editor say the same thing. Pure: state and results in.
 
-import { lookup, t as translate } from '../../lib/text.js';
+import { lookup, placeholdersIn, t as translate } from '../../lib/text.js';
 import { formatValue, money2, percent, shares, date as formatDate } from '../../lib/format.js';
 import { controls, limitFormat } from '../../fields/controls.js';
 import { helpers } from '../../fields/registry.js';
@@ -76,9 +76,6 @@ function vestedValues(state, results) {
   const vested = helpers.vestedOnExerciseDate(state, results?.status === 'ok' ? results : null);
   return isNumber(vested) ? { vested: shares(vested) } : null;
 }
-
-// A template may be a plural or voice object: look through all its forms.
-const placeholdersIn = (template) => [...JSON.stringify(template).matchAll(/\{(\w+)\}/g)].map(([, name]) => name);
 
 /** A field's label. Rates it names come from the rules for the exercise's year. */
 export function fieldLabel(entry, view, state = null) {

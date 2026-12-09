@@ -1,0 +1,181 @@
+// What Details shows (How It Works sheet 24). It explains whatever was
+// clicked last: what the thing is, why it happened, the rule that produced
+// it, and what the reader can do about it. Pure: the selection, the scenario
+// and its results in, words out.
+//
+// A selection is '{lens}:{item id}', such as 'tax:income'. It points at a
+// chip, a span or a note of an open band; when the item is gone (the
+// scenario changed under it) Details goes back to its empty state.
+
+import { rulesForYear, yearOf } from '../../engine/reference.js';
+import { longTermFrom } from '../../engine/tax.js';
+import { addCalendarDays } from '../../lib/dates.js';
+import { forView, lookup } from '../../lib/text.js';
+import { LENSES } from '../../state/ui.js';
+import { chipSelection, taxBand } from '../Timeline/taxBand.js';
+
+// The band each lens draws. The other lenses join with their milestones (4 to 6).
+const BANDS = { tax: taxBand };
+
+// Topics whose numbers come from a year file, and the date that picks the
+// file. Their rule line names the file, or the year it's projected from
+// (CLAUDE.md 7.2.13).
+const RATE_TOPICS = { withholdingGap: 'exercise', withholdingOnSpread: 'exercise', over1M: 'exercise' };
+
+// Facts a topic shows only when they apply.
+const FACTS = { '162m': (state) => state.settings.tax.covered162m };
+
+// What each of a topic's buttons changes, in the order of its actions. A
+// button is always a change to state (CLAUDE.md section 4).
+const ACTIONS = { stateFlat: [{ 'settings.tax.participant.stateRate': null }] };
+
+/** 'tax:income' → { lens: 'tax', id: 'income' }, or null. */
+export function parseSelection(selection) {
+  if (typeof selection !== 'string') return null;
+  const at = selection.indexOf(':');
+  return at > 0 ? { lens: selection.slice(0, at), id: selection.slice(at + 1) } : null;
+}
+
+// The selected item in its band, if the band is open and still has it.
+function findItem(selection, state, results, view, lenses) {
+  const sel = parseSelection(selection);
+  if (!sel || !BANDS[sel.lens] || !lenses.includes(sel.lens)) return null;
+  const band = BANDS[sel.lens](state, results, view);
+  const chip = band.chips.find((c) => c.id === sel.id);
+  if (chip) return { lens: sel.lens, item: chip, date: chip.date, heading: chip.title, text: chip.sub ?? notModeledText(band, chip) };
+  const span = band.spans.find((s) => s.id === sel.id);
+  if (span) return { lens: sel.lens, item: span, date: span.to, heading: span.text, text: null };
+  const note = band.notes.find((n) => n.id === sel.id && n.topic);
+  if (note) return { lens: sel.lens, item: note, date: note.date, heading: note.label, text: note.text };
+  return null;
+}
+
+// A hatched chip explains itself with its band's note.
+const notModeledText = (band, chip) => (chip.kind === 'notModeled' ? (band.notes.find((n) => n.label === chip.title)?.text ?? null) : null);
+
+/** Every raw value a Tax topic can name. Only the ones a text uses are formatted. */
+function taxValues(state, results) {
+  const { tax, tx } = results;
+  if (results.status !== 'ok' || tax.status !== 'ok') return {};
+  const ex = tax.exercise;
+  const sale = tax.sale;
+  const p = state.settings.tax.participant;
+  const rules = rulesForYear(yearOf(tx.exercise.date)).values;
+  const firstLongTermDay = sale ? sale.longTermFrom : longTermFrom(tx.exercise.date, rules.longTermHoldingYears);
+  return {
+    spread: ex.spread,
+    shares: tx.exercise.shares,
+    fmvExercise: tx.exercise.fmv,
+    strike: state.grant.strike,
+    exerciseDate: tx.exercise.date,
+    year: yearOf(tx.exercise.date),
+    supplementalRate: ex.federalRate,
+    mandatoryRate: rules.mandatorySupplementalRate,
+    federalWithheld: ex.withheld.federal,
+    ssRate: rules.socialSecurityRate,
+    ssTax: ex.withheld.socialSecurity,
+    medicareRate: rules.medicareRate,
+    medicareTax: ex.withheld.medicare,
+    addlMedicareRate: rules.additionalMedicareRate,
+    addlMedicareTax: ex.withheld.additionalMedicare,
+    ficaEmployee: ex.withheld.total - ex.withheld.federal,
+    withheld: ex.withheld.total,
+    bracket: p.bracket,
+    ltRate: p.ltRate,
+    federalAtBracket: tax.filing.federalAtBracket,
+    extraAtFiling: tax.filing.extraAtFiling,
+    deduction: ex.spread,
+    exerciseCost: tax.exerciseCost,
+    costBasis: tax.costBasis,
+    reportedBasis: sale ? sale.basis1099B : tax.exerciseCost,
+    // "Sell after" the anniversary: long-term starts the day after (7.2.12).
+    longTermDate: addCalendarDays(firstLongTermDay, -1),
+    salePrice: tx.sale?.price ?? null,
+    gain: sale ? Math.abs(sale.gain) : null,
+    phantomGain: sale?.apparentGainOn1099B ?? null,
+    stateRate: p.stateRate,
+    // stateFlat names the tax on the spread alone.
+    stateTax: tax.state?.onSpread ?? null,
+  };
+}
+
+// The topic's math lines, with Additional Medicare added before the total
+// when it was withheld, so the total is the sum of the lines above it.
+function mathLines(key, topic, values, tfUsing) {
+  if (!topic.math) return null;
+  const lines = topic.math.map((_, i) => tfUsing(`${key}.math.${i}`, values));
+  if (topic.mathExtra?.additionalMedicare && values.addlMedicareTax > 0) {
+    const total = topic.math.findIndex((line) => line.includes('{withheld}'));
+    lines.splice(total, 0, tfUsing(`${key}.mathExtra.additionalMedicare`, values));
+  }
+  return lines;
+}
+
+// The year file a rate topic used, or the year it's projected from.
+function ratesSource(topicId, results, tf) {
+  const on = RATE_TOPICS[topicId];
+  if (!on) return null;
+  const date = results.tx[on].date;
+  const { projectedFrom } = rulesForYear(yearOf(date));
+  return projectedFrom ? tf('details.ratesProjected', { fromYear: projectedFrom }) : tf('details.ratesFrom', { year: yearOf(date) });
+}
+
+/**
+ * What Details shows for a selection, or null for the empty state. Returns
+ * { lens, eyebrow, heading, body, math, mathTitle, rule, source,
+ * commonMistake, facts, notModeled, actions }. Every field but lens, eyebrow
+ * and heading may be empty.
+ */
+export function detailsFor(selection, state, results, view, lenses) {
+  const found = findItem(selection, state, results, view, lenses);
+  if (!found) return null;
+  const { t, tf, tfUsing } = forView(view);
+  const { lens, item } = found;
+  const eyebrow = tf('details.eyebrow', { lens: t(`lenses.${lens}.name`), date: found.date });
+  const empty = { lens, eyebrow, body: [], math: null, mathTitle: null, rule: null, source: null, commonMistake: null, facts: [], notModeled: null, actions: [] };
+
+  // An item with no topic of its own explains itself from its words and cite.
+  if (!item.topic) return { ...empty, heading: found.heading, body: found.text ? [found.text] : [], rule: item.cite ?? null };
+
+  const key = `details.topics.${item.topic}`;
+  const topic = lookup(key);
+  const values = taxValues(state, results);
+  const heading = tfUsing(`${key}.title`, values);
+  return {
+    ...empty,
+    heading,
+    body: topic.body.map((_, i) => tfUsing(`${key}.body.${i}`, values)),
+    math: mathLines(key, topic, values, tfUsing),
+    mathTitle: topic.math ? tf('details.mathTitle', { label: heading }) : null,
+    rule: topic.rule ? tfUsing(`${key}.rule`, values) : (item.cite ?? null),
+    source: ratesSource(item.topic, results, tf),
+    commonMistake: topic.commonMistake ? tfUsing(`${key}.commonMistake`, values) : null,
+    facts: Object.keys(topic.facts ?? {})
+      .filter((fact) => FACTS[fact]?.(state))
+      .map((fact) => t(`${key}.facts.${fact}`)),
+    notModeled: topic.notModeled ? tfUsing(`${key}.notModeled`, values) : null,
+    actions: (topic.actions ?? [])
+      .map((_, i) => ({ label: t(`${key}.actions.${i}`), change: ACTIONS[item.topic]?.[i] ?? null }))
+      .filter((action) => action.change),
+  };
+}
+
+/**
+ * Three things to click when nothing is selected (CLAUDE.md 7.8.9): chips
+ * of the open bands that open a topic, events before quiet chips, one per
+ * topic. Returns [{ selection, lens, label }].
+ */
+export function suggestionsFor(state, results, view, lenses) {
+  const picks = [];
+  const topics = new Set();
+  for (const lens of LENSES.filter((l) => lenses.includes(l) && BANDS[l])) {
+    const chips = BANDS[lens](state, results, view).chips.filter((c) => c.topic);
+    const ordered = [...chips.filter((c) => c.kind === 'event'), ...chips.filter((c) => c.kind !== 'event')];
+    for (const chip of ordered) {
+      if (topics.has(chip.topic)) continue;
+      topics.add(chip.topic);
+      picks.push({ selection: chipSelection(lens, chip.id), lens, label: chip.title });
+    }
+  }
+  return picks.slice(0, 3);
+}

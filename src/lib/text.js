@@ -66,10 +66,23 @@ export function tf(key, rawValues = {}, view = 'participant') {
   return t(key, formatValues(rawValues), view);
 }
 
+/** The placeholder names a content node uses, in any voice or plural form. */
+export const placeholdersIn = (node) => [...new Set([...JSON.stringify(node ?? '').matchAll(/\{(\w+)\}/g)].map(([, name]) => name))];
+
+/**
+ * Like tf(), but takes a larger map of raw values and formats only the ones
+ * the text at key uses. A value the text needs and the map lacks still fails.
+ */
+export function tfUsing(key, rawValues = {}, view = 'participant') {
+  const used = placeholdersIn(lookup(key)).filter((name) => rawValues[name] !== undefined && rawValues[name] !== null);
+  return tf(key, Object.fromEntries(used.map((name) => [name, rawValues[name]])), view);
+}
+
 /** Binds t and tf to one view, for components: const { t, tf } = forView(state.ui.view). */
 export function forView(view) {
   return {
     t: (key, values) => t(key, values, view),
     tf: (key, rawValues) => tf(key, rawValues, view),
+    tfUsing: (key, rawValues) => tfUsing(key, rawValues, view),
   };
 }

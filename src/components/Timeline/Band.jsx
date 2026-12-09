@@ -137,12 +137,27 @@ export function Band({ view, lens, band, at, width, selection, onSelect, onFocus
         <>
           <div />
           <div className="band-notes">
-            {band.notes.map((note) => (
-              <p key={note.id} className="band-note not-modeled">
-                <strong>{note.label}</strong>
-                {note.text && <span>{` ${note.text}`}</span>}
-              </p>
-            ))}
+            {band.notes.map((note) => {
+              const words = (
+                <>
+                  <strong>{note.label}</strong>
+                  {note.text && <span>{` ${note.text}`}</span>}
+                </>
+              );
+              if (!note.topic) {
+                return (
+                  <p key={note.id} className="band-note not-modeled">
+                    {words}
+                  </p>
+                );
+              }
+              const selected = selection === chipSelection(lens, note.id);
+              return (
+                <button key={note.id} type="button" className="band-note not-modeled" aria-pressed={selected} onClick={() => pick(note.id)}>
+                  {words}
+                </button>
+              );
+            })}
             {band.projected && <p className="band-note projected">{band.projected}</p>}
           </div>
         </>

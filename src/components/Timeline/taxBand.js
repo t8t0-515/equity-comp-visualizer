@@ -262,9 +262,10 @@ export function taxBand(state, results, view = 'participant') {
 
   const { chips, spans } = view === 'admin' ? adminChips(state, results) : participantChips(state, results);
   const notes = [];
-  // The flat state rate is an estimate, so the band says so (sheet 12).
+  // The flat state rate is an estimate, so the band says so (sheet 12), and
+  // the note opens its Details topic.
   const stateRules = results.findings.find((f) => f.id === 'stateRules');
-  if (stateRules && view === 'participant') notes.push(notModeledNote(stateRules, view));
+  if (stateRules && view === 'participant') notes.push({ ...notModeledNote(stateRules, view), topic: 'stateFlat', date: tx.exercise.date });
 
   const byDate = [...noTax, ...chips].sort((x, y) => (x.date < y.date ? -1 : x.date > y.date ? 1 : 0));
   return { ...base, status: 'ok', chips: byDate, spans, notes, projected: projectedNote(results, view) };

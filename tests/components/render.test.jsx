@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import App from '../../src/App.jsx';
 import { DetailsPanel } from '../../src/components/DetailsPanel/DetailsPanel.jsx';
+import { detailsFor, suggestionsFor } from '../../src/components/DetailsPanel/details.js';
 import { GrantStrip } from '../../src/components/GrantStrip/GrantStrip.jsx';
 import { Header } from '../../src/components/Header/Header.jsx';
 import { LensBar } from '../../src/components/LensBar/LensBar.jsx';
@@ -313,6 +314,23 @@ describe('timeline (sheet 22) and Details (sheet 24)', () => {
     expect(admin).toContain('dimmed');
     expect(bottomPanel(defaults, compute(defaults), 'participant', 'filings')).toBeNull();
     expect(bottomPanel(defaults, compute(defaults), 'participant', null)).toBeNull();
+  });
+
+  it('shows a topic with its eyebrow, math button, common mistake and rule (sheet 24B)', () => {
+    const details = detailsFor('tax:income', defaults, compute(defaults), 'participant', ['tax']);
+    const markup = html(<DetailsPanel view="participant" dimmed={false} details={details} selection="tax:income" />);
+    const plain = text(markup);
+    expect(markup).toContain('class="details-eyebrow tax"');
+    expect(plain).toContain('Selected · Tax · Mar 2, 2028 The withholding gap');
+    expect(markup).toContain('aria-expanded="false">Show the math</button>');
+    expect(plain).toContain('Common mistake: the 1099-B may show $20,000 as your basis.');
+    expect(plain).toContain('Rule: Optional flat rate for supplemental wages, Treas. Reg. §31.3402(g)-1 · rates projected from 2026');
+  });
+
+  it('suggests three things to click with nothing selected (CLAUDE.md 7.8.9)', () => {
+    const suggestions = suggestionsFor(defaults, compute(defaults), 'participant', ['tax']);
+    const plain = text(html(<DetailsPanel view="participant" dimmed={false} suggestions={suggestions} />));
+    expect(plain).toContain('Try one of these Ordinary income $30,000 Long-term gain $14,000 1099-B arrives');
   });
 
   it('is never blank in Details', () => {

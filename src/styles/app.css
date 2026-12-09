@@ -1236,3 +1236,97 @@ button {
   margin: 0;
   color: var(--ink-700);
 }
+
+/* The eyebrow takes the color of the lens it came from (sheet 24). */
+.details-eyebrow {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.details-eyebrow.tax {
+  color: var(--tax-text);
+}
+
+.details > p + p,
+.details-fact,
+.details-not-modeled {
+  margin-top: 8px;
+}
+
+.details-math {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--ink-700);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.6;
+}
+
+.details-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.details-mistake {
+  margin-top: 14px;
+  padding: 8px 12px;
+  border: 1px solid var(--warning-border);
+  border-radius: var(--radius-sm);
+  background: var(--warning-fill);
+  color: var(--warning-text);
+  font-size: 13px;
+}
+
+.details-mistake strong {
+  font-weight: 600;
+}
+
+.details .details-rule {
+  margin-top: 12px;
+  color: var(--ink-600);
+  font-size: 12px;
+}
+
+.details .details-not-modeled {
+  padding: 6px 10px;
+  border: 1px dashed var(--ink-400);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+}
+
+.details .details-suggest-label {
+  margin-top: 14px;
+  color: var(--ink-600);
+  font-size: 12px;
+}
+
+.details-suggestions {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.details-suggestions li + li {
+  margin-top: 4px;
+}
+
+.lens-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* A band note that opens a Details topic. */
+button.band-note {
+  width: 100%;
+  background: var(--white);
+  text-align: left;
+}
+
+button.band-note[aria-pressed='true'] {
+  border-style: solid;
+  border-color: var(--tax-line);
+}

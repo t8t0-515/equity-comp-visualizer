@@ -63,7 +63,8 @@
         "saleValue",
         "difference",
         "wages",
-        "tax"
+        "tax",
+        "addlMedicareTax"
       ]
     },
     "money2": {
@@ -1725,8 +1726,11 @@
           "Withheld in all = {withheld}",
           "At {bracket}: {federalAtBracket} − {federalWithheld} = {extraAtFiling} more at filing"
         ],
-        "rule": "Optional flat rate for supplemental wages, Treas. Reg. §31.3402(g)-1 · rates from the {year} reference file",
-        "commonMistake": "the 1099-B may show {reportedBasis} as your basis. Report {costBasis} on Form 8949, or the {spread} already on your W-2 gets taxed twice."
+        "rule": "Optional flat rate for supplemental wages, Treas. Reg. §31.3402(g)-1",
+        "commonMistake": "the 1099-B may show {reportedBasis} as your basis. Report {costBasis} on Form 8949, or the {spread} already on your W-2 gets taxed twice.",
+        "mathExtra": {
+          "additionalMedicare": "Additional Medicare at {addlMedicareRate} = {addlMedicareTax}"
+        }
       },
       "withholdingOnSpread": {
         "view": "admin",
@@ -2132,7 +2136,9 @@
           "Copy details"
         ]
       }
-    }
+    },
+    "ratesFrom": "rates from the {year} reference file",
+    "ratesProjected": "rates projected from {fromYear}"
   },
   "events": {
     "applyOrder": "Events apply in date order. On the same date, a change in control applies before a termination, so double-trigger acceleration sees the deal first.",
