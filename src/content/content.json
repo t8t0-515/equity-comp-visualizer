@@ -1253,7 +1253,13 @@
           "sub": "No withholding or FICA"
         }
       },
-      "emptyPrompt": "Plan an exercise to see the tax."
+      "emptyPrompt": {
+        "text": {
+          "participant": "Nothing is taxed until you exercise.",
+          "admin": "Nothing is taxed or withheld until an exercise."
+        },
+        "action": "+ Plan an exercise"
+      }
     },
     "filings": {
       "participant": {

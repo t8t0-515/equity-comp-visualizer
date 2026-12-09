@@ -214,7 +214,8 @@ export function notModeledNote(finding, view) {
  * { status, chips, spans, notes, projected, prompt, error }:
  * - status 'ok', 'empty' (no exercise planned), 'notModeled' or 'modelError'.
  * - notes: gray dashed notes for what the band leaves out (sheet 12).
- * - prompt: with no exercise, the words that lead to the exercise fields.
+ * - prompt: with no exercise, { text, action }: the words and the button that
+ *   lead to the exercise fields (sheet 22G).
  * - error: with a model error, the words that replace the band.
  */
 export function taxBand(state, results, view = 'participant') {
@@ -232,7 +233,9 @@ export function taxBand(state, results, view = 'participant') {
   }
 
   const { tax, tx } = results;
-  if (tax.status === 'none') return { ...base, status: 'empty', chips: noTax, prompt: t('chips.tax.emptyPrompt') };
+  if (tax.status === 'none') {
+    return { ...base, status: 'empty', chips: noTax, prompt: { text: t('chips.tax.emptyPrompt.text'), action: t('chips.tax.emptyPrompt.action') } };
+  }
 
   if (tax.status !== 'ok') {
     // No numbers for the exercise or the sale: a hatched mark at the exercise,

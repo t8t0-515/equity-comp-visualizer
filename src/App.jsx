@@ -143,7 +143,15 @@ export default function App() {
             onFixField={goToField}
           />
           <LensBar view={view} ui={state.ui} eventCount={state.events.length} onToggle={onToggleLens} />
-          <Timeline view={view} shown={shown} dimmed={needsFix} />
+          <Timeline
+            view={view}
+            shown={shown}
+            dimmed={needsFix}
+            ui={state.ui}
+            onSelect={actions.select}
+            onFocusLens={actions.focusLens}
+            onPlanExercise={() => goToField('plan.exercise.enabled')}
+          />
           <div className="bottom-row">
             <DetailsPanel view={view} dimmed={needsFix} />
           </div>

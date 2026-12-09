@@ -110,7 +110,7 @@ describe('when there is nothing, or nothing to show', () => {
     const b = band({ 'plan.exercise.enabled': false });
     expect(b.status).toBe('empty');
     expect(b.chips.map((c) => c.id)).toEqual(['noTaxAtGrant', 'noTaxAtVest']);
-    expect(b.prompt).toBe('Plan an exercise to see the tax.');
+    expect(b.prompt).toEqual({ text: 'Nothing is taxed until you exercise.', action: '+ Plan an exercise' });
     expect(band({ 'plan.exercise.enabled': false }, 'admin').chips.map((c) => c.id)).toEqual(['nothingToWithhold']);
   });
 

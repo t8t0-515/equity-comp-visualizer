@@ -1,11 +1,18 @@
 // Timeline (How It Works sheet 22): the date axis, the events row and the
-// vesting row. Filled dots are events and hollow dots milestones (CLAUDE.md
+// vesting row, then a band for each open lens, in the order of the lens
+// buttons. Filled dots are events and hollow dots milestones (CLAUDE.md
 // 7.8.4). The expiration sits at the right end; when it falls past the axis,
 // an arrow says it's later.
 
 import { useLayoutEffect, useRef, useState } from 'react';
 import { forView } from '../../lib/text.js';
+import { LENSES } from '../../state/ui.js';
+import { Band, BandLabel } from './Band.jsx';
 import { makeScale, stackLabels, timelineModel, toUtc } from './model.js';
+import { taxBand } from './taxBand.js';
+
+// The band each lens draws. The other lenses join with their milestones (4 to 6).
+const BANDS = { tax: taxBand };
 
 // A width to lay out with before the track is measured (and on the server).
 const FALLBACK_WIDTH = 880;
@@ -42,7 +49,9 @@ function placeLabels(marks, width) {
   return placed.map((m, i) => ({ ...m, row: rows[i] }));
 }
 
-export function Timeline({ view, shown, dimmed }) {
+const noop = () => {};
+
+export function Timeline({ view, shown, dimmed, ui, onSelect = noop, onFocusLens = noop, onPlanExercise = noop }) {
   const { t } = forView(view);
   const [trackRef, width] = useTrackWidth();
   const model = shown ? timelineModel(shown.state, shown.results, view) : null;
@@ -117,6 +126,23 @@ export function Timeline({ view, shown, dimmed }) {
             <div className="track vesting-row" aria-hidden="true">
               <VestingRow vesting={model.vesting} at={at} />
             </div>
+
+            {LENSES.filter((lens) => ui?.lenses.includes(lens) && BANDS[lens]).map((lens) => (
+              <div key={lens} className="band-rows" role="group" aria-label={t(`lenses.${lens}.name`)}>
+                <BandLabel view={view} lens={lens} inFocus={ui.focus === lens} onFocusLens={onFocusLens} />
+                <Band
+                  view={view}
+                  lens={lens}
+                  band={BANDS[lens](shown.state, shown.results, view)}
+                  at={at}
+                  width={width}
+                  selection={ui.selection}
+                  onSelect={onSelect}
+                  onFocusLens={onFocusLens}
+                  onPlanExercise={onPlanExercise}
+                />
+              </div>
+            ))}
           </>
         )}
       </div>
