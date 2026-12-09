@@ -38,7 +38,7 @@ export const dismissedFindings = (results, dismissed = []) =>
 export const conflictCount = (results, lens) => (results?.findings ?? []).filter((f) => f.level === 'conflict' && FINDING_LENS[f.id] === lens).length;
 
 // "the officer's": the admin voice names the holder by role.
-function holderPossessive(state, view) {
+export function holderPossessive(state, view) {
   const { t } = forView(view);
   const { type } = state.holder;
   const role = type === 'employee' && state.settings.filings.section16 ? 'officer' : type;

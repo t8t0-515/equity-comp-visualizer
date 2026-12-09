@@ -1689,8 +1689,14 @@
           "form4Exercise": "File Form 4 for the exercise",
           "preClearanceSale": "Review the pre-clearance request, then file Form 4 for the sale",
           "form4Sale": "File Form 4 for the sale",
-          "form144": "Confirm the broker has {holderPossessive} Rule 144 paperwork"
-        }
+          "form144": "Confirm the broker has {holderPossessive} Rule 144 paperwork",
+          "item402xFlagged": " · a {report} falls in the window",
+          "proxySctNoAmount": "Proxy: report the option award in the Summary Compensation Table",
+          "proxyOutstanding": "Proxy: list the options in the Outstanding Equity Awards table",
+          "proxyExercises": "Proxy: report the exercise in the Option Exercises and Stock Vested table",
+          "preClearanceOnly": "Review the pre-clearance request for the sale"
+        },
+        "empty": "Nothing to file or check: the holder isn't a Section 16 insider or an affiliate, and no trading windows are shown."
       },
       "accounting": {
         "title": "Journal entries",

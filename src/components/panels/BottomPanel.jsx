@@ -3,12 +3,17 @@
 // get forms and tasks. It sits left of Details and follows the lens in focus
 // (CLAUDE.md 7.8.6); a lens without a panel yet leaves Details on its own.
 
+import { adminFilingsPanel } from './admin/filings.js';
 import { adminTaxPanel } from './admin/tax.js';
+import { participantFilingsPanel } from './participant/filings.js';
 import { participantTaxPanel } from './participant/tax.js';
 
 // The panel each lens draws, by view. The other lenses join with their
-// milestones (4 to 6).
-const PANELS = { tax: { participant: participantTaxPanel, admin: adminTaxPanel } };
+// milestones (5 and 6).
+const PANELS = {
+  tax: { participant: participantTaxPanel, admin: adminTaxPanel },
+  filings: { participant: participantFilingsPanel, admin: adminFilingsPanel },
+};
 
 /** The panel for the lens in focus, or null when it has none. */
 export function bottomPanel(state, results, view, focus) {
@@ -45,6 +50,21 @@ export function BottomPanel({ panel, dimmed }) {
                   {r.tag && <span className="row-tag">{r.tag}</span>}
                 </th>
                 <td className="amount">{r.amount}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {panel.calendar?.length > 0 && (
+        <table className="panel-calendar">
+          <tbody>
+            {panel.calendar.map((line) => (
+              <tr key={line.id} className={line.alert ? 'alert' : undefined}>
+                <th scope="row">{line.dateText}</th>
+                <td>
+                  {line.text}
+                  {line.tag && <span className="calendar-tag">{line.tag}</span>}
+                </td>
               </tr>
             ))}
           </tbody>

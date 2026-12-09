@@ -346,7 +346,7 @@ describe('timeline (sheet 22) and Details (sheet 24)', () => {
     const admin = html(<BottomPanel panel={bottomPanel(defaults, compute(defaults), 'admin', 'tax')} dimmed />);
     expect(admin).toContain('<th scope="col">W-2 box</th>');
     expect(admin).toContain('dimmed');
-    expect(bottomPanel(defaults, compute(defaults), 'participant', 'filings')).toBeNull();
+    expect(bottomPanel(defaults, compute(defaults), 'participant', 'accounting')).toBeNull();
     expect(bottomPanel(defaults, compute(defaults), 'participant', null)).toBeNull();
   });
 

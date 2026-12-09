@@ -1530,3 +1530,38 @@ button.band-note[aria-pressed='true'] {
   color: var(--ink-700);
   font-size: 13px;
 }
+
+/* ── Filings panels: a dated calendar (screens 2 and 6) ─────────────── */
+
+.panel-calendar {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.panel-calendar th,
+.panel-calendar td {
+  padding: 8px 0;
+  text-align: left;
+  font-weight: 400;
+  vertical-align: top;
+  border-bottom: 1px solid var(--ink-200);
+}
+
+.panel-calendar tr:last-child th,
+.panel-calendar tr:last-child td {
+  border-bottom: 0;
+}
+
+.panel-calendar th {
+  width: 120px;
+  padding-right: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.panel-calendar tr.alert th,
+.calendar-tag {
+  color: var(--conflict-red);
+}
