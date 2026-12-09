@@ -51,7 +51,6 @@ These questions came from comparing CLAUDE.md with the docs. Each one is settled
 
 36. **Which tab the settings panel opens on.** The wireframes open on Lens settings, following the lens in focus (sheet 13). Milestone 2 opens on Scenario, because no lens has fields yet. *Recommended: switch to Lens settings in milestone 3, once the Tax fields exist.*
 37. **When the band count names the focus.** Sheet 20D reads "2 of 3 bands open · Filings in focus", but 20C (three open) and 20E (two open) leave it out. The build names the focus whenever two or more bands are open. *Recommended: keep that rule, so the count reads the same in every state.*
-38. **Term and FMV at grant in the strip.** Sheet 19A has no words for either, so a 7-year term or a discounted FMV only outlines the grant part. *Recommended: add a short phrase only when either differs from the default, for example "7-yr term" or "FMV $12.00 at grant". Both need new content keys.*
 40. **Outlining part of the holder phrase.** Sheets 19B and 19E outline only the holder part ("Employee, not an insider"), not "public". The content keeps each holder phrase as one string. *Recommended: split the company part into its own key in the design pass.*
 41. **Where Undo lives.** The wireframes show Undo only on the "Fixed" banner (milestone 4). The build also takes Ctrl+Z outside text fields. Is a visible Undo wanted anywhere else, such as the header?
 43. **Timeline labels that collide.** Sheet 22 never shows two labels close together. The build lifts the later label onto a second line. *Recommended: settle the layout in the design pass, with `lib/layout.js`.*
@@ -68,6 +67,7 @@ These questions came from comparing CLAUDE.md with the docs. Each one is settled
 - **42. Hints that read an invalid field:** a hint whose value comes from a field that needs a fix is hidden (`HINT_SOURCES` in `SettingsPanel/fieldText.js`).
 - **45. Vesting in words for other shapes:** `timeline.vesting.summaryPeriodic` ("1/48 a month, with no cliff", also used for a 0-month cliff) and `summaryAllAtOnce` ("All at once on Jan 15, 2030").
 - **46. Why vesting is Not modeled:** `states.notModeledItems.cliffPercent` and `roundEachSettleLast` each name what's left out. The vesting row shows the label and gives screen readers the line; Details shows them once it has topics (milestone 3).
+- **38. Term and FMV at grant in the strip:** the strip adds "7-yr term" for a term other than the default, and "FMV $12.00 at grant" for an FMV at grant other than the exercise price, each as its own outlined part (`grantStrip.term`, `grantStrip.fmvAtGrant`). The FMV is compared with the price, not the default, so a grant priced at FMV never mentions it.
 
 ## Minor
 

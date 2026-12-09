@@ -42,7 +42,7 @@ The screen from Participant vs Admin screen 2, without the lens bands. Changing 
   - The What-if pill.
   - Details' three suggestions (from milestone 3, once there are topics to open).
 - **"Sell all exercised shares"** isn't in the wireframes, which were drawn before CLAUDE.md 7.11.1. Settings editor group 3 shows "Shares sold" as a plain field.
-- **The term and FMV at grant** have no words in the strip, as in sheet 19A. Changing them outlines the grant part (open question 38).
+- **The term and FMV at grant** have words in the strip when they're worth saying: "7-yr term", or "FMV $12.00 at grant" when it differs from the exercise price. Sheet 19A has none (open question 38).
 - **Layout left to the design pass** (milestone 8):
   - Fields sit one per row. Sheet 18F pairs FMV at exercise with Method.
   - Timeline labels that would collide move to a second line.

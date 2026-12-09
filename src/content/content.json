@@ -376,6 +376,8 @@
   "grantStrip": {
     "label": "Grant",
     "grant": "{options} NSOs at {strike}",
+    "fmvAtGrant": "FMV {fmvGrant} at grant",
+    "term": "{termYears}-yr term",
     "granted": "Granted {grantDate}",
     "vesting": "{length}, {cliff}, {period}",
     "vestingParts": {
