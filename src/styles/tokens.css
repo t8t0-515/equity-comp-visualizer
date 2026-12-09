@@ -1,0 +1,48 @@
+/* Design tokens (CLAUDE.md 7.8). Lens colors always appear with the lens name. */
+
+:root {
+  --font: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  /* Neutrals */
+  --ink-900: #18181b;
+  --ink-700: #3f3f46;
+  --ink-600: #52525b;
+  --ink-400: #a1a1aa;
+  --ink-300: #d4d4d8;
+  --ink-200: #e4e4e7;
+  --ink-100: #f4f4f5;
+  --white: #ffffff;
+
+  /* Lenses: line, fill, text */
+  --tax-line: #2563eb;
+  --tax-fill: #dbeafe;
+  --tax-text: #1e3a8a;
+  --filings-line: #c2410c;
+  --filings-fill: #ffedd5;
+  --filings-text: #7c2d12;
+  --accounting-line: #3f3f46;
+  --accounting-fill: #e4e4e7;
+  --accounting-text: #18181b;
+  --whatif-line: #6d28d9;
+  --whatif-fill: #ede9fe;
+  --whatif-text: #4c1d95;
+
+  /* Banners */
+  --conflict-fill: #fef2f2;
+  --conflict-border: #fca5a5;
+  --conflict-text: #7f1d1d;
+  --conflict-red: #b91c1c;
+  --warning-fill: #fffbeb;
+  --warning-border: #fcd34d;
+  --warning-text: #78350f;
+  --fixed-fill: #f0fdf4;
+  --fixed-border: #86efac;
+  --fixed-text: #14532d;
+
+  /* Shape */
+  --radius-lg: 14px;
+  --radius: 10px;
+  --radius-sm: 8px;
+  --pill: 999px;
+  --focus-ring: 0 0 0 2px var(--white), 0 0 0 4px var(--ink-900);
+}
