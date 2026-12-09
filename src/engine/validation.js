@@ -38,6 +38,10 @@ const get = (obj, path) => path.split('.').reduce((o, k) => (o == null ? undefin
 
 const err = (id, field, values = {}, fix = null) => ({ id, level: 'inputError', items: [field], values, cite: CITE, fix });
 
+// A sale needs an exercise: with no exercise planned, the sale's settings are
+// kept but not used (stages 1 and 4 read them the same way).
+const selling = (plan) => plan.exercise.enabled && plan.sale.enabled;
+
 // Date fields in use, as [path, value]. A null vesting start follows the
 // grant date.
 function datesInUse(state) {
@@ -46,7 +50,7 @@ function datesInUse(state) {
     ['grant.date', state.grant.date],
     ...(vesting.start === null ? [] : [['vesting.start', vesting.start]]),
     ...(plan.exercise.enabled ? [['plan.exercise.date', plan.exercise.date]] : []),
-    ...(plan.sale.enabled ? [['plan.sale.date', plan.sale.date]] : []),
+    ...(selling(plan) ? [['plan.sale.date', plan.sale.date]] : []),
     ...events.map((event, i) => [`events.${i}.date`, event.date]),
   ];
 }
@@ -71,7 +75,7 @@ export function validateFields(state) {
   for (const path of POSITIVE) {
     const v = get(state, path);
     if (path.startsWith('plan.exercise') && !plan.exercise.enabled) continue;
-    if (path.startsWith('plan.sale') && !plan.sale.enabled) continue;
+    if (path.startsWith('plan.sale') && !selling(plan)) continue;
     if (!(typeof v === 'number' && v > FIELD_LIMITS[path].above)) errors.push(err('mustBePositive', path));
   }
   const exerciseMin = FIELD_LIMITS['plan.exercise.shares'].min;
@@ -79,7 +83,7 @@ export function validateFields(state) {
     errors.push(err('wholeNumber', 'plan.exercise.shares'));
   }
   const saleMin = FIELD_LIMITS['plan.sale.shares'].min;
-  if (plan.sale.enabled && (!Number.isInteger(plan.sale.shares) || plan.sale.shares < saleMin)) {
+  if (selling(plan) && (!Number.isInteger(plan.sale.shares) || plan.sale.shares < saleMin)) {
     errors.push(err('wholeNumber', 'plan.sale.shares'));
   }
   return errors;
@@ -108,12 +112,12 @@ export function validatePlan(state, { schedule, expiration }) {
   }
 
   const sale = plan.sale;
-  if (sale.enabled) {
+  if (selling(plan)) {
     const held = heldOnSaleDate(state);
     if (sale.shares > held) {
       errors.push(err('tooManySold', 'plan.sale.shares', { held, date: sale.date }, held > 0 ? { label: 'useHeld', change: { 'plan.sale.shares': held } } : null));
     }
-    if (ex.enabled && sale.date < ex.date) {
+    if (sale.date < ex.date) {
       errors.push(err('saleBeforeExercise', 'plan.sale.date', { exerciseDate: ex.date }, { label: 'sellOnExercise', change: { 'plan.sale.date': ex.date } }));
     }
   }

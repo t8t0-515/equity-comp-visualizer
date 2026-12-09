@@ -85,6 +85,14 @@ describe('stage 2: input errors stop the pipeline and show no numbers', () => {
     expect(run({ 'vesting.start': null }).status).toBe('ok');
   });
 
+  it('treats the sale as off while no exercise is planned, keeping its settings', () => {
+    // The Scenario tab hides the sale then, so nothing may be reported on it.
+    expect(run({ 'plan.exercise.enabled': false }).status).toBe('ok');
+    expect(run({ 'plan.exercise.enabled': false, 'plan.sale.shares': 'abc', 'plan.sale.date': '' }).status).toBe('ok');
+    const r = run({ 'plan.exercise.enabled': false });
+    expect(r.tx.sale).toBeNull();
+  });
+
   it('checks the section 6 limits', () => {
     expect(only(run({ 'grant.options': 0 }))).toContain('outOfRange');
     expect(only(run({ 'grant.options': 4000.5 }))).toContain('wholeNumber');
