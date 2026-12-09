@@ -5,7 +5,10 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { compute } from './engine/compute.js';
+import { groupById } from './fields/groups.js';
+import { fieldAt } from './fields/registry.js';
 import { forView } from './lib/text.js';
+import { canOpenLens } from './state/ui.js';
 import { decodeHash, shareUrl, useUrlSync } from './state/urlSync.js';
 import { canReset, changedSinceLink, useAppState } from './state/useAppState.js';
 import { DetailsPanel } from './components/DetailsPanel/DetailsPanel.jsx';
@@ -31,7 +34,9 @@ export default function App() {
   const { state, actions } = useAppState(opened.state);
   const [notice, setNotice] = useState(opened.notice);
   const [linked, setLinked] = useState(opened.linked);
-  const [tab, setTab] = useState('scenario');
+  // The panel follows the lens in focus on Lens settings, and falls back to
+  // Scenario with no lens open (open question 36, settled).
+  const [tab, setTab] = useState('lens');
   const [focusField, setFocusField] = useState(null);
   const view = state.ui.view;
   const { t } = forView(view);
@@ -70,10 +75,26 @@ export default function App() {
     setFocusField(null);
   }, [focusField]);
 
-  const goToField = useCallback((path) => {
-    setTab('scenario');
-    setFocusField(path);
-  }, []);
+  // A field lives on the Scenario tab, or on the Lens settings of the lens
+  // whose group holds it, which opens or takes focus to show it.
+  const openLenses = state.ui.lenses;
+  const goToField = useCallback(
+    (path) => {
+      const lens = groupById(fieldAt(path)?.group)?.lens;
+      if (lens && openLenses.includes(lens)) actions.focusLens(lens);
+      else if (lens) actions.toggleLens(lens);
+      setTab(lens ? 'lens' : 'scenario');
+      setFocusField(path);
+    },
+    [actions, openLenses],
+  );
+
+  // A newly opened lens takes focus, so its settings are ready the moment its
+  // band appears (sheet 13).
+  const onToggleLens = (lens) => {
+    if (!state.ui.lenses.includes(lens) && canOpenLens(state.ui, lens)) setTab('lens');
+    actions.toggleLens(lens);
+  };
 
   useEffect(() => {
     const onKeyDown = (event) => {
@@ -109,6 +130,7 @@ export default function App() {
           results={results}
           eventCount={state.events.length}
           onChange={actions.change}
+          onFocusLens={actions.focusLens}
         />
         <main className="main">
           <GrantStrip
@@ -120,7 +142,7 @@ export default function App() {
             onEdit={() => goToField(FIRST_FIELD)}
             onFixField={goToField}
           />
-          <LensBar view={view} ui={state.ui} eventCount={state.events.length} onToggle={actions.toggleLens} />
+          <LensBar view={view} ui={state.ui} eventCount={state.events.length} onToggle={onToggleLens} />
           <Timeline view={view} shown={shown} dimmed={needsFix} />
           <div className="bottom-row">
             <DetailsPanel view={view} dimmed={needsFix} />

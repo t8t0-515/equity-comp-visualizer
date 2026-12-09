@@ -541,6 +541,55 @@ button {
   gap: 8px;
 }
 
+/* Small lens tabs, one per open band, to move focus by hand (sheet 13). */
+.lens-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.lens-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--ink-300);
+  border-radius: var(--pill);
+  background: var(--white);
+  color: var(--ink-700);
+  font-size: 12px;
+}
+
+.lens-tab.tax[aria-pressed='true'] {
+  border-color: var(--tax-line);
+  background: var(--tax-fill);
+  color: var(--tax-text);
+}
+
+.lens-tab.filings[aria-pressed='true'] {
+  border-color: var(--filings-line);
+  background: var(--filings-fill);
+  color: var(--filings-text);
+}
+
+.lens-tab.accounting[aria-pressed='true'] {
+  border-color: var(--accounting-line);
+  background: var(--accounting-fill);
+  color: var(--accounting-text);
+}
+
+.lens-tab.whatIf[aria-pressed='true'] {
+  border-color: var(--whatif-line);
+  background: var(--whatif-fill);
+  color: var(--whatif-text);
+}
+
+.lens-settings-title + .field,
+.lens-settings-title + .field-hint {
+  margin-top: 12px;
+}
+
 .panel-note {
   margin: 12px 0 0;
   padding: 10px 12px;

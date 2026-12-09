@@ -9,6 +9,7 @@ import { DetailsPanel } from '../../src/components/DetailsPanel/DetailsPanel.jsx
 import { GrantStrip } from '../../src/components/GrantStrip/GrantStrip.jsx';
 import { Header } from '../../src/components/Header/Header.jsx';
 import { LensBar } from '../../src/components/LensBar/LensBar.jsx';
+import { LensSettings, lensSettingsFields } from '../../src/components/SettingsPanel/LensSettings.jsx';
 import { SettingsPanel } from '../../src/components/SettingsPanel/SettingsPanel.jsx';
 import { Timeline } from '../../src/components/Timeline/Timeline.jsx';
 import { compute } from '../../src/engine/compute.js';
@@ -157,6 +158,61 @@ describe('settings panel (sheet 18)', () => {
         expect(panel(state, { tab: 'lens' })).toMatch(/\S/);
       }
     }
+  });
+});
+
+describe('Lens settings (sheets 13 and 18)', () => {
+  const lensPanel = (state) =>
+    text(
+      html(
+        <LensSettings
+          view={state.ui.view}
+          ui={state.ui}
+          state={state}
+          results={compute(state)}
+          eventCount={state.events.length}
+          onChange={noop}
+          onFocusLens={noop}
+        />,
+      ),
+    );
+
+  it("gives the participant their own estimates, with the employer's payroll read-only (18A)", () => {
+    const plain = lensPanel(defaults);
+    expect(plain).toContain('Tax · your taxes');
+    for (const label of ['Withholding at exercise', 'Flat 22% supplemental', 'Set by your employer', 'Federal bracket', 'Long-term rate']) {
+      expect(plain).toContain(label);
+    }
+    expect(plain).toContain('State income tax');
+    expect(plain).toContain('Net investment income tax (3.8%)');
+    expect(plain).toContain('Rates only drive the estimates. The income amounts come from the grant.');
+    for (const label of ['Over $1M supplemental', 'Covered employee under 162(m)', 'Corporate tax rate']) expect(plain).not.toContain(label);
+  });
+
+  it("gives the administrator company policy, without the participant's rates (18B)", () => {
+    const plain = lensPanel(applyChanges(defaults, { 'ui.view': 'admin' }));
+    expect(plain).toContain('Tax · company duties');
+    for (const label of ['Federal withholding method', 'Flat 22%', 'Aggregate · next', 'Forces 37% on the excess', 'Covered employee under 162(m)', 'Corporate tax rate']) {
+      expect(plain).toContain(label);
+    }
+    expect(plain).toContain("Policy inputs. The bracket and gains rate aren't here");
+    for (const label of ['Federal bracket', 'Long-term rate', 'State income tax']) expect(plain).not.toContain(label);
+  });
+
+  it('shows a field that needs a fix in either view, so it can be fixed', () => {
+    const bad = applyChanges(defaults, { 'settings.tax.participant.stateRate': 0.2, 'ui.view': 'admin' });
+    const paths = lensSettingsFields('tax', bad, compute(bad), 'admin').map((e) => e.path);
+    expect(paths).toContain('settings.tax.participant.stateRate');
+    expect(lensPanel(bad)).toContain('Enter a value from 0% to 15%.');
+  });
+
+  it('adds a tab for each open band, in band order, and names a lens with no settings yet', () => {
+    const two = applyChanges(defaults, { 'ui.lenses': ['filings', 'tax'], 'ui.focus': 'filings' });
+    const markup = html(<LensSettings view="participant" ui={two.ui} state={two} results={compute(two)} eventCount={0} onChange={noop} onFocusLens={noop} />);
+    expect(text(markup)).toMatch(/Tax .*Filings/);
+    expect(markup).toMatch(/aria-pressed="true"[^>]*>.*?Filings/);
+    expect(text(markup)).toContain('Your forms and when you can trade');
+    expect(lensPanel(defaults)).not.toContain('Filings');
   });
 });
 

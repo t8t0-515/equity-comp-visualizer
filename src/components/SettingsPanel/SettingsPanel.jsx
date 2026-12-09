@@ -1,10 +1,11 @@
 // The settings panel (How It Works sheet 18): two tabs, Scenario and Lens
 // settings. Lens settings follows the lens in focus; with no lens open the
-// panel falls back to the Scenario tab (sheet 20A). Each lens's own fields
-// join with its milestone (3 to 6); until then its tab names the lens and
-// what it answers.
+// panel falls back to the Scenario tab (sheet 20A). A lens whose fields
+// haven't joined the registry yet (milestones 4 to 6) names the lens and what
+// it answers.
 
 import { forView } from '../../lib/text.js';
+import { LensSettings } from './LensSettings.jsx';
 import { ScenarioTab } from './ScenarioTab.jsx';
 
 export const PANEL_TABS = ['scenario', 'lens'];
@@ -12,21 +13,7 @@ export const PANEL_TABS = ['scenario', 'lens'];
 /** The tab that shows: Lens settings needs a lens in focus. */
 export const activeTab = (tab, ui) => (tab === 'lens' && ui.focus ? 'lens' : 'scenario');
 
-function LensSettings({ view, lens, eventCount }) {
-  const { t, tf } = forView(view);
-  const title = lens === 'whatIf' ? tf('lenses.whatIf.panelTitle', { count: eventCount }) : t(`lenses.${lens}.panelTitle`);
-  return (
-    <div>
-      <h3 className="eyebrow lens-settings-title">
-        <span className={`lens-dot ${lens}`} aria-hidden="true" />
-        {title}
-      </h3>
-      <p className="field-hint">{t(`lenses.${lens}.question`)}</p>
-    </div>
-  );
-}
-
-export function SettingsPanel({ view, ui, tab, onTab, state, results, eventCount, onChange }) {
+export function SettingsPanel({ view, ui, tab, onTab, state, results, eventCount, onChange, onFocusLens }) {
   const { t } = forView(view);
   const active = activeTab(tab, ui);
   const labels = { scenario: t('scenarioTab.tab'), lens: t('scenarioTab.settingsTab') };
@@ -67,7 +54,9 @@ export function SettingsPanel({ view, ui, tab, onTab, state, results, eventCount
         <ScenarioTab view={view} state={state} results={results} onChange={onChange} />
       </div>
       <div id="panel-lens" role="tabpanel" aria-labelledby="panel-tab-lens" hidden={active !== 'lens'}>
-        {ui.focus && <LensSettings view={view} lens={ui.focus} eventCount={eventCount} />}
+        {ui.focus && (
+          <LensSettings view={view} ui={ui} state={state} results={results} eventCount={eventCount} onChange={onChange} onFocusLens={onFocusLens} />
+        )}
       </div>
     </aside>
   );
