@@ -9,6 +9,7 @@ import { scaleUtc } from 'd3-scale';
 import { addCalendarDays, addCalendarMonths } from '../../lib/dates.js';
 import { forView } from '../../lib/text.js';
 import { date as formatDate, percent } from '../../lib/format.js';
+import { sharesSold } from '../../engine/limits.js';
 import { vestingStart } from '../../engine/vesting.js';
 
 // The axis runs past the last dated item by this much, so its label has room.
@@ -64,7 +65,7 @@ function events(state, results, view) {
       : tf('timeline.events.exercise', { shares: ex.shares });
     list.push({ id: 'exercise', kind: 'event', date: ex.date, name });
     if (sale.enabled && !sameDaySale) {
-      list.push({ id: 'sale', kind: 'event', date: sale.date, name: tf('timeline.events.sale', { shares: sale.shares }) });
+      list.push({ id: 'sale', kind: 'event', date: sale.date, name: tf('timeline.events.sale', { shares: sharesSold(state) }) });
     }
   }
   if (tranches) list.push({ id: 'fullyVested', kind: 'milestone', date: tranches.at(-1).date, name: t('timeline.events.fullyVested') });

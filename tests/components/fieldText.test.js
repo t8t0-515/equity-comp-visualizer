@@ -36,6 +36,14 @@ describe('field words, from the registry and content.json', () => {
     expect(fieldHint(at('plan.sale.shares'), defaults, results)).toBe('Up to the 2,000 exercised');
   });
 
+  it('says how many shares the sale follows, in the singular for one', () => {
+    expect(fieldHint(at('plan.sale.allExercised'), defaults, results)).toBe('2,000 shares · follows the exercise');
+    const one = applyChanges(defaults, { 'plan.exercise.shares': 1 });
+    expect(fieldHint(at('plan.sale.allExercised'), one, compute(one))).toBe('1 share · follows the exercise');
+    const off = applyChanges(defaults, { 'plan.sale.allExercised': false });
+    expect(fieldHint(at('plan.sale.allExercised'), off, compute(off))).toBe('Sells only the shares entered below');
+  });
+
   it('hides a hint whose value can\'t be known yet', () => {
     const broken = applyChanges(defaults, { 'grant.options': 'abc' });
     expect(fieldHint(at('plan.exercise.date'), broken, compute(broken))).toBeNull();

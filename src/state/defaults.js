@@ -19,7 +19,8 @@ export const defaults = {
   },
   plan: {
     exercise: { enabled: true, date: '2028-03-02', shares: 2000, fmv: 25.0, method: 'cash' }, // cash | sellToCover | sameDaySale | netExercise
-    sale: { enabled: true, date: '2029-04-10', shares: 2000, price: 32.0 },
+    // allExercised: the sale is every share still held (CLAUDE.md 7.11.1); shares is used only when it's off.
+    sale: { enabled: true, date: '2029-04-10', allExercised: true, shares: 2000, price: 32.0 },
   },
   holder: { type: 'employee', country: 'US' }, // employee | director | consultant
   company: { type: 'public', fiscalYearEnd: '12-31' },

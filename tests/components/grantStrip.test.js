@@ -52,8 +52,14 @@ describe('grant strip phrases (How It Works sheet 19)', () => {
     expect(strip({ 'holder.type': 'director' }).at(-1).text).toBe('Non-employee director · Section 16 · affiliate · public');
   });
 
-  it('names the shares sold when they differ from the shares exercised', () => {
-    expect(texts(strip({ 'plan.sale.shares': 1500 }))).toContain('Sell 1,500 at $32.00 · Apr 10, 2029');
+  it('names the shares sold when the reader sells part of them', () => {
+    expect(texts(strip({ 'plan.sale.allExercised': false, 'plan.sale.shares': 1500 }))).toContain('Sell 1,500 at $32.00 · Apr 10, 2029');
+  });
+
+  it('follows the exercise while the sale is every share exercised (CLAUDE.md 7.11.1)', () => {
+    const parts = strip({ 'plan.exercise.shares': 1500 });
+    expect(texts(parts)).toContain('Sell at $32.00 · Apr 10, 2029');
+    expect(changed(parts)).toEqual(['exercise']);
   });
 
   it('describes other vesting shapes', () => {

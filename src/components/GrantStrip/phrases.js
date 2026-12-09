@@ -8,6 +8,7 @@
 
 import { addCalendarMonths } from '../../lib/dates.js';
 import { forView } from '../../lib/text.js';
+import { heldOnSaleDate, sharesSold } from '../../engine/limits.js';
 import { vestingStart } from '../../engine/vesting.js';
 import { getPath, isEqual } from '../../state/changes.js';
 import { defaults } from '../../state/defaults.js';
@@ -81,8 +82,8 @@ export function stripParts(state, results, view = 'participant') {
     parts.push({ id: 'exercise', text, changed: differs(state, EXERCISE) });
     let saleText;
     if (!sale.enabled) saleText = t('grantStrip.noSale');
-    else if (sale.shares === ex.shares) saleText = tf('grantStrip.sale', { salePrice: sale.price, saleDate: sale.date });
-    else saleText = tf('grantStrip.saleShares', { shares: sale.shares, salePrice: sale.price, saleDate: sale.date });
+    else if (sharesSold(state) === heldOnSaleDate(state)) saleText = tf('grantStrip.sale', { salePrice: sale.price, saleDate: sale.date });
+    else saleText = tf('grantStrip.saleShares', { shares: sharesSold(state), salePrice: sale.price, saleDate: sale.date });
     parts.push({ id: 'sale', text: saleText, changed: differs(state, SALE) });
   }
 

@@ -29,6 +29,12 @@ describe('timeline model (How It Works sheet 22)', () => {
     expect(m.expiry).toEqual({ date: '2036-01-15', name: 'Expires', dateText: 'Jan 15, 2036', past: true });
   });
 
+  it('labels the sale with the shares it follows from the exercise', () => {
+    const saleName = (changes) => model(changes).events.find((e) => e.id === 'sale').name;
+    expect(saleName({ 'plan.exercise.shares': 1500 })).toBe('Sale · 1,500');
+    expect(saleName({ 'plan.sale.allExercised': false, 'plan.sale.shares': 1200 })).toBe('Sale · 1,200');
+  });
+
   it('collapses a same-day sale into one event (22B)', () => {
     const m = model({ 'plan.exercise.method': 'sameDaySale', 'plan.sale.date': '2028-03-02', 'plan.sale.price': 25 });
     expect(m.events.map((e) => e.name)).toEqual(['Grant', 'Cliff vest · 1,000', 'Exercise and sell · 2,000', 'Fully vested']);

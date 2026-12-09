@@ -577,6 +577,14 @@
       "label": "Sell the shares",
       "hintOff": "Off keeps the shares"
     },
+    "sellAllExercised": {
+      "label": "Sell all exercised shares",
+      "hint": {
+        "one": "{count} share · follows the exercise",
+        "other": "{count} shares · follows the exercise"
+      },
+      "hintOff": "Sells only the shares entered below"
+    },
     "saleDate": {
       "label": "Sale date",
       "hint": "Long-term from {longTermDate}"

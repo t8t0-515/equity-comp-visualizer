@@ -22,3 +22,19 @@ export function vestedOnExerciseDate(state, results) {
 export function heldOnSaleDate(state) {
   return state.plan.exercise.enabled ? state.plan.exercise.shares : 0;
 }
+
+/**
+ * Whether the sale is every share held (CLAUDE.md 7.11.1): the reader's own
+ * setting, which a same-day sale forces on without changing state.
+ */
+export function sellsAllHeld(state) {
+  return state.plan.sale.allExercised === true || state.plan.exercise.method === 'sameDaySale';
+}
+
+/**
+ * Shares sold on the sale date. Stage 4 calculates it and it's never stored:
+ * every share held, or the reader's own number while "all exercised" is off.
+ */
+export function sharesSold(state) {
+  return sellsAllHeld(state) ? heldOnSaleDate(state) : state.plan.sale.shares;
+}

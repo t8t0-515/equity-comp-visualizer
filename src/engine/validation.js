@@ -4,7 +4,7 @@
 // (open question 18, recommended reading).
 
 import { isIsoDate } from '../lib/dates.js';
-import { heldOnSaleDate } from './limits.js';
+import { heldOnSaleDate, sellsAllHeld } from './limits.js';
 import { vestedOn } from './vesting.js';
 
 const CITE = 'Input limits (How It Works sheets 4 to 6)';
@@ -41,6 +41,10 @@ const err = (id, field, values = {}, fix = null) => ({ id, level: 'inputError', 
 // A sale needs an exercise: with no exercise planned, the sale's settings are
 // kept but not used (stages 1 and 4 read them the same way).
 const selling = (plan) => plan.exercise.enabled && plan.sale.enabled;
+
+// The reader's own number of shares sold is used only while the sale isn't
+// every share held (CLAUDE.md 7.11.1); otherwise it's kept but not checked.
+const ownSaleShares = (state) => selling(state.plan) && !sellsAllHeld(state);
 
 // Date fields in use, as [path, value]. A null vesting start follows the
 // grant date.
@@ -83,7 +87,7 @@ export function validateFields(state) {
     errors.push(err('wholeNumber', 'plan.exercise.shares'));
   }
   const saleMin = FIELD_LIMITS['plan.sale.shares'].min;
-  if (selling(plan) && (!Number.isInteger(plan.sale.shares) || plan.sale.shares < saleMin)) {
+  if (ownSaleShares(state) && (!Number.isInteger(plan.sale.shares) || plan.sale.shares < saleMin)) {
     errors.push(err('wholeNumber', 'plan.sale.shares'));
   }
   return errors;
@@ -114,7 +118,7 @@ export function validatePlan(state, { schedule, expiration }) {
   const sale = plan.sale;
   if (selling(plan)) {
     const held = heldOnSaleDate(state);
-    if (sale.shares > held) {
+    if (ownSaleShares(state) && sale.shares > held) {
       errors.push(err('tooManySold', 'plan.sale.shares', { held, date: sale.date }, held > 0 ? { label: 'useHeld', change: { 'plan.sale.shares': held } } : null));
     }
     if (sale.date < ex.date) {

@@ -2,7 +2,7 @@
 
 ## Milestone 2: interface (in progress, Dec 9, 2026)
 
-The screen from Participant vs Admin screen 2, without the lens bands. Changing a Scenario field moves the timeline, and a copied link restores the scenario in a new tab. `npm test`: 611 passed.
+The screen from Participant vs Admin screen 2, without the lens bands. Changing a Scenario field moves the timeline, and a copied link restores the scenario in a new tab. `npm test`: 618 passed.
 
 - **State** (`state/`):
   - One store with Undo. Each change to the scenario is one step, and one visit to a field is one step however many keys are typed.
@@ -18,6 +18,11 @@ The screen from Participant vs Admin screen 2, without the lens bands. Changing 
   - The Lens settings tab names the lens in focus.
 - **Timeline** (sheet 22): the date axis, the events row and the vesting row. Events are filled dots and milestones hollow. The vesting row is described in words for screen readers.
 - **Details** (sheet 24A): the empty state.
+- **The sale follows the exercise** (CLAUDE.md 7.11.1), on branch `milestone-2/sale-follows-exercise`, waiting for Alex's OK:
+  - `plan.sale.allExercised`, on by default. Stage 4 derives the shares sold and never stores them.
+  - The `tooManySold` and whole-number checks on shares sold apply only while it's off. A same-day sale forces it on.
+  - The Scenario tab shows "Sell all exercised shares", and shows "Shares sold" only while it's off. The switch's words are new: no sheet has them.
+  - The answer-key scenarios `sale50001` and `sale50000_40` gain `"plan.sale.allExercised": false` in their inputs. No expected value changed.
 - **Engine fix:** with no exercise planned, stage 2 no longer checks the hidden sale. It used to report `tooManySold` and dim the screen (CLAUDE.md 7.11.1, new bullet).
 - **Tests:**
   - Pure tests for the strip phrases, lens bar, field words and timeline model.
@@ -34,6 +39,7 @@ The screen from Participant vs Admin screen 2, without the lens bands. Changing 
   - The "changed" dot on closed lenses.
   - The What-if pill.
   - Details' three suggestions (from milestone 3, once there are topics to open).
+- **"Sell all exercised shares"** isn't in the wireframes, which were drawn before CLAUDE.md 7.11.1. Settings editor group 3 shows "Shares sold" as a plain field.
 - **Same-day sale:** the sale date and price still show in the Scenario tab. Sheet 19C hides them (open questions 33 and 39).
 - **The term and FMV at grant** have no words in the strip, as in sheet 19A. Changing them outlines the grant part (open question 38).
 - **Layout left to the design pass** (milestone 8):
@@ -56,7 +62,6 @@ The screen from Participant vs Admin screen 2, without the lens bands. Changing 
 
 ### Still to do in milestone 2
 
-- **`plan.sale.allExercised`** (CLAUDE.md 7.11.1) is on branch `milestone-2/sale-follows-exercise`. It waits for Alex's OK because it adds an input to two answer-key scenarios.
 - A screen-reader pass with NVDA or VoiceOver. Keyboard order and accessible names were checked in the browser, and the screen was checked at 1,100, 1,159, 1,160, 1,280, 1,360 and 1,440px.
 
 ## Milestone 1: engine (in progress, Dec 4, 2026)

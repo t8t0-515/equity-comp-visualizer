@@ -63,7 +63,7 @@ describe('stage 2: input errors stop the pipeline and show no numbers', () => {
 
   it('flags a sale before the exercise and selling more than held', () => {
     expect(only(run({ 'plan.sale.date': '2028-01-01' }))).toEqual(['saleBeforeExercise']);
-    expect(only(run({ 'plan.sale.shares': 2001 }))).toEqual(['tooManySold']);
+    expect(only(run({ 'plan.sale.allExercised': false, 'plan.sale.shares': 2001 }))).toEqual(['tooManySold']);
   });
 
   it('flags a date that isn\'t a full calendar date, in any date field', () => {
@@ -98,6 +98,37 @@ describe('stage 2: input errors stop the pipeline and show no numbers', () => {
     expect(only(run({ 'grant.options': 4000.5 }))).toContain('wholeNumber');
     expect(only(run({ 'settings.accounting.volatility': 2 }))).toEqual(['outOfRange']);
     expect(only(run({ 'grant.strike': 0 }))).toEqual(['mustBePositive']);
+  });
+});
+
+describe('the sale follows the exercise (CLAUDE.md 7.11.1)', () => {
+  it('sells every share exercised by default, and never stores the number', () => {
+    const state = applyChanges(defaults, { 'plan.exercise.shares': 1500 });
+    const r = compute(state);
+    expect(r.status).toBe('ok');
+    expect(r.tx.sale).toMatchObject({ shares: 1500, value: 48000 });
+    expect(state.plan.sale.shares).toBe(2000);
+  });
+
+  it("uses the reader's own number once it's off, and checks it only then", () => {
+    expect(run({ 'plan.sale.allExercised': false, 'plan.sale.shares': 1200 }).tx.sale.shares).toBe(1200);
+    expect(run({ 'plan.sale.shares': 2001 }).status).toBe('ok');
+    expect(run({ 'plan.sale.shares': 'abc' }).status).toBe('ok');
+    expect(ids(run({ 'plan.sale.allExercised': false, 'plan.sale.shares': 'abc' }), 'inputError')).toEqual(['wholeNumber']);
+  });
+
+  it('is forced on by a same-day sale, leaving the setting as it was', () => {
+    const state = applyChanges(defaults, {
+      'plan.exercise.method': 'sameDaySale',
+      'plan.sale.date': '2028-03-02',
+      'plan.sale.price': 25,
+      'plan.sale.allExercised': false,
+      'plan.sale.shares': 5000,
+    });
+    const r = compute(state);
+    expect(r.status).toBe('ok');
+    expect(r.tx.sale).toMatchObject({ shares: 2000, value: 50000 });
+    expect(state.plan.sale.allExercised).toBe(false);
   });
 });
 

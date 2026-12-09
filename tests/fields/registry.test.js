@@ -129,6 +129,16 @@ describe('showing and editing', () => {
     expect(shown(applyChanges(defaults, { 'plan.sale.enabled': false })).filter((p) => p.startsWith('plan.sale'))).toEqual(['plan.sale.enabled']);
   });
 
+  it("shows Shares sold only while the sale isn't every share exercised (CLAUDE.md 7.11.1)", () => {
+    const sale = (changes) => shown(applyChanges(defaults, changes)).filter((p) => p.startsWith('plan.sale'));
+    expect(sale({})).toEqual(['plan.sale.enabled', 'plan.sale.date', 'plan.sale.allExercised', 'plan.sale.price']);
+    expect(sale({ 'plan.sale.allExercised': false })).toContain('plan.sale.shares');
+    // A same-day sale sells every share at exercise: nothing to choose.
+    const sameDay = sale({ 'plan.exercise.method': 'sameDaySale', 'plan.sale.allExercised': false });
+    expect(sameDay).not.toContain('plan.sale.allExercised');
+    expect(sameDay).not.toContain('plan.sale.shares');
+  });
+
   it('makes vesting start and rounding read-only for participants', () => {
     const readOnly = registry.filter((f) => !isEditable(f, 'participant')).map((f) => f.path);
     expect(readOnly).toEqual(['vesting.start', 'vesting.rounding']);

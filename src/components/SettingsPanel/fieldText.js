@@ -24,6 +24,10 @@ const HINT_VALUES = {
     const from = results?.status === 'ok' ? results.tax?.sale?.longTermFrom : null;
     return from ? { longTermDate: formatDate(from) } : null;
   },
+  'plan.sale.allExercised': (entry, state) => {
+    const held = helpers.heldOnSaleDate(state);
+    return isNumber(held) ? { count: shares(held) } : null;
+  },
   'plan.sale.shares': (entry, state) => {
     const held = helpers.heldOnSaleDate(state);
     return isNumber(held) ? { held: shares(held) } : null;
@@ -40,7 +44,8 @@ function vestedValues(state, results) {
   return isNumber(vested) ? { vested: shares(vested) } : null;
 }
 
-const placeholdersIn = (template) => [...String(template).matchAll(/\{(\w+)\}/g)].map(([, name]) => name);
+// A template may be a plural or voice object: look through all its forms.
+const placeholdersIn = (template) => [...JSON.stringify(template).matchAll(/\{(\w+)\}/g)].map(([, name]) => name);
 
 export function fieldLabel(entry, view) {
   return translate(`${entry.key}.label`, {}, view);

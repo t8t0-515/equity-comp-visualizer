@@ -20,8 +20,8 @@
     { "setting": "Exercise method", "source": "sheet 11", "paths": ["plan.exercise.method"], "lenses": ["timeline", "tax", "filings", "accounting"] },
     {
       "setting": "Sale date, shares, price",
-      "source": "sheet 11; Settings editor groups sheet 3 agrees for the toggle, date and shares, and tags the price Tax and Filings only (open question 48)",
-      "paths": ["plan.sale.enabled", "plan.sale.date", "plan.sale.shares", "plan.sale.price"],
+      "source": "sheet 11; Settings editor groups sheet 3 agrees for the toggle, date and shares, and tags the price Tax and Filings only (open question 48). Sell all exercised shares (CLAUDE.md 7.11.1) decides the shares sold, so it takes their tags",
+      "paths": ["plan.sale.enabled", "plan.sale.date", "plan.sale.allExercised", "plan.sale.shares", "plan.sale.price"],
       "lenses": ["timeline", "tax", "filings", "whatIf"]
     },
     { "setting": "Holder type", "source": "sheet 11", "paths": ["holder.type"], "lenses": ["tax"] },

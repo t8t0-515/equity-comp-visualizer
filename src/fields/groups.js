@@ -20,7 +20,7 @@ export const groups = [
     key: 'editor.groups.plan',
     sections: [
       { id: 'exercise', fields: ['plan.exercise.enabled', 'plan.exercise.date', 'plan.exercise.shares', 'plan.exercise.fmv', 'plan.exercise.method'] },
-      { id: 'sale', fields: ['plan.sale.enabled', 'plan.sale.date', 'plan.sale.shares', 'plan.sale.price'] },
+      { id: 'sale', fields: ['plan.sale.enabled', 'plan.sale.date', 'plan.sale.allExercised', 'plan.sale.shares', 'plan.sale.price'] },
     ],
   },
   {
