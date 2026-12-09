@@ -1,5 +1,52 @@
 # Changelog
 
+## Milestone 3: Tax lens (in progress, Dec 9, 2026)
+
+The Tax lens in both views: its settings, its band under the timeline, its bottom panel and its Details topics, from How It Works sheets 5, 7, 12, 18, 22 to 24 and Participant vs Admin screens 1 and 5. `npm test`: 702 passed.
+
+- **Settings** (sheets 5 and 18):
+  - The ten Tax settings join the field registry, each with its owner, its lens tags and the view whose panel shows it (`panel`, from sheet 5's "Shown in").
+  - The federal bracket and long-term rate are picked from lists in the year file (CLAUDE.md 7.4.10). Rates named in labels and hints come from the exercise year's file.
+  - A flat state rate is 0% to 15%, or empty for none (question 49). Aggregate withholding shows dimmed with "Next" and can't be picked (question 10).
+  - The Lens settings tab draws the lens in focus from the registry, with its note beneath. A field that needs a fix shows in either view. With two or more bands open, small lens tabs move focus.
+  - The panel opens on Lens settings and follows the lens in focus (question 36). A link to a Tax field opens its lens.
+- **Band** (sheets 7 and 22): `Timeline/taxBand.js` pins every tax moment to its date, and `Timeline/Band.jsx` draws it under the vesting row.
+  - Participant: no tax at grant or vest, the income, the gain or loss, the time-held bracket, and the W-2 (or 1099-NEC) and 1099-B.
+  - Administrator: nothing to withhold, withholding, employer FICA, the deduction with its 162(m) note, the W-2 to furnish, and no company tax at sale. A director or consultant gets the 1099-NEC instead.
+  - With no exercise planned, the two dashed "No tax" chips and a prompt that opens the exercise fields (22G).
+  - Not modeled (sell-to-cover, net exercise, crossing $1M or $200,000, a year with no rules file): a hatched mark at the exercise, a note naming what's left out, and no numbers. A model error replaces the band.
+  - A note under the band names the years whose rates are projected (CLAUDE.md 7.2.13, question 50).
+  - Chips stack so none collides (`lib/layout.js`). Clicking a chip selects it and gives the lens focus; clicking the band label gives it focus.
+- **Bottom panels** (sheet 23): left of Details, following the lens in focus.
+  - Participant (`panels/participant/tax.js`): "Where the money goes", adding to the net, then the cash needed and the long-term tip or the loss note.
+  - Administrator (`panels/admin/tax.js`): the W-2 boxes for the exercise, or the 1099-NEC panel.
+  - Both repeat the band's projected note in a footnote.
+- **Details** (sheet 24): `DetailsPanel/details.js` opens the selected chip's topic, with the eyebrow in the lens color, Show the math, facts, what isn't modeled, the common mistake, and the rule line. A rate topic's rule line names its year file, or the year it's projected from. A chip with no topic explains itself from its own words and cite. With nothing selected, Details suggests three chips of the open bands (CLAUDE.md 7.8.9). Escape clears the selection.
+- **Engine:** the tax stage says what a short-term gain would owe on the first long-term day (`sale.longTermAlternative`), so the tip's $2,380 comes from the engine (section 8).
+- **Brief:** CLAUDE.md 7.8.11 (time held, rounded to the nearest month); 7.4.9 and 7.4.10; the state rate limit in section 6; 7.2.13's lens labeling; and the new files in section 5.
+
+### Differences from the wireframes
+
+- **Lens settings:**
+  - The participant panel lists the employer's settings first, then the holder's estimates, in group order. Sheet 18A interleaves them.
+  - Sheet 5 shows "Wages over $200,000" in both views, and the build follows it; sheets 18A and 18B leave it out.
+  - The state rate is a percent field that reads "None" when empty. Sheet 18A shows a select.
+  - The Social Security base and Additional Medicare are read-only for participants (CLAUDE.md 7.11.4). Sheet 18A draws them as checkboxes.
+- **Chip words** come from content.json, which matches sheet 22A and screen 5: "By Jan 31, 2029" under the W-2, "Counts toward the 162(m) cap", "The broker issues the 1099-B". Sheet 7's catalog shows older sub-lines ("Box 12 code V", "Check the basis", "To the employee").
+- **Chip positions:** chips are centered on their dates and stacked by rule. Sheet 22A places them by hand, so rows differ. The final layout is the design pass (milestone 8).
+- **The empty band's prompt** follows 22G: "Nothing is taxed until you exercise. + Plan an exercise". It replaces content's "Plan an exercise to see the tax." The administrator's wording is new.
+- **Money card:**
+  - Prices show cents ("2,000 × $10.00"), per CLAUDE.md 7.1.2. Sheet 23 shows $10 and $32.
+  - The cash needed shows on every card, with the long-term tip or the loss note after it. Sheets 23C and 23D show only the tip or the note.
+  - The cash and loss lines use content.json's wording, as on screen 1, not sheet 23's.
+  - A flat state rate is its own line under the net, tagged "Not in the net", because the engine leaves it out of the net (CLAUDE.md 7.4.6). No sheet shows it.
+  - A director or consultant gets "Federal tax at filing (32%)" instead of the withholding rows, and a note that self-employment tax isn't counted (question 52). No sheet shows the participant side.
+- **Details:**
+  - Spine markers aren't clickable yet, so the suggestions come from the band chips, not sheet 24A's "Exercise · Mar 2, 2028" and "Form 144" (question 51).
+  - The W-2 chip opens "The withholding gap"; no sheet names its topic.
+  - The state note under the band opens "State tax: a flat estimate", whose button removes the rate.
+- **Not built until their milestone:** the conflict banner and red counts (milestone 4), the Settings editor (milestone 7).
+
 ## Milestone 2: interface (in progress, Dec 9, 2026)
 
 The screen from Participant vs Admin screen 2, without the lens bands. Changing a Scenario field moves the timeline, and a copied link restores the scenario in a new tab. `npm test`: 622 passed.

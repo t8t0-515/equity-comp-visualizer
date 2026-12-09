@@ -6,10 +6,16 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import App from '../../src/App.jsx';
 import { DetailsPanel } from '../../src/components/DetailsPanel/DetailsPanel.jsx';
+import { detailsFor, suggestionsFor } from '../../src/components/DetailsPanel/details.js';
 import { GrantStrip } from '../../src/components/GrantStrip/GrantStrip.jsx';
 import { Header } from '../../src/components/Header/Header.jsx';
 import { LensBar } from '../../src/components/LensBar/LensBar.jsx';
+import { LensSettings, lensSettingsFields } from '../../src/components/SettingsPanel/LensSettings.jsx';
 import { SettingsPanel } from '../../src/components/SettingsPanel/SettingsPanel.jsx';
+import { BottomPanel, bottomPanel } from '../../src/components/panels/BottomPanel.jsx';
+import { Band, layoutBand } from '../../src/components/Timeline/Band.jsx';
+import { makeScale, toUtc } from '../../src/components/Timeline/model.js';
+import { taxBand } from '../../src/components/Timeline/taxBand.js';
 import { Timeline } from '../../src/components/Timeline/Timeline.jsx';
 import { compute } from '../../src/engine/compute.js';
 import { fieldAt, isShown } from '../../src/fields/registry.js';
@@ -160,6 +166,61 @@ describe('settings panel (sheet 18)', () => {
   });
 });
 
+describe('Lens settings (sheets 13 and 18)', () => {
+  const lensPanel = (state) =>
+    text(
+      html(
+        <LensSettings
+          view={state.ui.view}
+          ui={state.ui}
+          state={state}
+          results={compute(state)}
+          eventCount={state.events.length}
+          onChange={noop}
+          onFocusLens={noop}
+        />,
+      ),
+    );
+
+  it("gives the participant their own estimates, with the employer's payroll read-only (18A)", () => {
+    const plain = lensPanel(defaults);
+    expect(plain).toContain('Tax · your taxes');
+    for (const label of ['Withholding at exercise', 'Flat 22% supplemental', 'Set by your employer', 'Federal bracket', 'Long-term rate']) {
+      expect(plain).toContain(label);
+    }
+    expect(plain).toContain('State income tax');
+    expect(plain).toContain('Net investment income tax (3.8%)');
+    expect(plain).toContain('Rates only drive the estimates. The income amounts come from the grant.');
+    for (const label of ['Over $1M supplemental', 'Covered employee under 162(m)', 'Corporate tax rate']) expect(plain).not.toContain(label);
+  });
+
+  it("gives the administrator company policy, without the participant's rates (18B)", () => {
+    const plain = lensPanel(applyChanges(defaults, { 'ui.view': 'admin' }));
+    expect(plain).toContain('Tax · company duties');
+    for (const label of ['Federal withholding method', 'Flat 22%', 'Aggregate · next', 'Forces 37% on the excess', 'Covered employee under 162(m)', 'Corporate tax rate']) {
+      expect(plain).toContain(label);
+    }
+    expect(plain).toContain("Policy inputs. The bracket and gains rate aren't here");
+    for (const label of ['Federal bracket', 'Long-term rate', 'State income tax']) expect(plain).not.toContain(label);
+  });
+
+  it('shows a field that needs a fix in either view, so it can be fixed', () => {
+    const bad = applyChanges(defaults, { 'settings.tax.participant.stateRate': 0.2, 'ui.view': 'admin' });
+    const paths = lensSettingsFields('tax', bad, compute(bad), 'admin').map((e) => e.path);
+    expect(paths).toContain('settings.tax.participant.stateRate');
+    expect(lensPanel(bad)).toContain('Enter a value from 0% to 15%.');
+  });
+
+  it('adds a tab for each open band, in band order, and names a lens with no settings yet', () => {
+    const two = applyChanges(defaults, { 'ui.lenses': ['filings', 'tax'], 'ui.focus': 'filings' });
+    const markup = html(<LensSettings view="participant" ui={two.ui} state={two} results={compute(two)} eventCount={0} onChange={noop} onFocusLens={noop} />);
+    expect(text(markup)).toMatch(/Tax .*Filings/);
+    expect(markup).toMatch(/aria-pressed="true"[^>]*>.*?Filings/);
+    expect(text(markup)).toContain('Your forms and when you can trade');
+    expect(lensPanel(defaults)).not.toContain('Filings');
+  });
+});
+
 describe('timeline (sheet 22) and Details (sheet 24)', () => {
   it('draws the axis, the spine and the vesting row', () => {
     const plain = text(html(<Timeline view="participant" shown={shownFor(defaults)} dimmed={false} />));
@@ -172,6 +233,104 @@ describe('timeline (sheet 22) and Details (sheet 24)', () => {
 
   it('shows only its title before there is a valid scenario', () => {
     expect(text(html(<Timeline view="participant" shown={null} dimmed />)).trim()).toBe('Timeline');
+  });
+
+  const timeline = (state) => text(html(<Timeline view={state.ui.view} shown={shownFor(state)} dimmed={false} ui={state.ui} />));
+
+  it('adds the Tax band under the vesting row while the lens is open (sheet 22A)', () => {
+    const plain = timeline(defaults);
+    expect(plain).toContain('Tax Your taxes');
+    for (const chip of ['No tax at grant', 'Ordinary income $30,000 Withheld $8,895', 'W-2 arrives', 'Long-term gain $14,000 Est. tax $2,632', '1099-B arrives']) {
+      expect(plain).toContain(chip);
+    }
+    expect(plain).toContain('Held 1 yr 1 mo → long-term');
+    expect(plain).toContain('Tax for 2028 and 2029 uses rates projected from 2026.');
+    expect(plain.indexOf('Vesting')).toBeLessThan(plain.indexOf('Your taxes'));
+
+    const closed = applyChanges(defaults, { 'ui.lenses': [], 'ui.focus': null });
+    expect(timeline(closed)).not.toContain('Your taxes');
+  });
+
+  it("shows the company's duties in the Administrator view (sheet 7)", () => {
+    const plain = timeline(applyChanges(defaults, { 'ui.view': 'admin' }));
+    expect(plain).toContain('Tax Company duties');
+    for (const chip of ['Nothing to withhold', 'Withhold $8,895', 'Employer FICA $2,295', 'Deduction $30,000', 'Furnish W-2', 'No company tax at sale']) {
+      expect(plain).toContain(chip);
+    }
+  });
+
+  it('marks the selected chip and the band in focus', () => {
+    const state = applyChanges(defaults, { 'ui.selection': 'tax:income' });
+    const markup = html(<Timeline view="participant" shown={shownFor(state)} dimmed={false} ui={state.ui} />);
+    expect(markup).toMatch(/class="chip tax event selected" aria-pressed="true"/);
+    expect(markup.match(/aria-pressed="true"/g)).toHaveLength(2);
+    expect(markup).toMatch(/class="band-name tax" aria-pressed="true"/);
+  });
+
+  it('teaches with an empty band and offers to plan an exercise (22G)', () => {
+    const plain = timeline(applyChanges(defaults, { 'plan.exercise.enabled': false }));
+    expect(plain).toContain('No tax at vest');
+    expect(plain).toContain('Nothing is taxed until you exercise. + Plan an exercise');
+    expect(plain).not.toContain('Ordinary income');
+  });
+
+  it('names what it leaves out, with no numbers, and replaces a band the engine disagrees with', () => {
+    const plain = timeline(applyChanges(defaults, { 'plan.exercise.method': 'netExercise' }));
+    expect(plain).toContain('Not modeled yet: net exercise');
+    expect(plain).not.toMatch(/Withheld \$/);
+
+    const r = compute(defaults);
+    const broken = { ...r, findings: [...r.findings, { id: 'modelError', level: 'modelError', items: ['tax'], values: {}, cite: 'test', fix: null }] };
+    const band = taxBand(defaults, broken, 'participant');
+    const markup = html(<Band view="participant" lens="tax" band={band} at={() => 0} width={880} selection={null} onSelect={noop} onFocusLens={noop} onPlanExercise={noop} />);
+    expect(text(markup)).toContain("Tax couldn't be calculated");
+    expect(markup).toContain('role="status"');
+  });
+
+  it('keeps every chip inside the track and clear of the others in its row', () => {
+    for (const width of [500, 880, 1200]) {
+      for (const view of VIEWS) {
+        const state = applyChanges(defaults, { 'ui.view': view });
+        const band = taxBand(state, compute(state), view);
+        const scale = makeScale(['2026-01-01', '2030-07-01'], width);
+        const { chips } = layoutBand(band, (d) => Math.round(scale(toUtc(d))), width);
+        for (const c of chips) {
+          expect(c.left).toBeGreaterThanOrEqual(0);
+          expect(c.left + c.w).toBeLessThanOrEqual(width);
+          for (const o of chips) {
+            if (o === c || o.top !== c.top) continue;
+            expect(c.left + c.w <= o.left || o.left + o.w <= c.left, `${c.id} and ${o.id} at ${width}`).toBe(true);
+          }
+        }
+      }
+    }
+  });
+
+  it('puts the panel for the lens in focus beside Details, as a table (sheet 23)', () => {
+    const markup = html(<BottomPanel panel={bottomPanel(defaults, compute(defaults), 'participant', 'tax')} dimmed={false} />);
+    expect(markup).toContain('<th scope="row">Net to you</th><td class="amount">$29,473</td>');
+    const admin = html(<BottomPanel panel={bottomPanel(defaults, compute(defaults), 'admin', 'tax')} dimmed />);
+    expect(admin).toContain('<th scope="col">W-2 box</th>');
+    expect(admin).toContain('dimmed');
+    expect(bottomPanel(defaults, compute(defaults), 'participant', 'filings')).toBeNull();
+    expect(bottomPanel(defaults, compute(defaults), 'participant', null)).toBeNull();
+  });
+
+  it('shows a topic with its eyebrow, math button, common mistake and rule (sheet 24B)', () => {
+    const details = detailsFor('tax:income', defaults, compute(defaults), 'participant', ['tax']);
+    const markup = html(<DetailsPanel view="participant" dimmed={false} details={details} selection="tax:income" />);
+    const plain = text(markup);
+    expect(markup).toContain('class="details-eyebrow tax"');
+    expect(plain).toContain('Selected · Tax · Mar 2, 2028 The withholding gap');
+    expect(markup).toContain('aria-expanded="false">Show the math</button>');
+    expect(plain).toContain('Common mistake: the 1099-B may show $20,000 as your basis.');
+    expect(plain).toContain('Rule: Optional flat rate for supplemental wages, Treas. Reg. §31.3402(g)-1 · rates projected from 2026');
+  });
+
+  it('suggests three things to click with nothing selected (CLAUDE.md 7.8.9)', () => {
+    const suggestions = suggestionsFor(defaults, compute(defaults), 'participant', ['tax']);
+    const plain = text(html(<DetailsPanel view="participant" dimmed={false} suggestions={suggestions} />));
+    expect(plain).toContain('Try one of these Ordinary income $30,000 Long-term gain $14,000 1099-B arrives');
   });
 
   it('is never blank in Details', () => {

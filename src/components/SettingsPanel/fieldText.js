@@ -3,13 +3,34 @@
 // field's content key (CLAUDE.md section 4, "Words"), so the side panel and
 // the Settings editor say the same thing. Pure: state and results in.
 
-import { lookup, t as translate } from '../../lib/text.js';
-import { formatValue, money2, shares, date as formatDate } from '../../lib/format.js';
+import { lookup, placeholdersIn, t as translate } from '../../lib/text.js';
+import { formatValue, money2, percent, shares, date as formatDate } from '../../lib/format.js';
 import { controls, limitFormat } from '../../fields/controls.js';
 import { helpers } from '../../fields/registry.js';
+import { latestRules, rulesForExercise } from '../../engine/reference.js';
 import { getPath } from '../../state/changes.js';
 
 const isNumber = (x) => typeof x === 'number' && Number.isFinite(x);
+
+// Rates a field's words can name ("Flat 22% supplemental"), from the rules
+// file for the exercise's year: placeholder → rules key.
+const RULE_PLACEHOLDERS = {
+  supplementalRate: 'supplementalFlatRate',
+  mandatoryRate: 'mandatorySupplementalRate',
+  ssRate: 'socialSecurityRate',
+  medicareRate: 'medicareRate',
+  addlMedicareRate: 'additionalMedicareRate',
+  niitRate: 'niitRate',
+};
+
+/** The rates a field's words name, formatted. With no state, the latest rules file's. */
+export function ruleValues(state = null) {
+  const rules = state ? rulesForExercise(state) : latestRules();
+  return Object.fromEntries(Object.entries(RULE_PLACEHOLDERS).map(([name, key]) => [name, formatValue(name, rules[key])]));
+}
+
+// Labels for options that are numbers, by the registry's optionFormat.
+const OPTION_FORMATS = { percent };
 
 // Values for hints with placeholders, already formatted; null hides the hint
 // until the value can be known.
@@ -32,6 +53,7 @@ const HINT_VALUES = {
     const held = helpers.heldOnSaleDate(state);
     return isNumber(held) ? { held: shares(held) } : null;
   },
+  'settings.tax.corporateRate': (entry) => rangeValues(entry),
 };
 
 // The other fields a hint's value is read from. While one of them needs a fix,
@@ -55,37 +77,45 @@ function vestedValues(state, results) {
   return isNumber(vested) ? { vested: shares(vested) } : null;
 }
 
-// A template may be a plural or voice object: look through all its forms.
-const placeholdersIn = (template) => [...JSON.stringify(template).matchAll(/\{(\w+)\}/g)].map(([, name]) => name);
-
-export function fieldLabel(entry, view) {
-  return translate(`${entry.key}.label`, {}, view);
+/** A field's label. Rates it names come from the rules for the exercise's year. */
+export function fieldLabel(entry, view, state = null) {
+  return translate(`${entry.key}.label`, ruleValues(state), view);
 }
 
-/** The hint under a field, or null. A toggle that's off shows its hintOff instead. */
+/**
+ * The hint under a field, or null. A toggle that's off shows its hintOff,
+ * when it has one. A hint whose values can't be known yet is hidden.
+ */
 export function fieldHint(entry, state, results, view) {
-  const value = getPath(state, entry.path);
-  if (entry.control === 'toggle' && value === false) {
-    return lookup(`${entry.key}.hintOff`) ? translate(`${entry.key}.hintOff`, {}, view) : null;
-  }
-  const template = lookup(`${entry.key}.hint`);
+  const off = entry.control === 'toggle' && getPath(state, entry.path) === false && lookup(`${entry.key}.hintOff`) !== undefined;
+  const key = `${entry.key}.${off ? 'hintOff' : 'hint'}`;
+  const template = lookup(key);
   if (template === undefined) return null;
-  if (placeholdersIn(template).length === 0) return translate(`${entry.key}.hint`, {}, view);
+  const needed = placeholdersIn(template);
+  if (needed.length === 0) return translate(key, {}, view);
   if ((HINT_SOURCES[entry.path] ?? []).some((path) => needsFix(results, path))) return null;
-  const values = HINT_VALUES[entry.path]?.(entry, state, results) ?? null;
-  return values ? translate(`${entry.key}.hint`, values, view) : null;
+  const own = HINT_VALUES[entry.path] ? HINT_VALUES[entry.path](entry, state, results) : {};
+  if (own === null) return null;
+  const values = { ...ruleValues(state), ...own };
+  return needed.every((name) => values[name] !== undefined) ? translate(key, values, view) : null;
 }
 
 /**
  * The choices of a select or segment: [{ value, label, later }]. Segments use
  * the short labels where content has them, since the side panel is narrow.
+ * Numeric choices are labeled by the registry's optionFormat.
  */
-export function fieldOptions(entry, view, { short = false } = {}) {
+export function fieldOptions(entry, view, { short = false, state = null } = {}) {
+  const later = (value) => (entry.later ?? []).includes(value);
+  if (entry.optionFormat) {
+    return entry.options.map((value) => ({ value, label: OPTION_FORMATS[entry.optionFormat](value), later: later(value) }));
+  }
   const shortLabels = short && lookup(`${entry.key}.short`);
+  const values = ruleValues(state);
   return entry.options.map((value) => ({
     value,
-    label: translate(`${entry.key}.${shortLabels ? 'short' : 'options'}.${value}`, {}, view),
-    later: (entry.later ?? []).includes(value),
+    label: translate(`${entry.key}.${shortLabels ? 'short' : 'options'}.${value}`, values, view),
+    later: later(value),
   }));
 }
 
@@ -107,7 +137,7 @@ export function followsText(entry, state, results, view) {
 export function displayValue(entry, value, view, state = null, results = null) {
   if (value === null && entry.nullable) return followsText(entry, state, results, view);
   if (entry.options) {
-    const option = fieldOptions(entry, view).find((o) => o.value === value);
+    const option = fieldOptions(entry, view, { state }).find((o) => o.value === value);
     return option ? option.label : String(value);
   }
   if (entry.control === 'toggle') return translate(value ? 'editor.toggle.on' : 'editor.toggle.off', {}, view);

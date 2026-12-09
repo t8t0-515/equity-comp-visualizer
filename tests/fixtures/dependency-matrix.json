@@ -26,6 +26,20 @@
     },
     { "setting": "Holder type", "source": "sheet 11", "paths": ["holder.type"], "lenses": ["tax"] },
     { "setting": "Country", "source": "Settings editor groups, sheet 4", "paths": ["holder.country"], "lenses": ["tax"] },
-    { "setting": "Company type", "source": "Settings editor groups, sheet 4", "paths": ["company.type"], "lenses": ["filings"] }
+    { "setting": "Company type", "source": "Settings editor groups, sheet 4", "paths": ["company.type"], "lenses": ["filings"] },
+    {
+      "setting": "Withholding and payroll",
+      "source": "sheet 11",
+      "paths": ["settings.tax.withholdingMethod", "settings.tax.over1M", "settings.tax.underSSWageBase", "settings.tax.additionalMedicare"],
+      "lenses": ["tax"]
+    },
+    {
+      "setting": "Personal rates",
+      "source": "sheet 11",
+      "paths": ["settings.tax.participant.bracket", "settings.tax.participant.ltRate", "settings.tax.participant.niit", "settings.tax.participant.stateRate"],
+      "lenses": ["tax"]
+    },
+    { "setting": "162(m) covered", "source": "sheet 11", "paths": ["settings.tax.covered162m"], "lenses": ["tax"] },
+    { "setting": "Corporate tax rate", "source": "sheet 11", "paths": ["settings.tax.corporateRate"], "lenses": ["accounting"] }
   ]
 }

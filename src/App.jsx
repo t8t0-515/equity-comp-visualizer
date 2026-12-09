@@ -5,13 +5,18 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { compute } from './engine/compute.js';
+import { groupById } from './fields/groups.js';
+import { fieldAt } from './fields/registry.js';
 import { forView } from './lib/text.js';
+import { canOpenLens } from './state/ui.js';
 import { decodeHash, shareUrl, useUrlSync } from './state/urlSync.js';
 import { canReset, changedSinceLink, useAppState } from './state/useAppState.js';
 import { DetailsPanel } from './components/DetailsPanel/DetailsPanel.jsx';
+import { detailsFor, suggestionsFor } from './components/DetailsPanel/details.js';
 import { GrantStrip } from './components/GrantStrip/GrantStrip.jsx';
 import { Header, LinkNotice } from './components/Header/Header.jsx';
 import { LensBar } from './components/LensBar/LensBar.jsx';
+import { BottomPanel, bottomPanel } from './components/panels/BottomPanel.jsx';
 import { fieldId } from './components/SettingsPanel/Field.jsx';
 import { SettingsPanel } from './components/SettingsPanel/SettingsPanel.jsx';
 import { Timeline } from './components/Timeline/Timeline.jsx';
@@ -26,12 +31,36 @@ function openedLink() {
 // Text fields take Ctrl+Z as their own; elsewhere it undoes the last change.
 const isTextField = (el) => el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable);
 
+// The panel for the band in focus, left of Details (sheet 23).
+function BottomRow({ view, shown, ui, dimmed, actions }) {
+  const panel = shown ? bottomPanel(shown.state, shown.results, view, ui.focus) : null;
+  const details = shown ? detailsFor(ui.selection, shown.state, shown.results, view, ui.lenses) : null;
+  const suggestions = shown && !details ? suggestionsFor(shown.state, shown.results, view, ui.lenses) : [];
+  return (
+    <div className={`bottom-row${panel ? ' with-panel' : ''}`}>
+      {panel && <BottomPanel panel={panel} dimmed={dimmed} />}
+      <DetailsPanel
+        view={view}
+        dimmed={dimmed}
+        details={details}
+        suggestions={suggestions}
+        selection={ui.selection}
+        onSelect={actions.select}
+        onFocusLens={actions.focusLens}
+        onChange={actions.change}
+      />
+    </div>
+  );
+}
+
 export default function App() {
   const [opened] = useState(openedLink);
   const { state, actions } = useAppState(opened.state);
   const [notice, setNotice] = useState(opened.notice);
   const [linked, setLinked] = useState(opened.linked);
-  const [tab, setTab] = useState('scenario');
+  // The panel follows the lens in focus on Lens settings, and falls back to
+  // Scenario with no lens open (open question 36, settled).
+  const [tab, setTab] = useState('lens');
   const [focusField, setFocusField] = useState(null);
   const view = state.ui.view;
   const { t } = forView(view);
@@ -70,13 +99,34 @@ export default function App() {
     setFocusField(null);
   }, [focusField]);
 
-  const goToField = useCallback((path) => {
-    setTab('scenario');
-    setFocusField(path);
-  }, []);
+  // A field lives on the Scenario tab, or on the Lens settings of the lens
+  // whose group holds it, which opens or takes focus to show it.
+  const openLenses = state.ui.lenses;
+  const goToField = useCallback(
+    (path) => {
+      const lens = groupById(fieldAt(path)?.group)?.lens;
+      if (lens && openLenses.includes(lens)) actions.focusLens(lens);
+      else if (lens) actions.toggleLens(lens);
+      setTab(lens ? 'lens' : 'scenario');
+      setFocusField(path);
+    },
+    [actions, openLenses],
+  );
+
+  // A newly opened lens takes focus, so its settings are ready the moment its
+  // band appears (sheet 13).
+  const onToggleLens = (lens) => {
+    if (!state.ui.lenses.includes(lens) && canOpenLens(state.ui, lens)) setTab('lens');
+    actions.toggleLens(lens);
+  };
 
   useEffect(() => {
     const onKeyDown = (event) => {
+      // Escape empties Details (sheet 24A), unless a field is being typed in.
+      if (event.key === 'Escape' && !isTextField(document.activeElement)) {
+        actions.select(null);
+        return;
+      }
       if (event.key.toLowerCase() !== 'z' || !(event.ctrlKey || event.metaKey) || event.shiftKey) return;
       if (isTextField(document.activeElement)) return;
       event.preventDefault();
@@ -109,6 +159,7 @@ export default function App() {
           results={results}
           eventCount={state.events.length}
           onChange={actions.change}
+          onFocusLens={actions.focusLens}
         />
         <main className="main">
           <GrantStrip
@@ -120,11 +171,17 @@ export default function App() {
             onEdit={() => goToField(FIRST_FIELD)}
             onFixField={goToField}
           />
-          <LensBar view={view} ui={state.ui} eventCount={state.events.length} onToggle={actions.toggleLens} />
-          <Timeline view={view} shown={shown} dimmed={needsFix} />
-          <div className="bottom-row">
-            <DetailsPanel view={view} dimmed={needsFix} />
-          </div>
+          <LensBar view={view} ui={state.ui} eventCount={state.events.length} onToggle={onToggleLens} />
+          <Timeline
+            view={view}
+            shown={shown}
+            dimmed={needsFix}
+            ui={state.ui}
+            onSelect={actions.select}
+            onFocusLens={actions.focusLens}
+            onPlanExercise={() => goToField('plan.exercise.enabled')}
+          />
+          <BottomRow view={view} shown={shown} ui={state.ui} dimmed={needsFix} actions={actions} />
         </main>
       </div>
       <footer className="footer">

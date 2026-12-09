@@ -220,7 +220,8 @@ This differs from the How It's Built doc in five places:
   - `engine/validation.js` (stage 2), `engine/limits.js` (limits that depend on the scenario, such as shares held on the sale date) and `engine/reference.js` (stage 1, the year files).
   - `state/changes.js` (reading and writing state paths) and `state/ui.js` (the view, lenses, focus and selection).
   - `fields/controls.js` (how each control shows, parses and formats a value).
-  - A pure helper beside a component that needs one, so its words and layout are tested without a browser: `GrantStrip/phrases.js`, `SettingsPanel/fieldText.js` and `Timeline/model.js`.
+  - A pure helper beside a component that needs one, so its words and layout are tested without a browser: `GrantStrip/phrases.js`, `SettingsPanel/fieldText.js`, `Timeline/model.js`, `Timeline/taxBand.js` (one band model per lens), `DetailsPanel/details.js`, and the panel models `panels/participant/tax.js` and `panels/admin/tax.js`.
+  - `panels/panel.js` (what every bottom panel shares) and `panels/BottomPanel.jsx`, which draws whichever panel the lens in focus has. The panel folders hold models, not components.
   - `tests/fixtures/dependency-matrix.json`, How It Works sheet 11 as data, which the registry's lens tags are checked against.
 
 ### Using content.json
@@ -280,6 +281,7 @@ export const defaults = {
 - Forfeiture rate: 0% to 50% a year.
 - Volatility: 5% to 150%. Risk-free rate and dividend yield: 0% to 10%.
 - Corporate rate: 0% to 40%.
+- State income tax rate: 0% to 15%, or empty for none (open question 49).
 - Acceleration window: 3 to 24 months.
 - Event dates fall within the grant's life.
 
@@ -349,6 +351,7 @@ These are the judgment calls. Each one is decided here so the engine, the tests 
 13. **Years with no rule file:**
     - An event in a year after the latest `rules/years/us-YYYY.js` uses that latest file.
     - Every figure it produces is labeled "projected from {year}" wherever it shows (2026 today).
+      - In a lens, one note under the band names the projected years. The bottom panel repeats it in its footnote, and Details' rule line says "projected from {year}". Chips keep their two lines.
     - A year before the earliest file stays Not modeled. Only figures that use year-file values are affected. The Accounting lens uses none, so it stays visible for a grant in such a year, and any accounting figure that later uses a year-file value shows Not modeled there.
     - This replaces the Rules doc's "a missing year shows Not modeled" for later years.
 
@@ -387,6 +390,8 @@ These are the judgment calls. Each one is decided here so the engine, the tests 
 8. **Cash needed:**
    - Cash method: exercise cost + total withheld.
    - Same-day sale: $0.
+9. **Aggregate withholding** has no rule in version 1. Its option shows dimmed with "Next" and can't be picked (open question 10).
+10. **Rate choices:** the federal bracket and the long-term rate are picked from lists in the year file (`incomeTaxRates`, `longTermGainRates`), with their sources.
 
 ### 7.5 Filings
 
@@ -494,6 +499,10 @@ These are the judgment calls. Each one is decided here so the engine, the tests 
    - The grant strip shows a red "needs a fix" pill.
 9. **Details** is never blank. With nothing selected it suggests three things to click.
 10. **The header never wraps.** The vehicle tabs fold into a select below 1,160px, or below 1,360px while "Changed since the shared link" shows. That is section 3's "about 1,100px", measured: with Reset showing, the full header needs about 1,130px.
+11. **Time held** reads in years and months, rounded to the nearest month: 15 days or more rounds up, counted with `addMonths` from the exercise. Under half a month it reads in days.
+   - Mar 2, 2028 → Apr 10, 2029 is 13 months and 8 days: "1 yr 1 mo" (Participant vs Admin screen 1).
+   - Mar 2, 2028 → Nov 1, 2028 is 7 months and 30 days: "8 mos" (How It Works sheet 23C).
+   - The words only describe; long-term or short-term is decided by 7.2.12.
 
 ### 7.9 Known differences from the wireframes
 

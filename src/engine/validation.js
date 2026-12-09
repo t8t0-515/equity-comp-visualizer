@@ -12,7 +12,8 @@ const CITE = 'Input limits (How It Works sheets 4 to 6)';
 // Limits by state path, from CLAUDE.md section 6. The field registry reads
 // them from here, so each limit is written once. min and max are inclusive and
 // above is exclusive. A max that is a name is a helper in limits.js; that
-// limit depends on the schedule and is checked in validatePlan.
+// limit depends on the schedule and is checked in validatePlan. A nullable
+// limit lets the field be empty: null means the setting isn't used.
 export const FIELD_LIMITS = {
   'grant.options': { min: 1, max: 10_000_000, integer: true },
   'grant.strike': { above: 0 },
@@ -28,6 +29,7 @@ export const FIELD_LIMITS = {
   'settings.accounting.riskFreeRate': { min: 0, max: 0.1 },
   'settings.accounting.dividendYield': { min: 0, max: 0.1 },
   'settings.tax.corporateRate': { min: 0, max: 0.4 },
+  'settings.tax.participant.stateRate': { min: 0, max: 0.15, nullable: true },
   'settings.whatIf.acceleration.windowMonths': { min: 3, max: 24, integer: true },
 };
 
@@ -67,8 +69,9 @@ export function validateFields(state) {
 
   for (const [path, value] of datesInUse(state)) if (!isIsoDate(value)) errors.push(err('notADate', path));
 
-  for (const [path, { min, max, integer }] of RANGES) {
+  for (const [path, { min, max, integer, nullable }] of RANGES) {
     const v = get(state, path);
+    if (nullable && v === null) continue;
     if (typeof v !== 'number' || Number.isNaN(v)) errors.push(err('outOfRange', path, { min, max }));
     else if (integer && !Number.isInteger(v)) errors.push(err('wholeNumber', path));
     else if (v < min || v > max) errors.push(err('outOfRange', path, { min, max }));

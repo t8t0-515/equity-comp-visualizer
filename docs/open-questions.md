@@ -4,8 +4,7 @@ These questions came from comparing CLAUDE.md with the docs. Each one is settled
 
 ## Before milestone 3 (Tax)
 
-10. **The "Aggregate" withholding method** appears in sheets 5 and 18B, but there's no rule for it. *Recommended: show it as Not modeled, or label it Next.*
-11. **Sell-to-cover and net exercise** (CLAUDE.md 7.10).
+11. **Sell-to-cover and net exercise** (CLAUDE.md 7.10). Until this is settled, the Tax lens shows both methods as Not modeled.
     - Do the shares cover the price, the tax or both?
     - Are shares rounded up to whole shares?
     - Where does leftover cash go?
@@ -50,13 +49,21 @@ These questions came from comparing CLAUDE.md with the docs. Each one is settled
 
 41. **Where Undo lives.** The wireframes show Undo only on the "Fixed" banner (milestone 4). The build also takes Ctrl+Z outside text fields. Is a visible Undo wanted anywhere else, such as the header?
 
+## Raised in milestone 3 (Tax)
+
+51. **Details for spine events.** Sheet 24A suggests "Exercise · Mar 2, 2028", and CLAUDE.md 7.8.6 says spine events fill Details without moving focus, but content.json has no words for the grant, cliff, exercise, sale, fully vested or expiration markers. The vesting row's Not-modeled line (question 46) has no click target either. What does Details say for each? Until then, spine markers aren't clickable, and Details suggests chips from the open bands. Blocks milestone 4, where sheet 24A's third suggestion (Form 144) arrives.
+52. **Self-employment tax for a director or consultant.** The participant's money card leaves it out and says so; the admin 1099-NEC note says the holder pays it with their own return. Model it (it needs the year's SE rate and wage base), or keep the note? CLAUDE.md 7.4.1 is silent.
+
 ## Settled
 
+- **10. Aggregate withholding:** shown dimmed with "Next" and can't be picked (CLAUDE.md 7.4.9). Settled Dec 9, 2026.
+- **49. State rate limits:** a flat state rate is 0% to 15%, or empty for none (CLAUDE.md section 6). Settled Dec 9, 2026.
+- **50. Labeling projected figures in a lens:** one note under the band, repeated in the bottom panel's footnote and in Details' rule line (CLAUDE.md 7.2.13). Settled Dec 9, 2026.
 - **16. Forfeiture estimate:** the rate compounds to each tranche's vest date (days ÷ 365), trued up to actual at vest (CLAUDE.md 7.6.12). IFRS 2 2026 expense at 5% is $9,460.
 - **27. Year length for years to vest:** days ÷ 365 everywhere (CLAUDE.md 7.6.2). IFRS 2 2026 expense is $9,460; the wireframe's $9,461 is in 7.9.
 - **33. Same-day sale date:** with a same-day sale, the sale follows the exercise date (CLAUDE.md 7.11.1). Settled with question 39.
 - **34. New engine files:** every file the build added is now in CLAUDE.md section 5, with what it holds.
-- **36. Which tab the settings panel opens on:** the panel opens on Scenario until a lens has fields, then follows the lens in focus on Lens settings, as the wireframes show. Switch it in milestone 3.
+- **36. Which tab the settings panel opens on:** the panel opens on Lens settings and follows the lens in focus, as the wireframes show, falling back to Scenario with no lens open. Built in milestone 3.
 - **37. When the band count names the focus:** the band count names the lens in focus whenever two or more bands are open, so it reads the same in every state.
 - **38. Term and FMV at grant in the strip:** the strip adds "7-yr term" for a term other than the default, and "FMV $12.00 at grant" for an FMV at grant other than the exercise price, each as its own outlined part (`grantStrip.term`, `grantStrip.fmvAtGrant`). The FMV is compared with the price, not the default, so a grant priced at FMV never mentions it.
 - **39. Same-day sale fields:** a same-day sale sells every share held on the exercise date at the FMV at exercise. The sale date, price and "all exercised" switch leave the Scenario tab, and their stored values are kept (CLAUDE.md 7.11.1, sheet 19C).

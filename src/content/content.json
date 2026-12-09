@@ -61,7 +61,10 @@
         "stateTax",
         "form144Dollars",
         "saleValue",
-        "difference"
+        "difference",
+        "wages",
+        "tax",
+        "addlMedicareTax"
       ]
     },
     "money2": {
@@ -175,7 +178,10 @@
         "daysTotal",
         "year",
         "min",
-        "max"
+        "max",
+        "fromYear",
+        "firstYear",
+        "lastYear"
       ]
     },
     "text": {
@@ -631,6 +637,76 @@
         "public": "Public",
         "private": "Private · later"
       }
+    },
+    "withholdingMethod": {
+      "label": {
+        "participant": "Withholding at exercise",
+        "admin": "Federal withholding method"
+      },
+      "hint": {
+        "participant": "Set by your employer",
+        "admin": "For supplemental wages"
+      },
+      "options": {
+        "flat": {
+          "participant": "Flat {supplementalRate} supplemental",
+          "admin": "Optional flat rate ({supplementalRate})"
+        },
+        "aggregate": {
+          "participant": "Aggregate with pay · next",
+          "admin": "Aggregate with regular pay · next"
+        }
+      },
+      "short": {
+        "flat": "Flat {supplementalRate}",
+        "aggregate": "Aggregate · next"
+      }
+    },
+    "over1M": {
+      "label": "Over $1M supplemental wages this year",
+      "hint": "Forces {mandatoryRate} on the excess"
+    },
+    "underSSWageBase": {
+      "label": "Under the Social Security wage base",
+      "hint": {
+        "participant": "Set by your employer",
+        "admin": "{ssRate} applies on both sides"
+      },
+      "hintOff": {
+        "participant": "Set by your employer",
+        "admin": "Over the wage base: no {ssRate} on either side"
+      }
+    },
+    "additionalMedicare": {
+      "label": "Wages over $200,000 this year",
+      "hint": {
+        "participant": "Adds {addlMedicareRate} on the excess",
+        "admin": "Adds {addlMedicareRate} withholding on the excess, with no employer match"
+      }
+    },
+    "covered162m": {
+      "label": "Covered employee under 162(m)",
+      "hint": "Caps the deduction at $1M a year"
+    },
+    "corporateRate": {
+      "label": "Corporate tax rate",
+      "hint": "{min} to {max}"
+    },
+    "federalBracket": {
+      "label": "Federal bracket",
+      "hint": "For the estimate at filing"
+    },
+    "longTermRate": {
+      "label": "Long-term rate",
+      "hint": "For gains held over a year"
+    },
+    "stateRate": {
+      "label": "State income tax",
+      "hint": "A flat rate only; state rules aren't modeled",
+      "none": "None"
+    },
+    "niit": {
+      "label": "Net investment income tax ({niitRate})"
     }
   },
   "editor": {
@@ -661,7 +737,12 @@
         }
       },
       "tax": {
-        "name": "Tax"
+        "name": "Tax",
+        "description": "What's withheld at exercise, what's owed at filing, and what the company deducts.",
+        "sections": {
+          "payroll": "Company payroll",
+          "estimates": "The holder's estimates"
+        }
       },
       "fil": {
         "name": "Filings"
@@ -690,69 +771,9 @@
     "fromOtherLenses": "From other lenses · read-only",
     "focusMoved": "Focus moved here when you clicked {item} in the {lens} band.",
     "tax": {
-      "participant": {
-        "withholding": {
-          "label": "Withholding at exercise",
-          "options": {
-            "flat": "Flat {supplementalRate} supplemental",
-            "aggregate": "Aggregate with pay"
-          },
-          "hint": "Set by your employer"
-        },
-        "bracket": {
-          "label": "Federal bracket"
-        },
-        "ltRate": {
-          "label": "Long-term rate"
-        },
-        "state": {
-          "label": "State income tax",
-          "options": {
-            "none": "None",
-            "flat": "Add a state rate"
-          },
-          "hint": "A flat rate only; state rules aren't modeled"
-        },
-        "ssWageBase": {
-          "label": "Under the Social Security wage base"
-        },
-        "addlMedicare": {
-          "label": "Wages over $200,000 this year",
-          "hint": "Adds {addlMedicareRate} on the excess"
-        },
-        "niit": {
-          "label": "Net investment income tax ({niitRate})"
-        },
-        "note": "Rates only drive the estimates. The income amounts come from the grant."
-      },
-      "admin": {
-        "withholdingMethod": {
-          "label": "Federal withholding method",
-          "options": {
-            "flat": "Optional flat rate ({supplementalRate})",
-            "aggregate": "Aggregate with regular pay"
-          }
-        },
-        "over1M": {
-          "label": "Over $1M supplemental wages this year",
-          "hint": "Forces {mandatoryRate} on the excess"
-        },
-        "ssWageBase": {
-          "label": "Under the Social Security wage base",
-          "hint": "{ssRate} applies on both sides"
-        },
-        "addlMedicare": {
-          "label": "Wages over $200,000 this year",
-          "hint": "Adds {addlMedicareRate} withholding on the excess, with no employer match"
-        },
-        "section162m": {
-          "label": "Covered employee under 162(m)",
-          "hint": "Caps the deduction at $1M a year"
-        },
-        "corporateRate": {
-          "label": "Corporate tax rate"
-        },
-        "note": "Policy inputs. The bracket and gains rate aren't here: they're the participant's business, not the company's."
+      "note": {
+        "participant": "Rates only drive the estimates. The income amounts come from the grant.",
+        "admin": "Policy inputs. The bracket and gains rate aren't here: they're the participant's business, not the company's."
       }
     },
     "filings": {
@@ -1114,7 +1135,19 @@
     },
     "holding": {
       "longTerm": "Held {duration} → long-term",
-      "shortTerm": "Held {duration} → short-term"
+      "shortTerm": "Held {duration} → short-term",
+      "years": {
+        "one": "{count} yr",
+        "other": "{count} yrs"
+      },
+      "months": {
+        "one": "{count} mo",
+        "other": "{count} mos"
+      },
+      "days": {
+        "one": "{count} day",
+        "other": "{count} days"
+      }
     },
     "windows": {
       "blackout": "Blackout",
@@ -1130,7 +1163,11 @@
       "participantNote": "Each bar is one quarter of company expense, spread by day, so the first and last are partial. It doesn't move with the stock price.",
       "quarter": "Q{n}"
     },
-    "clickHint": "Click a band label, chip or bar to move focus"
+    "clickHint": "Click a band label, chip or bar to move focus",
+    "projected": {
+      "one": "Tax for {firstYear} uses rates projected from {fromYear}.",
+      "two": "Tax for {firstYear} and {lastYear} uses rates projected from {fromYear}."
+    }
   },
   "chips": {
     "tax": {
@@ -1219,7 +1256,13 @@
           "sub": "No withholding or FICA"
         }
       },
-      "emptyPrompt": "Plan an exercise to see the tax."
+      "emptyPrompt": {
+        "text": {
+          "participant": "Nothing is taxed until you exercise.",
+          "admin": "Nothing is taxed or withheld until an exercise."
+        },
+        "action": "+ Plan an exercise"
+      }
     },
     "filings": {
       "participant": {
@@ -1473,14 +1516,20 @@
           "gainTaxShortTerm": "Tax on the gain, {bracket} + {niitRate} short-term",
           "gainTaxNone": "Tax on the gain",
           "stateTax": "State tax, flat {stateRate}",
-          "net": "Net to you"
+          "net": "Net to you",
+          "gainTaxNoNiit": "Tax on the gain ({ltRate})",
+          "gainTaxShortTermNoNiit": "Tax on the gain, {bracket} short-term",
+          "federalAtFiling": "Federal tax at filing ({bracket})"
         },
         "cashNeeded": "Cash needed on exercise day: {cashNeeded} (price plus withholding).",
         "cashNeededDate": "Cash needed on {date}: {cashNeeded}, the price plus withholding.",
         "cashNeededNone": "Cash needed on exercise day: $0. The broker covers the cost and withholding out of the sale.",
         "longTermTip": "Selling after {longTermDate} would make the gain long-term and save {difference}.",
         "lossNote": "Plus a {gain} capital loss to use: it offsets other gains, then up to $3,000 a year of other income.",
-        "noSale": "No sale planned, so there's no gain or loss yet. The shares carry a {costBasis} cost basis."
+        "noSale": "No sale planned, so there's no gain or loss yet. The shares carry a {costBasis} cost basis.",
+        "notInNet": "Not in the net",
+        "selfEmployment": "Self-employment tax on the {income} isn't modeled, so the net leaves it out.",
+        "cashNeededPriceOnly": "Cash needed on exercise day: {cashNeeded}, the exercise price. Nothing is withheld."
       },
       "filings": {
         "title": "Your filing calendar",
@@ -1552,8 +1601,13 @@
             "furnish": "Furnish to the {holderRole}",
             "none": "None"
           },
-          "note": "The W-2 panel is replaced. The {holderRole} pays self-employment tax on the {income} with their own return."
-        }
+          "note": "The W-2 panel is replaced. The {holderRole} pays self-employment tax on the {income} with their own return.",
+          "roles": {
+            "director": "director",
+            "consultant": "consultant"
+          }
+        },
+        "pair": "{wages} · {tax}"
       },
       "filings": {
         "title": "Compliance checklist",
@@ -1672,8 +1726,11 @@
           "Withheld in all = {withheld}",
           "At {bracket}: {federalAtBracket} − {federalWithheld} = {extraAtFiling} more at filing"
         ],
-        "rule": "Optional flat rate for supplemental wages, Treas. Reg. §31.3402(g)-1 · rates from the {year} reference file",
-        "commonMistake": "the 1099-B may show {reportedBasis} as your basis. Report {costBasis} on Form 8949, or the {spread} already on your W-2 gets taxed twice."
+        "rule": "Optional flat rate for supplemental wages, Treas. Reg. §31.3402(g)-1",
+        "commonMistake": "the 1099-B may show {reportedBasis} as your basis. Report {costBasis} on Form 8949, or the {spread} already on your W-2 gets taxed twice.",
+        "mathExtra": {
+          "additionalMedicare": "Additional Medicare at {addlMedicareRate} = {addlMedicareTax}"
+        }
       },
       "withholdingOnSpread": {
         "view": "admin",
@@ -2079,7 +2136,9 @@
           "Copy details"
         ]
       }
-    }
+    },
+    "ratesFrom": "rates from the {year} reference file",
+    "ratesProjected": "rates projected from {fromYear}"
   },
   "events": {
     "applyOrder": "Events apply in date order. On the same date, a change in control applies before a termination, so double-trigger acceleration sees the deal first.",
@@ -2543,6 +2602,30 @@
       "roundEachSettleLast": {
         "label": "Not modeled yet: rounding each vest",
         "text": "How each vest is rounded under this choice isn't settled yet. Cumulative floor is the choice that's modeled."
+      },
+      "sellToCover": {
+        "label": "Not modeled yet: sell-to-cover",
+        "text": "Which shares are sold to cover the price and tax isn't settled yet, so the tax isn't shown. A cash exercise or a same-day sale is modeled."
+      },
+      "netExercise": {
+        "label": "Not modeled yet: net exercise",
+        "text": "How many shares are held back for the price and tax isn't settled yet, so the tax isn't shown. A cash exercise or a same-day sale is modeled."
+      },
+      "crossesOver1M": {
+        "label": "Not modeled: crossing $1M",
+        "text": "The spread alone passes $1 million, so part of it would be withheld at the higher rate. That split isn't modeled."
+      },
+      "crossesAdditionalMedicare": {
+        "label": "Not modeled: crossing $200,000",
+        "text": "The spread alone passes $200,000, so Additional Medicare would apply to part of it. That split isn't modeled."
+      },
+      "aggregateWithholding": {
+        "label": "Not modeled yet: aggregate withholding",
+        "text": "Only the optional flat rate is modeled."
+      },
+      "yearNotLoaded": {
+        "label": "Not modeled: {year} rules",
+        "text": "The rules for {year} aren't loaded, so tax for this date isn't shown."
       }
     }
   }

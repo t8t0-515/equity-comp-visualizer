@@ -4,16 +4,19 @@ import { describe, expect, it } from 'vitest';
 import matrix from '../fixtures/dependency-matrix.json';
 import { compute } from '../../src/engine/compute.js';
 import { FIELD_LIMITS } from '../../src/engine/validation.js';
-import { groups, SCENARIO_GROUPS } from '../../src/fields/groups.js';
+import { groupForLens, groups, SCENARIO_GROUPS } from '../../src/fields/groups.js';
+import { LENSES } from '../../src/state/ui.js';
 import {
   acceptsValue,
   CONTROLS,
   fieldAt,
   GROUPS,
   helpers,
+  inPanel,
   isEditable,
   isShown,
   LENS_TAGS,
+  PANELS,
   registry,
   resolveLimit,
 } from '../../src/fields/registry.js';
@@ -42,12 +45,13 @@ describe('every registry entry', () => {
     }
   });
 
-  it('has a known group, control and owner, and a lock that exists', () => {
+  it('has a known group, control, owner and panel, and a lock that exists', () => {
     const lockIds = lockRules.map((r) => r.id);
     for (const f of registry) {
       expect(GROUPS, f.path).toContain(f.group);
       expect(CONTROLS, f.path).toContain(f.control);
       expect(['both', 'admin'], f.path).toContain(f.owner);
+      expect(PANELS, f.path).toContain(f.panel);
       if (f.lock !== null) expect(lockIds, f.path).toContain(f.lock);
     }
   });
@@ -55,8 +59,12 @@ describe('every registry entry', () => {
   it('has a content key with a label, and a label for every option', () => {
     for (const f of registry) {
       expect(hasKey(f.key), f.key).toBe(true);
-      expect(typeof lookup(`${f.key}.label`), f.key).toBe('string');
-      for (const option of f.options ?? []) expect(hasKey(`${f.key}.options.${option}`), `${f.key} ${option}`).toBe(true);
+      // A label is one string, or one for each view.
+      const label = lookup(`${f.key}.label`);
+      const labels = typeof label === 'string' ? [label] : [label?.participant, label?.admin];
+      for (const text of labels) expect(typeof text, f.key).toBe('string');
+      if (f.optionFormat) expect(['percent'], f.path).toContain(f.optionFormat);
+      else for (const option of f.options ?? []) expect(hasKey(`${f.key}.options.${option}`), `${f.key} ${option}`).toBe(true);
       if (f.nullable) expect(hasKey(f.nullable.key), f.nullable.key).toBe(true);
     }
   });
@@ -109,6 +117,11 @@ describe('groups', () => {
   it('shows the first four on the Scenario tab', () => {
     expect(SCENARIO_GROUPS).toEqual(['grant', 'vest', 'plan', 'holder']);
   });
+
+  it('gives each lens the group its side panel shows', () => {
+    expect(LENSES.map((lens) => groupForLens(lens).id)).toEqual(['tax', 'fil', 'acct', 'wi']);
+    for (const id of SCENARIO_GROUPS) expect(groups.find((g) => g.id === id).lens, id).toBeUndefined();
+  });
 });
 
 describe('showing and editing', () => {
@@ -138,10 +151,34 @@ describe('showing and editing', () => {
     expect(sale({ 'plan.exercise.method': 'sameDaySale', 'plan.sale.allExercised': false })).toEqual(['plan.sale.enabled']);
   });
 
-  it('makes vesting start and rounding read-only for participants', () => {
+  it('makes vesting start, rounding and company payroll read-only for participants (CLAUDE.md 7.11.4)', () => {
     const readOnly = registry.filter((f) => !isEditable(f, 'participant')).map((f) => f.path);
-    expect(readOnly).toEqual(['vesting.start', 'vesting.rounding']);
+    expect(readOnly).toEqual([
+      'vesting.start',
+      'vesting.rounding',
+      'settings.tax.withholdingMethod',
+      'settings.tax.over1M',
+      'settings.tax.underSSWageBase',
+      'settings.tax.additionalMedicare',
+      'settings.tax.covered162m',
+      'settings.tax.corporateRate',
+    ]);
     expect(registry.every((f) => isEditable(f, 'admin'))).toBe(true);
+  });
+
+  it("shows each view's own Tax settings in the side panel (How It Works sheet 5)", () => {
+    const tax = registry.filter((f) => f.group === 'tax');
+    const panel = (view) => tax.filter((f) => inPanel(f, view)).map((f) => f.path.split('.').at(-1));
+    expect(panel('participant')).toEqual(['withholdingMethod', 'underSSWageBase', 'additionalMedicare', 'bracket', 'ltRate', 'stateRate', 'niit']);
+    expect(panel('admin')).toEqual(['withholdingMethod', 'over1M', 'underSSWageBase', 'additionalMedicare', 'covered162m', 'corporateRate']);
+  });
+
+  it('offers the rates from the rules file, with aggregate withholding as Next (open question 10)', () => {
+    expect(fieldAt('settings.tax.participant.bracket').options).toEqual([0.1, 0.12, 0.22, 0.24, 0.32, 0.35, 0.37]);
+    expect(fieldAt('settings.tax.participant.ltRate').options).toEqual([0, 0.15, 0.2]);
+    expect(acceptsValue(fieldAt('settings.tax.withholdingMethod'), 'aggregate')).toBe(false);
+    expect(acceptsValue(fieldAt('settings.tax.participant.bracket'), 0.3)).toBe(false);
+    expect(acceptsValue(fieldAt('settings.tax.participant.stateRate'), null)).toBe(true);
   });
 
   it('resolves the limits that depend on the schedule', () => {

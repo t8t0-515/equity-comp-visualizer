@@ -359,6 +359,11 @@ button {
   gap: 16px;
 }
 
+.bottom-row.with-panel {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: start;
+}
+
 /* ── Settings panel (sheet 18) ──────────────────────────────────────── */
 
 .settings-panel {
@@ -539,6 +544,55 @@ button {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+/* Small lens tabs, one per open band, to move focus by hand (sheet 13). */
+.lens-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.lens-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--ink-300);
+  border-radius: var(--pill);
+  background: var(--white);
+  color: var(--ink-700);
+  font-size: 12px;
+}
+
+.lens-tab.tax[aria-pressed='true'] {
+  border-color: var(--tax-line);
+  background: var(--tax-fill);
+  color: var(--tax-text);
+}
+
+.lens-tab.filings[aria-pressed='true'] {
+  border-color: var(--filings-line);
+  background: var(--filings-fill);
+  color: var(--filings-text);
+}
+
+.lens-tab.accounting[aria-pressed='true'] {
+  border-color: var(--accounting-line);
+  background: var(--accounting-fill);
+  color: var(--accounting-text);
+}
+
+.lens-tab.whatIf[aria-pressed='true'] {
+  border-color: var(--whatif-line);
+  background: var(--whatif-fill);
+  color: var(--whatif-text);
+}
+
+.lens-settings-title + .field,
+.lens-settings-title + .field-hint {
+  margin-top: 12px;
 }
 
 .panel-note {
@@ -897,6 +951,270 @@ button {
   background: var(--ink-900);
 }
 
+/* ── Lens bands (sheets 7, 12 and 22) ───────────────────────────────── */
+
+/* A band spans both columns and repeats the grid, so its track lines up with the axis. */
+.band-rows {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: 110px minmax(0, 1fr);
+  padding-top: 12px;
+  border-top: 1px solid var(--ink-200);
+}
+
+.band-label {
+  padding-top: 2px;
+}
+
+.band-name {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 2px 6px 4px 0;
+  border: 0;
+  background: none;
+  color: var(--ink-900);
+  text-align: left;
+}
+
+.band-lens {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.band-side {
+  color: var(--ink-600);
+  font-weight: 400;
+  font-size: 12px;
+}
+
+.band-name[aria-pressed='true'] .band-lens {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.band-name.tax[aria-pressed='true'] .band-lens {
+  text-decoration-color: var(--tax-line);
+}
+
+.band {
+  margin-bottom: 8px;
+}
+
+.chip-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip-slot {
+  position: absolute;
+}
+
+.chip {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 4px 10px 5px;
+  border: 1px solid var(--ink-400);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  color: var(--ink-900);
+  line-height: 1.3;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.chip-title {
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.chip-sub {
+  color: var(--ink-600);
+  font-size: 11px;
+}
+
+.chip.tax.event {
+  border-color: var(--tax-line);
+}
+
+.chip.tax.event .chip-title {
+  color: var(--tax-text);
+}
+
+/* Nothing happens here: dashed (sheet 22G). */
+.chip.info {
+  border-style: dashed;
+}
+
+/* Flagged and not modeled: hatched (CLAUDE.md 7.8.4). */
+.chip.notModeled {
+  border-style: dashed;
+  border-color: var(--ink-400);
+  background: repeating-linear-gradient(135deg, var(--ink-100) 0 4px, var(--white) 4px 8px);
+}
+
+.chip.tax.selected {
+  border-color: var(--tax-line);
+  background: var(--tax-fill);
+  box-shadow: 0 0 0 1px var(--tax-line);
+}
+
+.chip:hover {
+  border-color: var(--ink-600);
+}
+
+.band-span {
+  position: absolute;
+  height: 8px;
+  padding: 0;
+  border: 1px solid var(--ink-400);
+  border-top: 0;
+  border-radius: 0 0 4px 4px;
+  background: none;
+}
+
+.band-span-text {
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--ink-700);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.band-span.tax {
+  border-color: var(--tax-line);
+}
+
+.band-span.selected .band-span-text {
+  color: var(--tax-text);
+  font-weight: 600;
+}
+
+.band-prompt {
+  position: absolute;
+  margin: 0;
+  color: var(--ink-700);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.band-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.band-note {
+  margin: 0;
+  font-size: 12px;
+}
+
+.band-note.not-modeled {
+  padding: 6px 10px;
+  border: 1px dashed var(--ink-400);
+  border-radius: var(--radius-sm);
+  color: var(--ink-700);
+}
+
+.band-note.projected {
+  color: var(--ink-600);
+}
+
+.band-error {
+  margin: 0 0 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--conflict-border);
+  border-radius: var(--radius-sm);
+  background: var(--conflict-fill);
+  color: var(--conflict-text);
+  font-size: 13px;
+}
+
+/* ── Bottom panels (sheet 23) ───────────────────────────────────────── */
+
+.bottom-panel {
+  padding: 18px 20px 20px;
+}
+
+.bottom-panel h3 {
+  margin: 0 0 10px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.panel-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.panel-table th,
+.panel-table td {
+  padding: 5px 0;
+  text-align: left;
+  font-weight: 400;
+  vertical-align: top;
+}
+
+.panel-table thead th {
+  color: var(--ink-600);
+  font-size: 12px;
+  border-bottom: 1px solid var(--ink-200);
+}
+
+.panel-table .amount {
+  padding-left: 16px;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.panel-table tr.total th,
+.panel-table tr.total td {
+  padding-top: 8px;
+  border-top: 1px solid var(--ink-300);
+  font-weight: 600;
+}
+
+.panel-table tr.aside th,
+.panel-table tr.aside td {
+  color: var(--ink-600);
+}
+
+.row-tag {
+  margin-left: 8px;
+  padding: 1px 6px;
+  border: 1px dashed var(--ink-400);
+  border-radius: var(--pill);
+  font-size: 11px;
+}
+
+.panel-line {
+  margin: 10px 0 0;
+  color: var(--ink-700);
+  font-size: 13px;
+}
+
+.bottom-panel .band-note.not-modeled {
+  margin-top: 8px;
+}
+
+.panel-footnote {
+  margin: 12px 0 0;
+  color: var(--ink-600);
+  font-size: 12px;
+}
+
 /* ── Details (sheet 24) ─────────────────────────────────────────────── */
 
 .details {
@@ -917,4 +1235,98 @@ button {
 .details p {
   margin: 0;
   color: var(--ink-700);
+}
+
+/* The eyebrow takes the color of the lens it came from (sheet 24). */
+.details-eyebrow {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.details-eyebrow.tax {
+  color: var(--tax-text);
+}
+
+.details > p + p,
+.details-fact,
+.details-not-modeled {
+  margin-top: 8px;
+}
+
+.details-math {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--ink-700);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.6;
+}
+
+.details-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.details-mistake {
+  margin-top: 14px;
+  padding: 8px 12px;
+  border: 1px solid var(--warning-border);
+  border-radius: var(--radius-sm);
+  background: var(--warning-fill);
+  color: var(--warning-text);
+  font-size: 13px;
+}
+
+.details-mistake strong {
+  font-weight: 600;
+}
+
+.details .details-rule {
+  margin-top: 12px;
+  color: var(--ink-600);
+  font-size: 12px;
+}
+
+.details .details-not-modeled {
+  padding: 6px 10px;
+  border: 1px dashed var(--ink-400);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+}
+
+.details .details-suggest-label {
+  margin-top: 14px;
+  color: var(--ink-600);
+  font-size: 12px;
+}
+
+.details-suggestions {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.details-suggestions li + li {
+  margin-top: 4px;
+}
+
+.lens-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* A band note that opens a Details topic. */
+button.band-note {
+  width: 100%;
+  background: var(--white);
+  text-align: left;
+}
+
+button.band-note[aria-pressed='true'] {
+  border-style: solid;
+  border-color: var(--tax-line);
 }
