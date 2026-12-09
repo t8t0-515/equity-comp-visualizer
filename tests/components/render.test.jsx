@@ -46,6 +46,12 @@ describe('header (sheet 17)', () => {
     }
   });
 
+  it('marks the header while the pill shows, so the tabs fold sooner and nothing wraps (17E, 17F)', () => {
+    const props = { view: 'participant', canReset: true, onReset: noop, onSetView: noop, getLink: noop };
+    expect(html(<Header {...props} changedSinceLink />)).toContain('<header class="header with-link">');
+    expect(html(<Header {...props} changedSinceLink={false} />)).toContain('<header class="header">');
+  });
+
   it('presses the view in use', () => {
     const markup = html(<Header view="admin" canReset={false} changedSinceLink={false} onReset={noop} onSetView={noop} getLink={noop} />);
     expect(markup).toMatch(/aria-pressed="true"[^>]*>Administrator</);

@@ -1,7 +1,9 @@
 // Header (How It Works sheet 17): the title, the vehicle, the view and Share.
 // Only NSO is built; the other vehicles stay visible, dashed, each with a
 // tooltip saying it's coming later. Reset shows when it would change something
-// (sheet 17E). Below about 1,280px the tabs fold into a select.
+// (sheet 17E). At about 1,100px the tabs fold into a select (17F); while the
+// "Changed since the shared link" pill shows, they fold sooner, so the header
+// stays on one line.
 
 import { useEffect, useRef, useState } from 'react';
 import content from '../../content/content.json';
@@ -106,7 +108,7 @@ function ShareButton({ t, getLink }) {
 export function Header({ view, canReset, changedSinceLink, onReset, onSetView, getLink }) {
   const { t } = forView(view);
   return (
-    <header className="header">
+    <header className={changedSinceLink ? 'header with-link' : 'header'}>
       <div className="header-title">
         <h1>{t('app.title')}</h1>
         <p>

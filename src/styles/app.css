@@ -202,6 +202,8 @@ button {
 }
 
 .vehicle-select select {
+  /* Only NSO can be chosen, so size to it, not to the longest option. */
+  width: 4.75em;
   border: 0;
   background: transparent;
   font-weight: 500;
@@ -252,8 +254,22 @@ button {
   color: var(--fixed-text);
 }
 
-/* At about 1,100px the tabs fold into a select and the subtitle shortens (sheet 17F). */
-@media (max-width: 1279px) {
+/* Nothing in the header wraps: the tabs fold instead. */
+.header-title h1,
+.header-title p,
+.header > .pill,
+.view-switch > span:first-child {
+  white-space: nowrap;
+}
+
+/* At about 1,100px the tabs fold into a select and the subtitle shortens (sheet 17F).
+   The full header needs about 1,130px with Reset, and about 1,340px with the
+   "Changed since the shared link" pill too, so with the pill the tabs fold sooner. */
+@media (max-width: 1159px) {
+  .header {
+    gap: 12px;
+  }
+
   .vehicle-tabs,
   .subtitle-long {
     display: none;
@@ -264,6 +280,25 @@ button {
   }
 
   .subtitle-short {
+    display: inline;
+  }
+}
+
+@media (max-width: 1359px) {
+  .header.with-link {
+    gap: 12px;
+  }
+
+  .header.with-link .vehicle-tabs,
+  .header.with-link .subtitle-long {
+    display: none;
+  }
+
+  .header.with-link .vehicle-select {
+    display: inline-flex;
+  }
+
+  .header.with-link .subtitle-short {
     display: inline;
   }
 }
