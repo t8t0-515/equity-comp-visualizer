@@ -263,18 +263,389 @@
     }
   ],
   "edgeCases": [
-    { "id": "terminationOnVestDate", "title": "A termination on a vest date", "expected": null },
-    { "id": "grantJan31", "title": "A grant on Jan 31, so monthly vests clamp to the end of the month", "expected": null },
-    { "id": "exerciseFeb29", "title": "An exercise on Feb 29, for the holding period", "expected": null },
-    { "id": "form4AcrossWeekendHoliday", "title": "A Form 4 due date that crosses a holiday that falls on a weekend", "expected": null },
-    { "id": "saleExactly50000", "title": "A sale of exactly $50,000", "expected": null },
-    { "id": "sale50001", "title": "A sale of $50,001", "expected": null },
-    { "id": "cicAndTerminationSameDay", "title": "A change in control and a termination on the same day", "expected": null },
-    { "id": "exerciseOnWindowClose", "title": "An exercise on the window's close date", "expected": null },
-    { "id": "shortTermLoss", "title": "A short-term loss", "expected": null },
-    { "id": "cliffZero", "title": "A cliff of 0 months", "expected": null },
-    { "id": "allAtOnce", "title": "Vesting all at once", "expected": null },
-    { "id": "ifrs2Estimate5", "title": "IFRS 2 with a 5% forfeiture estimate", "expected": null },
-    { "id": "yearWithNoFile", "title": "A year with no reference file", "expected": null }
+    {
+      "id": "terminationOnVestDate",
+      "title": "A termination on a vest date",
+      "source": "CLAUDE.md section 8 edge cases; proposed Dec 4, 2026, confirmed by Alex",
+      "changes": {},
+      "events": [
+        {
+          "id": "e1",
+          "type": "termination",
+          "date": "2027-09-15",
+          "reason": "withoutCause"
+        }
+      ],
+      "expected": {
+        "kept": 1666,
+        "forfeited": 2334,
+        "windowCloses": "2027-12-14",
+        "affiliateUntil": "2027-12-15",
+        "bookedToDate": 7580,
+        "vestedValue": 7580,
+        "reversal": 0,
+        "deferredTaxReversal": 0,
+        "deferredTaxBalance": {
+          "before": 1592,
+          "after": 1592
+        }
+      }
+    },
+    {
+      "id": "grantJan31",
+      "title": "A grant on Jan 31, so monthly vests clamp to the end of the month",
+      "source": "CLAUDE.md section 8 edge cases; proposed Dec 4, 2026, confirmed by Alex",
+      "changes": {
+        "grant.date": "2026-01-31"
+      },
+      "events": [],
+      "expected": {
+        "firstVestDates": [
+          "2027-01-31",
+          "2027-02-28",
+          "2027-03-31",
+          "2027-04-30"
+        ],
+        "cliffVest": {
+          "date": "2027-01-31",
+          "shares": 1000
+        },
+        "vestTranche": {
+          "date": "2028-02-29",
+          "cumulative": 2083
+        },
+        "lastVestDate": "2030-01-31",
+        "expiration": "2036-01-31",
+        "vestedOnExerciseDate": {
+          "date": "2028-03-02",
+          "shares": 2083
+        },
+        "fairValuePerOption": 4.55,
+        "quarterlyExpense": {
+          "2026Q1": 747
+        },
+        "form4Due": {
+          "grant": "2026-02-03"
+        }
+      }
+    },
+    {
+      "id": "exerciseFeb29",
+      "title": "An exercise on Feb 29, for the holding period",
+      "source": "CLAUDE.md section 8 edge cases; proposed Dec 4, 2026, confirmed by Alex",
+      "changes": {
+        "plan.exercise.date": "2028-02-29"
+      },
+      "events": [],
+      "expected": {
+        "longTermFrom": "2029-03-01",
+        "form4Due": {
+          "exercise": "2028-03-02"
+        },
+        "spread": 30000,
+        "withheld": {
+          "total": 8895
+        }
+      }
+    },
+    {
+      "id": "form4AcrossWeekendHoliday",
+      "title": "A Form 4 due date that crosses a holiday that falls on a weekend",
+      "source": "CLAUDE.md section 8 edge cases; proposed Dec 4, 2026, confirmed by Alex",
+      "changes": {},
+      "events": [
+        {
+          "id": "e1",
+          "type": "changeInControl",
+          "date": "2027-07-01",
+          "treatment": "assumed",
+          "dealPrice": 30
+        }
+      ],
+      "expected": {
+        "form4CodeD": {
+          "code": "D",
+          "due": "2027-07-06"
+        },
+        "bookedBeforeClosing": 6627
+      }
+    },
+    {
+      "id": "saleExactly50000",
+      "title": "A sale of exactly $50,000",
+      "source": "CLAUDE.md section 8 edge cases; proposed Dec 4, 2026, confirmed by Alex",
+      "changes": {
+        "plan.sale.date": "2029-05-01",
+        "plan.sale.price": 25
+      },
+      "events": [],
+      "expected": {
+        "form144": {
+          "required": false,
+          "saleValue": 50000
+        },
+        "form4Due": {
+          "sale": "2029-05-03"
+        },
+        "longTermGain": 0,
+        "netToParticipant": 18105,
+        "findings": {
+          "saleInBlackout": false
+        }
+      }
+    },
+    {
+      "id": "sale50001",
+      "title": "A sale of $50,001",
+      "source": "CLAUDE.md section 8 edge cases; proposed Dec 4, 2026, confirmed by Alex",
+      "changes": {
+        "plan.sale.date": "2029-05-01",
+        "plan.sale.shares": 1050,
+        "plan.sale.price": 47.62
+      },
+      "events": [],
+      "expected": {
+        "form144": {
+          "required": true,
+          "saleValue": 50001
+        },
+        "longTermGain": 23751,
+        "gainTax": 4466
+      }
+    },
+    {
+      "id": "sale50000_40",
+      "title": "A sale of $50,000.40, compared unrounded",
+      "source": "CLAUDE.md section 8 edge cases; proposed Dec 4, 2026, confirmed by Alex",
+      "changes": {
+        "plan.sale.date": "2029-05-01",
+        "plan.sale.shares": 360,
+        "plan.sale.price": 138.89
+      },
+      "events": [],
+      "expected": {
+        "form144": {
+          "required": true,
+          "saleValue": 50000.4
+        }
+      }
+    },
+    {
+      "id": "cicAndTerminationSameDay",
+      "title": "A change in control and a termination on the same day",
+      "source": "CLAUDE.md section 8 edge cases; proposed Dec 4, 2026, confirmed by Alex",
+      "changes": {},
+      "events": [
+        {
+          "id": "e2",
+          "type": "termination",
+          "date": "2027-06-01",
+          "reason": "withoutCause"
+        },
+        {
+          "id": "e1",
+          "type": "changeInControl",
+          "date": "2027-06-01",
+          "treatment": "assumed",
+          "dealPrice": 30
+        }
+      ],
+      "expected": {
+        "vested": 1333,
+        "accelerated": 2667,
+        "forfeited": 0,
+        "windowCloses": "2027-08-30",
+        "affiliateUntil": "2027-09-01",
+        "bookedBeforeClosing": 6254,
+        "form4CodeD": {
+          "code": "D",
+          "due": "2027-06-03"
+        },
+        "conflict": {
+          "findingId": "exerciseAfterWindow",
+          "level": "conflict",
+          "count": 4000
+        }
+      }
+    },
+    {
+      "id": "exerciseOnWindowClose",
+      "title": "An exercise on the window's close date",
+      "source": "CLAUDE.md section 8 edge cases; proposed Dec 4, 2026, confirmed by Alex",
+      "changes": {
+        "plan.exercise.date": "2027-12-30",
+        "plan.exercise.shares": 1666,
+        "plan.sale.shares": 1666
+      },
+      "events": [
+        {
+          "id": "e1",
+          "type": "termination",
+          "date": "2027-10-01",
+          "reason": "withoutCause"
+        }
+      ],
+      "expected": {
+        "findings": {
+          "exerciseAfterWindow": false,
+          "unexercisedWillLapse": false
+        },
+        "withheld": {
+          "total": 7409
+        },
+        "w2": {
+          "taxYear": 2027,
+          "by": "2028-01-31"
+        },
+        "longTermFrom": "2028-12-31",
+        "excessTaxBenefit": 3656,
+        "netToParticipant": 24552,
+        "deferredTaxEndBalance": 0,
+        "filingIds": [
+          "form4Grant"
+        ]
+      }
+    },
+    {
+      "id": "shortTermLoss",
+      "title": "A short-term loss",
+      "source": "CLAUDE.md section 8 edge cases; proposed Dec 4, 2026, confirmed by Alex",
+      "changes": {
+        "plan.sale.date": "2028-11-01",
+        "plan.sale.price": 20
+      },
+      "events": [],
+      "expected": {
+        "shortTermLoss": 10000,
+        "gainTax": 0,
+        "netToParticipant": 8105,
+        "apparentGainOn1099B": 20000,
+        "form144": {
+          "required": false
+        },
+        "form4Due": {
+          "sale": "2028-11-03"
+        },
+        "form1099BBy": "2029-02-15"
+      }
+    },
+    {
+      "id": "cliffZero",
+      "title": "A cliff of 0 months",
+      "source": "CLAUDE.md section 8 edge cases; proposed Dec 4, 2026, confirmed by Alex",
+      "changes": {
+        "vesting.cliffMonths": 0
+      },
+      "events": [],
+      "expected": {
+        "firstVest": {
+          "date": "2026-02-15",
+          "shares": 83
+        },
+        "monthlyVestSizes": [
+          83,
+          84
+        ],
+        "vestedOnExerciseDate": {
+          "date": "2028-03-02",
+          "shares": 2083
+        },
+        "expectedTermYears": 6.02,
+        "fairValuePerOption": 4.52,
+        "totalExpense": 18080,
+        "quarterlyExpense": {
+          "2026Q1": 941
+        }
+      }
+    },
+    {
+      "id": "allAtOnce",
+      "title": "Vesting all at once",
+      "source": "CLAUDE.md section 8 edge cases; proposed Dec 4, 2026, confirmed by Alex",
+      "changes": {
+        "vesting.schedule": "allAtOnce",
+        "plan.exercise.enabled": false,
+        "plan.sale.enabled": false
+      },
+      "events": [],
+      "expected": {
+        "firstVest": {
+          "date": "2030-01-15",
+          "shares": 4000
+        },
+        "expectedTermYears": 7,
+        "fairValuePerOption": 4.87,
+        "totalExpense": 19480,
+        "quarterlyExpense": {
+          "2026Q1": 1013
+        }
+      }
+    },
+    {
+      "id": "allAtOnceDefaultPlan",
+      "title": "Vesting all at once, with the default exercise",
+      "source": "CLAUDE.md section 8 edge cases; proposed Dec 4, 2026, confirmed by Alex",
+      "changes": {
+        "vesting.schedule": "allAtOnce"
+      },
+      "events": [],
+      "expected": {
+        "status": "inputError",
+        "inputError": {
+          "findingId": "nothingVested",
+          "firstVest": "2030-01-15",
+          "fix": {
+            "plan.exercise.date": "2030-01-15"
+          }
+        }
+      }
+    },
+    {
+      "id": "ifrs2Estimate5",
+      "title": "IFRS 2 with a 5% forfeiture estimate",
+      "source": "CLAUDE.md section 8 edge cases; proposed Dec 4, 2026, confirmed by Alex",
+      "changes": {
+        "settings.accounting.standard": "ifrs2"
+      },
+      "events": [],
+      "expected": {
+        "locks": [
+          "ifrs2Graded",
+          "ifrs2Estimate"
+        ],
+        "annualExpense": {
+          "2026": 9460
+        }
+      }
+    },
+    {
+      "id": "yearWithNoFile",
+      "title": "A year with no reference file",
+      "source": "CLAUDE.md section 8 edge cases; proposed Dec 4, 2026, confirmed by Alex",
+      "changes": {
+        "grant.date": "2025-01-15"
+      },
+      "events": [],
+      "expected": {
+        "finding": {
+          "findingId": "yearNotLoaded",
+          "level": "notModeled"
+        },
+        "form4GrantItem": {
+          "status": "notModeled",
+          "due": null
+        },
+        "expiration": "2035-01-15",
+        "vestedOnExerciseDate": {
+          "date": "2028-03-02",
+          "shares": 3083
+        },
+        "withheld": {
+          "total": 8895
+        },
+        "taxProjectedFrom": 2026,
+        "accountingStatus": "ok"
+      }
+    }
   ]
 }
