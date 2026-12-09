@@ -1,0 +1,304 @@
+// One entry per setting the reader can change (CLAUDE.md section 4, "The
+// registry"). The side panel, the Scenario tab and the Settings editor all
+// draw their fields from here, so a label, limit, lock or check can't differ
+// between them. Words live in content.json under each entry's key; defaults
+// are read from state/defaults.js; numeric limits from the engine.
+//
+// Beyond the brief's shape, an entry may have:
+//   when      (state) → boolean: whether the field shows. Hidden fields keep
+//             their values in state.
+//   later     option values shown dimmed and never chosen; their labels say
+//             "coming later" or "next" (CLAUDE.md section 2).
+//   nullable  null is a valid value: { key } is the content shown in its place,
+//             and value names a helper that gives the number it follows.
+//   panel     the views whose lens side panel shows the field: both |
+//             participant | admin (How It Works sheet 5, "Shown in"). The
+//             Settings editor shows every field in both views.
+//   optionFormat  options that are numbers labeled by a format ('percent'),
+//             not by content keys.
+//   links     (value) → changes: other settings a change to this one turns on
+//             with it, in the same Undo step (CLAUDE.md section 6: Section 16
+//             turns Affiliate on, and Affiliate can then be turned off).
+
+import { FIELD_LIMITS } from '../engine/validation.js';
+import { heldOnSaleDate, sellsAllHeld, separateSale, vestedOnExerciseDate } from '../engine/limits.js';
+import { latestRules } from '../engine/reference.js';
+import { cliffPercentFromLength } from '../engine/vesting.js';
+import { getPath } from '../state/changes.js';
+import { defaults } from '../state/defaults.js';
+
+export const GROUPS = ['grant', 'vest', 'plan', 'holder', 'tax', 'fil', 'acct', 'wi'];
+export const CONTROLS = ['number', 'money', 'percent', 'date', 'select', 'segment', 'toggle', 'fixed', 'derived'];
+export const LENS_TAGS = ['timeline', 'tax', 'filings', 'accounting', 'whatIf'];
+export const PANELS = ['both', 'participant', 'admin'];
+
+/** Engine helpers a registry entry can name, in limits or nullable.value. */
+export const helpers = { vestedOnExerciseDate, heldOnSaleDate, cliffPercentFromLength };
+
+const EVERY_BAND = LENS_TAGS;
+const VESTING_ROW = ['timeline', 'accounting', 'whatIf']; // sheet 11: vesting schedule and start
+const SALE_ROW = ['timeline', 'tax', 'filings', 'whatIf']; // sheet 11: sale date, shares, price
+
+const exercising = (s) => s.plan.exercise.enabled;
+const selling = (s) => s.plan.exercise.enabled && s.plan.sale.enabled;
+// A same-day sale sells every share on the exercise date at the FMV at
+// exercise (CLAUDE.md 7.11.1), so the sale's date, price and the switch for
+// selling all have nothing to set then (sheet 19C). Shares sold shows only
+// while the sale isn't every share held.
+const sellingPart = (s) => selling(s) && !sellsAllHeld(s);
+const hasCliff = (s) => s.vesting.schedule === 'cliffThenPeriodic';
+const showsWindows = (s) => s.settings.filings.showWindows;
+const hasPlan = (s) => s.settings.filings.tenb51.enabled;
+
+function field(entry) {
+  return {
+    options: null,
+    limits: FIELD_LIMITS[entry.path] ?? null,
+    owner: 'both',
+    lock: null,
+    more: false,
+    when: null,
+    later: null,
+    nullable: null,
+    panel: 'both',
+    optionFormat: null,
+    links: null,
+    ...entry,
+    default: getPath(defaults, entry.path),
+  };
+}
+
+export const registry = [
+  // Grant: editor group 1, How It Works sheet 4
+  field({ path: 'grant.date', group: 'grant', control: 'date', lenses: EVERY_BAND, key: 'fields.grantDate' }),
+  field({ path: 'grant.options', group: 'grant', control: 'number', lenses: ['timeline', 'filings', 'accounting', 'whatIf'], key: 'fields.optionsGranted' }),
+  field({ path: 'grant.strike', group: 'grant', control: 'money', lenses: ['tax', 'accounting', 'whatIf'], key: 'fields.exercisePrice' }),
+  field({ path: 'grant.fmvAtGrant', group: 'grant', control: 'money', lenses: ['accounting'], key: 'fields.fmvAtGrant' }),
+  field({ path: 'grant.termYears', group: 'grant', control: 'segment', options: [5, 7, 10], lenses: ['timeline', 'accounting', 'whatIf'], key: 'fields.term' }),
+
+  // Vesting: editor group 2. "All at once" hides the cliff and rhythm fields.
+  field({ path: 'vesting.schedule', group: 'vest', control: 'select', options: ['cliffThenPeriodic', 'periodic', 'allAtOnce'], lenses: VESTING_ROW, key: 'fields.vestingSchedule' }),
+  field({ path: 'vesting.lengthMonths', group: 'vest', control: 'number', lenses: VESTING_ROW, key: 'fields.vestingLength' }),
+  field({ path: 'vesting.cliffMonths', group: 'vest', control: 'number', lenses: VESTING_ROW, when: hasCliff, key: 'fields.cliffMonths' }),
+  field({
+    path: 'vesting.cliffPercent',
+    group: 'vest',
+    control: 'percent',
+    lenses: VESTING_ROW,
+    when: hasCliff,
+    nullable: { key: 'fields.cliffPercent.followsLength', value: 'cliffPercentFromLength' },
+    key: 'fields.cliffPercent',
+  }),
+  field({
+    path: 'vesting.frequency',
+    group: 'vest',
+    control: 'segment',
+    options: ['month', 'quarter', 'year'],
+    lenses: VESTING_ROW,
+    when: (s) => s.vesting.schedule !== 'allAtOnce',
+    key: 'fields.vestingFrequency',
+  }),
+  field({
+    path: 'vesting.start',
+    group: 'vest',
+    control: 'date',
+    owner: 'admin',
+    more: true,
+    lenses: VESTING_ROW,
+    nullable: { key: 'fields.vestingStart.followsGrant' },
+    key: 'fields.vestingStart',
+  }),
+  // Not on sheet 11: tags from editor group 2.
+  field({
+    path: 'vesting.rounding',
+    group: 'vest',
+    control: 'select',
+    options: ['cumulativeFloor', 'roundEachSettleLast'],
+    owner: 'admin',
+    more: true,
+    lenses: ['timeline', 'accounting'],
+    key: 'fields.vestingRounding',
+  }),
+
+  // Exercise and sale: editor group 3. No sheet shows the switch that turns
+  // the exercise off; it carries the exercise date's tags (open question 47, settled).
+  field({ path: 'plan.exercise.enabled', group: 'plan', control: 'toggle', lenses: EVERY_BAND, key: 'fields.exercisePlanned' }),
+  field({ path: 'plan.exercise.date', group: 'plan', control: 'date', lenses: EVERY_BAND, when: exercising, key: 'fields.exerciseDate' }),
+  field({ path: 'plan.exercise.shares', group: 'plan', control: 'number', lenses: ['timeline', 'tax', 'filings', 'accounting'], when: exercising, key: 'fields.sharesExercised' }),
+  field({ path: 'plan.exercise.fmv', group: 'plan', control: 'money', lenses: ['tax', 'accounting'], when: exercising, key: 'fields.fmvAtExercise' }),
+  field({
+    path: 'plan.exercise.method',
+    group: 'plan',
+    control: 'select',
+    options: ['cash', 'sellToCover', 'sameDaySale', 'netExercise'],
+    lenses: ['timeline', 'tax', 'filings', 'accounting'],
+    when: exercising,
+    key: 'fields.exerciseMethod',
+  }),
+  field({ path: 'plan.sale.enabled', group: 'plan', control: 'toggle', lenses: SALE_ROW, when: exercising, key: 'fields.sellShares' }),
+  field({ path: 'plan.sale.date', group: 'plan', control: 'date', lenses: SALE_ROW, when: separateSale, key: 'fields.saleDate' }),
+  field({ path: 'plan.sale.allExercised', group: 'plan', control: 'toggle', lenses: SALE_ROW, when: separateSale, key: 'fields.sellAllExercised' }),
+  field({ path: 'plan.sale.shares', group: 'plan', control: 'number', lenses: SALE_ROW, when: sellingPart, key: 'fields.sharesSold' }),
+  field({ path: 'plan.sale.price', group: 'plan', control: 'money', lenses: SALE_ROW, when: separateSale, key: 'fields.salePrice' }),
+
+  // Holder and company: editor group 4. Country and company type aren't on
+  // sheet 11: tags from editor group 4.
+  field({ path: 'holder.type', group: 'holder', control: 'segment', options: ['employee', 'director', 'consultant'], lenses: ['tax'], key: 'fields.holderType' }),
+  // Section 16 and Affiliate describe the holder, so they live here and show
+  // read-only in the Filings panel (CLAUDE.md 7.11.6, editor group 4).
+  field({
+    path: 'settings.filings.section16',
+    group: 'holder',
+    control: 'toggle',
+    lenses: ['filings'],
+    links: (on) => (on ? { 'settings.filings.affiliate': true } : {}),
+    key: 'fields.section16',
+  }),
+  field({ path: 'settings.filings.affiliate', group: 'holder', control: 'toggle', lenses: ['filings', 'whatIf'], key: 'fields.affiliate' }),
+  field({ path: 'holder.country', group: 'holder', control: 'select', options: ['US'], lenses: ['tax'], key: 'fields.country' }),
+  field({ path: 'company.type', group: 'holder', control: 'segment', options: ['public', 'private'], later: ['private'], lenses: ['filings'], key: 'fields.companyType' }),
+
+  // Tax: editor group 5, How It Works sheet 5. Company payroll is the
+  // administrator's (CLAUDE.md 7.11.4); the holder's own rates only drive
+  // estimates. Aggregate withholding has no rule yet, so it shows as Next
+  // (open question 10, settled). The corporate rate lives here and is tagged with Tax and  // Accounting, as sheet 11 marks it.
+  field({
+    path: 'settings.tax.withholdingMethod',
+    group: 'tax',
+    control: 'segment',
+    options: ['flat', 'aggregate'],
+    later: ['aggregate'],
+    owner: 'admin',
+    lenses: ['tax'],
+    key: 'fields.withholdingMethod',
+  }),
+  field({ path: 'settings.tax.over1M', group: 'tax', control: 'toggle', owner: 'admin', panel: 'admin', lenses: ['tax'], key: 'fields.over1M' }),
+  field({ path: 'settings.tax.underSSWageBase', group: 'tax', control: 'toggle', owner: 'admin', lenses: ['tax'], key: 'fields.underSSWageBase' }),
+  field({ path: 'settings.tax.additionalMedicare', group: 'tax', control: 'toggle', owner: 'admin', lenses: ['tax'], key: 'fields.additionalMedicare' }),
+  field({ path: 'settings.tax.covered162m', group: 'tax', control: 'toggle', owner: 'admin', panel: 'admin', lenses: ['tax'], key: 'fields.covered162m' }),
+  field({ path: 'settings.tax.corporateRate', group: 'tax', control: 'percent', owner: 'admin', panel: 'admin', lenses: ['tax', 'accounting'], key: 'fields.corporateRate' }),
+  field({
+    path: 'settings.tax.participant.bracket',
+    group: 'tax',
+    control: 'select',
+    options: latestRules().incomeTaxRates,
+    optionFormat: 'percent',
+    panel: 'participant',
+    lenses: ['tax'],
+    key: 'fields.federalBracket',
+  }),
+  field({
+    path: 'settings.tax.participant.ltRate',
+    group: 'tax',
+    control: 'select',
+    options: latestRules().longTermGainRates,
+    optionFormat: 'percent',
+    panel: 'participant',
+    lenses: ['tax'],
+    key: 'fields.longTermRate',
+  }),
+  field({
+    path: 'settings.tax.participant.stateRate',
+    group: 'tax',
+    control: 'percent',
+    panel: 'participant',
+    nullable: { key: 'fields.stateRate.none' },
+    lenses: ['tax'],
+    key: 'fields.stateRate',
+  }),
+  field({ path: 'settings.tax.participant.niit', group: 'tax', control: 'toggle', panel: 'participant', lenses: ['tax'], key: 'fields.niit' }),
+
+  // Filings: editor group 6, How It Works sheet 5. Company duties and the
+  // window days are the administrator's; the 10b5-1 plan is the holder's.
+  // The Form 4 deadline and Form 144 thresholds join as fixed rows with the
+  // editor (milestone 7).
+  field({
+    path: 'company.fiscalYearEnd',
+    group: 'fil',
+    control: 'select',
+    options: ['12-31', '06-30', '09-30'],
+    owner: 'admin',
+    panel: 'admin',
+    lenses: ['filings', 'accounting'],
+    key: 'fields.fiscalYearEnd',
+  }),
+  field({ path: 'settings.filings.companyFilesForm4', group: 'fil', control: 'toggle', owner: 'admin', panel: 'admin', lenses: ['filings'], key: 'fields.companyFilesForm4' }),
+  field({ path: 'settings.filings.preClearance', group: 'fil', control: 'toggle', owner: 'admin', panel: 'admin', lenses: ['filings'], key: 'fields.preClearance' }),
+  field({ path: 'settings.filings.proxy', group: 'fil', control: 'toggle', owner: 'admin', panel: 'admin', lenses: ['filings'], key: 'fields.proxy' }),
+  field({ path: 'settings.filings.showWindows', group: 'fil', control: 'toggle', lenses: ['filings'], key: 'fields.showWindows' }),
+  field({
+    path: 'settings.filings.windowCloseDay',
+    group: 'fil',
+    control: 'number',
+    owner: 'admin',
+    panel: 'admin',
+    more: true,
+    when: showsWindows,
+    lenses: ['filings'],
+    key: 'fields.windowCloseDay',
+  }),
+  field({
+    path: 'settings.filings.windowClosedThroughDay',
+    group: 'fil',
+    control: 'number',
+    owner: 'admin',
+    panel: 'admin',
+    more: true,
+    when: showsWindows,
+    lenses: ['filings'],
+    key: 'fields.windowClosedThroughDay',
+  }),
+  field({ path: 'settings.filings.tenb51.enabled', group: 'fil', control: 'toggle', panel: 'participant', lenses: ['filings'], key: 'fields.tenb51' }),
+  field({
+    path: 'settings.filings.tenb51.adoptionDate',
+    group: 'fil',
+    control: 'date',
+    panel: 'participant',
+    when: hasPlan,
+    nullable: { key: 'fields.tenb51Adoption.none' },
+    lenses: ['filings'],
+    key: 'fields.tenb51Adoption',
+  }),
+];
+
+const BY_PATH = new Map(registry.map((entry) => [entry.path, entry]));
+
+/** The registry entry for a state path, or undefined. */
+export const fieldAt = (path) => BY_PATH.get(path);
+
+/**
+ * A change map with the settings its fields turn on with them (the registry's
+ * links). Every editing surface sends its changes through this, so a linked
+ * switch moves in the same Undo step wherever it's flipped.
+ */
+export function withLinks(changes) {
+  const linked = Object.entries(changes).map(([path, value]) => BY_PATH.get(path)?.links?.(value) ?? {});
+  return Object.assign({}, ...linked, changes);
+}
+
+/** Whether a field shows for this state. */
+export const isShown = (entry, state) => (entry.when ? entry.when(state) : true);
+
+/** Whether the field can be edited in this view: admin-owned fields are read-only for participants. */
+export const isEditable = (entry, view) => entry.owner === 'both' || view === 'admin';
+
+/** Whether this view's lens side panel shows the field (sheet 5, "Shown in"). */
+export const inPanel = (entry, view) => entry.panel === 'both' || entry.panel === view;
+
+/**
+ * Whether a value is one this field could hold. Typed fields accept any plain
+ * value, since a half-typed number stays in state for stage 2 to report.
+ * Choices must be an option that isn't "later"; toggles must be true or false.
+ */
+export function acceptsValue(entry, value) {
+  if (entry.control === 'toggle') return typeof value === 'boolean';
+  if (entry.options) return entry.options.includes(value) && !(entry.later ?? []).includes(value);
+  if (entry.nullable && value === null) return true;
+  return value === null || ['string', 'number', 'boolean'].includes(typeof value);
+}
+
+/** Resolves a limit that names a helper: the number, or null when it isn't known yet. */
+export function resolveLimit(limit, state, results) {
+  if (typeof limit === 'number' || limit === undefined) return limit ?? null;
+  return helpers[limit](state, results);
+}

@@ -5,6 +5,7 @@
 // status: 'ok' | 'inputError' | 'notModeled'. With inputError, only the
 // findings come back: a wrong number does more harm than a missing one.
 
+import { isIsoDate } from '../lib/dates.js';
 import { cents, dollars } from '../lib/money.js';
 import { isFederalHoliday } from '../rules/holidays.js';
 import {
@@ -21,11 +22,16 @@ import {
   blackoutWindows,
   coolingOff,
   filingItems,
+  grantTimingCheck,
   makeAffiliateOn,
   makeBlackoutAppliesOn,
   makeInsiderOn,
+  proxyRows,
 } from './filings.js';
+import { matchedTradeRule } from '../rules/filingRules.js';
+import { addCalendarMonths } from '../lib/dates.js';
 import { checkInvariants } from './invariants.js';
+import { separateSale, sharesSold } from './limits.js';
 import { applyLocks } from './locks.js';
 import { rulesForYear, yearOf } from './reference.js';
 import { cashAndNet, exerciseTax, filingEstimate, formDueDate, saleTax, stateTaxLine } from './tax.js';
@@ -61,7 +67,8 @@ export function compute(state) {
     ...state.events.map((e) => [e.id, e.date]),
   ];
   const reference = { projected: [], notLoaded: [] };
-  for (const [item, date] of datesUsed) {
+  // A date that isn't a real calendar date is an input error in stage 2.
+  for (const [item, date] of datesUsed.filter(([, d]) => isIsoDate(d))) {
     const r = rulesForYear(yearOf(date));
     if (r.status !== 'ok') reference.notLoaded.push({ item, date, year: r.year });
     else if (r.projectedFrom) reference.projected.push({ item, date, year: r.year, projectedFrom: r.projectedFrom });
@@ -88,9 +95,16 @@ export function compute(state) {
 
   // ── Stage 4: baseline ─────────────────────────────────────────────────
   const ex = plan.exercise.enabled ? { ...plan.exercise } : null;
+  // Shares sold follow the exercise unless the reader turned that off, and a
+  // same-day sale sells on the exercise date at the FMV at exercise (7.11.1).
   // The unrounded value (to the cent) is compared with the Form 144 thresholds;
   // rounding is for display only (CLAUDE.md 7.2.11).
-  const sale = ex && plan.sale.enabled ? { ...plan.sale, value: cents(plan.sale.shares * plan.sale.price) } : null;
+  let sale = null;
+  if (ex && plan.sale.enabled) {
+    const shares = sharesSold(state);
+    const { date, price } = separateSale(state) ? plan.sale : { date: ex.date, price: ex.fmv };
+    sale = { ...plan.sale, date, price, shares, value: cents(shares * price) };
+  }
   const tx = {
     grant: { date: working.grant.date },
     exercise: ex,
@@ -98,9 +112,6 @@ export function compute(state) {
     sameDaySale: Boolean(ex && sale && ex.method === 'sameDaySale'),
     conversion: null,
   };
-  if (tx.sameDaySale && sale.date !== ex.date) {
-    findings.push(notModeled('sameDaySaleDate', ['sale'], { exerciseDate: ex.date, saleDate: sale.date }));
-  }
   if (working.holder.country !== 'US') findings.push(notModeled('nonUS', ['holder']));
 
   // ── Stage 5: what-if events ───────────────────────────────────────────
@@ -121,7 +132,11 @@ export function compute(state) {
 
   // ── Stage 6: calculations and triggers ────────────────────────────────
   const tax = computeTax({ working, tx, findings });
-  const filings = computeFilings({ working, tx, outcome, expiration });
+  const filings = computeFilings({ working, tx, outcome, expiration, schedule });
+  // A trade within 6 months after leaving may still need a Form 4 (7.5.8).
+  for (const trade of filings.afterLeaving) {
+    findings.push(notModeled('form4AfterLeaving', [trade.item], { date: trade.date }, matchedTradeRule.cite));
+  }
   const accounting = computeAccounting({ working, schedule, outcome, tx, tax, findings });
 
   const results = { status: 'ok', reference, expiration, schedule, outcome, tx, tax, filings, accounting };
@@ -177,6 +192,24 @@ function computeTax({ working, tx, findings }) {
       rules: saleYear.values,
     });
     saleResult.projectedFrom = saleYear.projectedFrom;
+
+    // A short-term gain: what the same sale would owe on the first long-term
+    // day (CLAUDE.md section 8, "long-term from Mar 3, 2029 saves $2,380").
+    const from = saleResult.longTermFrom;
+    const fromYear = rulesForYear(yearOf(from));
+    if (!saleResult.longTerm && saleResult.gain > 0 && fromYear.status === 'ok') {
+      const waited = saleTax({
+        soldShares: sale.shares,
+        salePrice: sale.price,
+        fmvAtExercise: ex.fmv,
+        strike,
+        exerciseDate: ex.date,
+        saleDate: from,
+        participant: t.participant,
+        rules: fromYear.values,
+      });
+      saleResult.longTermAlternative = { saleDate: from, gainTax: waited.gainTax.total, saving: saleResult.gainTax.total - waited.gainTax.total };
+    }
   }
 
   const exerciseCost = dollars(ex.shares * strike);
@@ -214,7 +247,7 @@ function computeTax({ working, tx, findings }) {
 }
 
 // ── Filings ─────────────────────────────────────────────────────────────
-function computeFilings({ working, tx, outcome, expiration }) {
+function computeFilings({ working, tx, outcome, expiration, schedule }) {
   const f = working.settings.filings;
   const fye = working.company.fiscalYearEnd;
   const lastDay = outcome.lastDay;
@@ -229,11 +262,48 @@ function computeFilings({ working, tx, outcome, expiration }) {
 
   const plan10b51 = f.tenb51.enabled && f.tenb51.adoptionDate ? coolingOff({ adoptionDate: f.tenb51.adoptionDate, fiscalYearEnd: fye }) : null;
 
+  // Whether the sale needs a Form 144, and why not when it doesn't: the band
+  // explains a missing form (sheet 8). null when Affiliate is off or there's no sale.
+  let form144 = null;
+  if (f.affiliate && tx.sale) {
+    const required = items.some((i) => i.id === 'form144');
+    const affiliate = affiliateOn(tx.sale.date);
+    form144 = {
+      status: required ? 'required' : affiliate ? 'belowThreshold' : 'notAffiliate',
+      date: tx.sale.date,
+      shares: tx.sale.shares,
+      saleValue: tx.sale.value,
+      thresholds: rulesForDate(tx.sale.date)?.form144 ?? null,
+      affiliateUntil: outcome.affiliateUntil,
+    };
+  }
+
+  // Proxy rows and the Item 402(x) check, for a named executive officer (7.5.2, 7.5.5, 7.5.6).
+  const proxy = f.proxy
+    ? {
+        rows: proxyRows({ grantDate: working.grant.date, exerciseDate: tx.exercise?.date ?? null, lastVestDate: schedule.tranches.at(-1).date, fiscalYearEnd: fye }),
+        grantTiming: grantTimingCheck({ grantDate: working.grant.date, fiscalYearEnd: fye }),
+      }
+    : null;
+
+  // Trades after officer status ends, within the matched-trade months (7.5.8).
+  const afterLeaving =
+    f.section16 && lastDay
+      ? [tx.sameDaySale ? null : tx.exercise, tx.sale]
+          .filter((trade) => trade && trade.date > lastDay && trade.date <= addCalendarMonths(lastDay, matchedTradeRule.months))
+          .map((trade) => ({ item: trade === tx.sale ? 'sale' : 'exercise', date: trade.date }))
+      : [];
+
   return {
     status: 'ok',
     items,
     blackouts,
     coolingOff: plan10b51,
+    form144,
+    proxy,
+    afterLeaving,
+    officerStatusEnds: f.section16 ? lastDay : null,
+    affiliateUntil: f.affiliate && lastDay ? outcome.affiliateUntil : null,
     companyFilesForm4: f.companyFilesForm4,
     blackoutAppliesOn: makeBlackoutAppliesOn({ section16: f.section16, lastDay, windows: blackouts }),
   };
@@ -249,18 +319,14 @@ function computeAccounting({ working, schedule, outcome, tx, tax, findings }) {
     return { status: 'notModeled', reasons: [fv.reason] };
   }
   const estimate = a.forfeitures === 'estimate' ? a.forfeitureRate : null;
-  if (estimate != null && a.attribution === 'straight') {
-    // Straight-line with an estimate isn't defined yet (CLAUDE.md 7.10.5).
-    findings.push(notModeled('straightLineEstimate', ['accounting'], { rate: estimate }));
-    return { status: 'notModeled', reasons: ['straightLineEstimate'], fairValue: fv };
-  }
 
   const grantDate = working.grant.date;
   const perOption = fv.perOption;
-  // With an estimate only graded is defined, so there's no straight-line compare.
+  // Both attributions use the same forfeiture policy, so the compare outline
+  // differs only by attribution (7.6.13).
   const curves = {
     graded: baselineCurve({ grantDate, schedule, perOption, attribution: 'graded', forfeitureRate: estimate }),
-    ...(estimate == null ? { straight: baselineCurve({ grantDate, schedule, perOption, attribution: 'straight' }) } : {}),
+    straight: baselineCurve({ grantDate, schedule, perOption, attribution: 'straight', forfeitureRate: estimate }),
   };
   const lastVest = schedule.tranches.at(-1).date;
   const cic = outcome.changeInControl;

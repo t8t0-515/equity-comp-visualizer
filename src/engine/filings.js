@@ -1,8 +1,8 @@
 // Filings (CLAUDE.md 7.5, 7.2.8–7.2.11). Pure.
 
-import { addBusinessDays, addCalendarDays } from '../lib/dates.js';
+import { addBusinessDays, addCalendarDays, addCalendarMonths } from '../lib/dates.js';
 import { isFederalHoliday } from '../rules/holidays.js';
-import { coolingOffRule, filingRules, periodicReportDays } from '../rules/filingRules.js';
+import { coolingOffRule, filingRules, grantTimingRule, periodicReportDays, proxyRule } from '../rules/filingRules.js';
 
 const pad = (n) => String(n).padStart(2, '0');
 const isLeap = (y) => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
@@ -33,23 +33,81 @@ export function blackoutWindows({ fiscalYearEnd, closeDay, closedThroughDay, fro
 export const blackoutOn = (windows, date) => windows.find((w) => w.start <= date && date <= w.end) ?? null;
 
 /**
- * 10b5-1 cooling-off (7.2.9): the later of day 90 after adoption, or 2
- * business days after the 10-Q or 10-K for the fiscal quarter of adoption,
- * capped at day 120. Day 1 is the day after adoption. The first permitted
- * trade is the day after it ends. Report dates are provisional (open question 12).
+ * The 10-Q or 10-K for the fiscal quarter ending on quarterEnd, with the date
+ * it's taken as filed (CLAUDE.md 7.5.5).
  */
-export function coolingOff({ adoptionDate, fiscalYearEnd, isHoliday = isFederalHoliday }) {
+function periodicReport(quarterEnd, fiscalYearEnd) {
+  const isFiscalYearEnd = quarterEnd.slice(5, 7) === fiscalYearEnd.slice(0, 2);
+  const kind = isFiscalYearEnd ? '10-K' : '10-Q';
+  return { kind, periodEnd: quarterEnd, filed: addCalendarDays(quarterEnd, isFiscalYearEnd ? periodicReportDays.tenK : periodicReportDays.tenQ) };
+}
+
+// The last day of the fiscal quarter that holds a date.
+function quarterEndOn(date, fiscalYearEnd) {
   const fyeMonth = Number(fiscalYearEnd.slice(0, 2));
-  let y = Number(adoptionDate.slice(0, 4));
-  let m = Number(adoptionDate.slice(5, 7));
+  let y = Number(date.slice(0, 4));
+  let m = Number(date.slice(5, 7));
   while ((m - fyeMonth + 12) % 3 !== 0) {
     m += 1;
     if (m > 12) [y, m] = [y + 1, 1];
   }
-  const quarterEnd = clampDay(y, m, 31);
-  const isFiscalYearEnd = m === fyeMonth;
-  const reportFiled = addCalendarDays(quarterEnd, isFiscalYearEnd ? periodicReportDays.tenK : periodicReportDays.tenQ);
-  const afterReport = addBusinessDays(reportFiled, coolingOffRule.businessDaysAfterReport, isHoliday);
+  return clampDay(y, m, 31);
+}
+
+/** The fiscal year end on or after a date. */
+export function fiscalYearEndOn(date, fiscalYearEnd) {
+  const [m, d] = fiscalYearEnd.split('-').map(Number);
+  const y = Number(date.slice(0, 4));
+  const end = clampDay(y, m, d);
+  return end >= date ? end : clampDay(y + 1, m, d);
+}
+
+/**
+ * Proxy rows (CLAUDE.md 7.5.6): one per proxy, from the one after the grant's
+ * fiscal year through the one after the exercise's (or the last vest's, with
+ * no exercise). The first names the Summary Compensation Table, the one after
+ * the exercise year the Option Exercises table, and those between the
+ * Outstanding Awards table.
+ */
+export function proxyRows({ grantDate, exerciseDate, lastVestDate, fiscalYearEnd }) {
+  const last = fiscalYearEndOn(exerciseDate ?? lastVestDate, fiscalYearEnd);
+  const exerciseYearEnd = exerciseDate ? last : null;
+  const rows = [];
+  for (let end = fiscalYearEndOn(grantDate, fiscalYearEnd), i = 0; end <= last; end = fiscalYearEndOn(addCalendarDays(end, 1), fiscalYearEnd), i += 1) {
+    const date = addCalendarDays(end, proxyRule.daysAfterFiscalYearEnd);
+    const table = i === 0 ? 'sct' : end === exerciseYearEnd ? 'exercises' : 'outstanding';
+    rows.push({ id: `proxy${date.slice(0, 4)}`, date, year: Number(date.slice(0, 4)), fiscalYearEnd: end, table, cite: `${proxyRule.tables[table]}; ${proxyRule.cite}` });
+  }
+  return rows;
+}
+
+/**
+ * Item 402(x) (CLAUDE.md 7.5.5): whether the grant falls from 4 business days
+ * before to 1 business day after a 10-Q or 10-K. Returns { flagged, report, cite }.
+ */
+export function grantTimingCheck({ grantDate, fiscalYearEnd, isHoliday = isFederalHoliday }) {
+  // Reports filed near the grant cover the quarters ending in the year before it.
+  const reports = [];
+  for (let end = quarterEndOn(addCalendarMonths(grantDate, -12), fiscalYearEnd); end <= quarterEndOn(grantDate, fiscalYearEnd); end = quarterEndOn(addCalendarDays(end, 1), fiscalYearEnd)) {
+    reports.push(periodicReport(end, fiscalYearEnd));
+  }
+  const near = reports.find(
+    (r) =>
+      addBusinessDays(r.filed, -grantTimingRule.businessDaysBefore, isHoliday) <= grantDate &&
+      grantDate <= addBusinessDays(r.filed, grantTimingRule.businessDaysAfter, isHoliday),
+  );
+  return { flagged: Boolean(near), report: near ?? null, cite: grantTimingRule.cite };
+}
+
+/**
+ * 10b5-1 cooling-off (7.2.9): the later of day 90 after adoption, or 2
+ * business days after the 10-Q or 10-K for the fiscal quarter of adoption,
+ * capped at day 120. Day 1 is the day after adoption. The first permitted
+ * trade is the day after it ends. Report dates per CLAUDE.md 7.5.5.
+ */
+export function coolingOff({ adoptionDate, fiscalYearEnd, isHoliday = isFederalHoliday }) {
+  const report = periodicReport(quarterEndOn(adoptionDate, fiscalYearEnd), fiscalYearEnd);
+  const afterReport = addBusinessDays(report.filed, coolingOffRule.businessDaysAfterReport, isHoliday);
 
   const day90 = addCalendarDays(adoptionDate, coolingOffRule.minDays);
   const day120 = addCalendarDays(adoptionDate, coolingOffRule.maxDays);
@@ -57,7 +115,7 @@ export function coolingOff({ adoptionDate, fiscalYearEnd, isHoliday = isFederalH
   const through = later > day120 ? day120 : later;
   return {
     adoptionDate,
-    report: { kind: isFiscalYearEnd ? '10-K' : '10-Q', periodEnd: quarterEnd, filed: reportFiled, provisional: true },
+    report,
     through,
     firstSaleDate: addCalendarDays(through, 1),
     cite: coolingOffRule.cite,

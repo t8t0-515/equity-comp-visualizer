@@ -1,6 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { addBusinessDays, addCalendarDays, onOrNextBusinessDay } from '../../src/lib/dates.js';
+import { addBusinessDays, addCalendarDays, daysBetween, isIsoDate, monthsAndDays, onOrNextBusinessDay } from '../../src/lib/dates.js';
 import { isFederalHoliday } from '../../src/rules/holidays.js';
+
+describe('isIsoDate (CLAUDE.md 7.2.1)', () => {
+  it('accepts real calendar dates written YYYY-MM-DD', () => {
+    expect(isIsoDate('2026-01-15')).toBe(true);
+    expect(isIsoDate('2028-02-29')).toBe(true);
+  });
+
+  it('refuses anything else', () => {
+    for (const x of ['2027-02-29', '2026-13-01', '2026-1-15', 'Mar 2, 2028', '', null, undefined, 20260115]) {
+      expect(isIsoDate(x)).toBe(false);
+    }
+  });
+});
 
 describe('addCalendarDays (CLAUDE.md 7.2.2)', () => {
   it('adds calendar days', () => {
@@ -47,5 +60,15 @@ describe('onOrNextBusinessDay: holder tax forms (CLAUDE.md 7.2.7)', () => {
   it('moves a weekend or holiday to the next business day', () => {
     expect(next('2027-01-31')).toBe('2027-02-01'); // Sunday
     expect(next('2027-02-15')).toBe('2027-02-16'); // Washington's Birthday
+  });
+});
+
+describe('monthsAndDays', () => {
+  it('counts whole calendar months, then the days left', () => {
+    expect(monthsAndDays('2028-03-02', '2029-04-10')).toEqual({ months: 13, days: 8 });
+    expect(monthsAndDays('2028-03-02', '2028-11-01')).toEqual({ months: 7, days: 30 });
+    expect(monthsAndDays('2027-01-31', '2027-02-28')).toEqual({ months: 1, days: 0 });
+    expect(monthsAndDays('2027-01-31', '2027-03-01')).toEqual({ months: 1, days: 1 });
+    expect(daysBetween('2028-03-02', '2028-03-03')).toBe(1);
   });
 });

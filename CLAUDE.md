@@ -2,7 +2,7 @@
 
 Read this file at the start of every coding session. It is the contract for how the tool is built. When this brief, the design documents and your own judgment disagree, this brief wins. When it says nothing, stop and ask instead of guessing.
 
-Last updated Dec 4, 2026. Owner: Alex.
+Last updated Dec 9, 2026. Owner: Alex.
 
 ---
 
@@ -191,11 +191,12 @@ equity-comp-visualizer/
 ├── .github/workflows/deploy.yml
 ├── src/
 │   ├── main.jsx · App.jsx
-│   ├── state/       defaults.js · useAppState.js · urlSync.js · migrations.js
+│   ├── state/       defaults.js · useAppState.js · urlSync.js · migrations.js · changes.js · ui.js
 │   ├── engine/      compute.js · vesting.js · tax.js · filings.js · accounting.js
 │   │                valuation.js · whatIf.js · conflicts.js · locks.js · invariants.js
+│   │                validation.js · limits.js · reference.js
 │   ├── rules/       years/us-2026.js … · holidays.js · filingRules.js · conflictRules.js · lockRules.js
-│   ├── fields/      registry.js · groups.js
+│   ├── fields/      registry.js · groups.js · controls.js
 │   ├── vehicles/    nso.js
 │   ├── lib/         dates.js · money.js · format.js · text.js · layout.js
 │   ├── content/     content.json
@@ -204,16 +205,24 @@ equity-comp-visualizer/
 │   │                SettingsEditor/
 │   └── styles/      tokens.css · app.css
 └── tests/
-    ├── engine/ · rules/ · fields/ · content.test.js · invariants.test.js
-    └── fixtures/answer-key.json
+    ├── engine/ · rules/ · fields/ · state/ · lib/ · components/
+    ├── answer-key.test.js · content.test.js · invariants.test.js
+    └── fixtures/      answer-key.json · dependency-matrix.json
 ```
 
-This differs from the How It's Built doc in four places:
+This differs from the How It's Built doc in five places:
 
 - `content/explanations.js` is replaced by `content.json`.
 - `lib/format.js` (value formatting) and `lib/text.js` (template filling) are new.
 - `state/migrations.js` is new, for old share links.
 - `tests/content.test.js` is new. It checks that every placeholder used is registered and every key the code reads exists.
+- The build added these (open question 34):
+  - `engine/validation.js` (stage 2), `engine/limits.js` (limits that depend on the scenario, such as shares held on the sale date) and `engine/reference.js` (stage 1, the year files).
+  - `state/changes.js` (reading and writing state paths) and `state/ui.js` (the view, lenses, focus and selection).
+  - `fields/controls.js` (how each control shows, parses and formats a value).
+  - A pure helper beside a component that needs one, so its words and layout are tested without a browser: `GrantStrip/phrases.js`, `SettingsPanel/fieldText.js`, `Timeline/model.js`, `Timeline/taxBand.js` and `Timeline/filingsBand.js` (one band model per lens), `DetailsPanel/details.js`, `ConflictBanner/banner.js` (the banner's words, buttons and the lens conflict counts), and the panel models `panels/participant/tax.js`, `panels/admin/tax.js`, `panels/participant/filings.js` and `panels/admin/filings.js`.
+  - `panels/panel.js` (what every bottom panel shares), `panels/filingsCalendar.js` (the dated lines both Filings panels share) and `panels/BottomPanel.jsx`, which draws whichever panel the lens in focus has. The panel folders hold models, not components.
+  - `tests/fixtures/dependency-matrix.json`, How It Works sheet 11 as data, which the registry's lens tags are checked against.
 
 ### Using content.json
 
@@ -272,7 +281,9 @@ export const defaults = {
 - Forfeiture rate: 0% to 50% a year.
 - Volatility: 5% to 150%. Risk-free rate and dividend yield: 0% to 10%.
 - Corporate rate: 0% to 40%.
+- State income tax rate: 0% to 15%, or empty for none (open question 49).
 - Acceleration window: 3 to 24 months.
+- Trading window days (close day and closed-through day): whole days from 1 to 31. A day past the end of a short month means its last day (open question 53).
 - Event dates fall within the grant's life.
 
 **One definition per setting:**
@@ -341,6 +352,7 @@ These are the judgment calls. Each one is decided here so the engine, the tests 
 13. **Years with no rule file:**
     - An event in a year after the latest `rules/years/us-YYYY.js` uses that latest file.
     - Every figure it produces is labeled "projected from {year}" wherever it shows (2026 today).
+      - In a lens, one note under the band names the projected years. The bottom panel repeats it in its footnote, and Details' rule line says "projected from {year}". Chips keep their two lines.
     - A year before the earliest file stays Not modeled. Only figures that use year-file values are affected. The Accounting lens uses none, so it stays visible for a grant in such a year, and any accounting figure that later uses a year-file value shows Not modeled there.
     - This replaces the Rules doc's "a missing year shows Not modeled" for later years.
 
@@ -379,6 +391,8 @@ These are the judgment calls. Each one is decided here so the engine, the tests 
 8. **Cash needed:**
    - Cash method: exercise cost + total withheld.
    - Same-day sale: $0.
+9. **Aggregate withholding** has no rule in version 1. Its option shows dimmed with "Next" and can't be picked (open question 10).
+10. **Rate choices:** the federal bracket and the long-term rate are picked from lists in the year file (`incomeTaxRates`, `longTermGainRates`), with their sources.
 
 ### 7.5 Filings
 
@@ -394,6 +408,19 @@ These are the judgment calls. Each one is decided here so the engine, the tests 
    - The lens button gets a red count.
    - The banner still appears.
    - Its fix works without opening the band.
+5. **Periodic report dates** (open question 12, settled Dec 9, 2026):
+   - A 10-Q is taken as filed 40 days, and a 10-K 60 days, after the period ends: the large accelerated filer deadlines, kept in `rules/filingRules.js` with their source. They aren't settings.
+   - Cooling-off (7.2.9) and the Item 402(x) check use them. The check flags a grant to a named executive officer from 4 business days before to 1 business day after a 10-Q or 10-K.
+   - MNPI 8-K dates aren't modeled. The 402(x) chip and its Details topic say so.
+6. **Proxy dates and rows** (open question 13, settled Dec 9, 2026):
+   - Each proxy is dated 120 days after the fiscal year end (Form 10-K General Instruction G(3)): Apr 30, 2027 for 2026. It is named by the year it's filed in ("2027 proxy").
+   - One row per proxy, from the one after the grant's fiscal year through the one after the exercise's fiscal year. The first names the Summary Compensation Table, the one after the exercise year names the Option Exercises table, and those in between name the Outstanding Awards table. When the first and last are the same proxy, it names the Summary Compensation Table.
+   - With no exercise planned, the rows run through the proxy after the fiscal year of the last vest.
+   - Proxy rows show in the Administrator view only.
+7. **Pre-clearance** (open question 14, settled Dec 9, 2026):
+   - The admin wording of `saleInBlackout` is the same finding: a conflict, with the same red count and the same fix. "Suggest {date}" writes the sale date, one Undo step.
+   - With pre-clearance off, the Administrator view words it as a blackout conflict in the admin voice, with the same fix, and the band has no pre-clearance chip.
+8. **Form 4 after leaving** (open question 15, settled Dec 9, 2026): Form 4 duties end on the last day. An exercise or sale within 6 months after it shows a Not modeled note in the Filings band naming the matched-trade rule (Rule 16a-2(b)), with no Form 4 chip.
 
 ### 7.6 Accounting
 
@@ -434,7 +461,14 @@ These are the judgment calls. Each one is decided here so the engine, the tests 
     - When a tranche vests, it's trued up to actual: from the start of its vest date it carries its full cost.
     - On a termination, unvested tranches are trued up to zero, so the reversal is cumulative cost recognized − (vested options × fair value), as in 7.6.7.
     - With the defaults under IFRS 2 at 5%: 2026 expense $9,460, against $10,310 graded with no estimate and $4,372 straight-line.
-    - Straight-line attribution with an estimate isn't defined yet (7.10.5) and shows Not modeled.
+    - Under straight-line attribution the estimate applies as in 7.6.13.
+13. **Straight-line with an estimate** (US GAAP only, settled Dec 9, 2026; open question 35):
+    - The award's expected cost on a day = the full cost of tranches vested by then + the 7.6.12 expected cost of the rest.
+    - Cost recognized at the start of day d = expected cost on d × (d − grant date) ÷ (last vest date − grant date). When a tranche vests and is trued up, the change is a cumulative catch-up (ASC 718-10-35-3).
+    - The 7.6.4 floor still applies (ASC 718-10-35-8), and terminations reverse as in 7.6.12.
+    - The compare outline uses the same forfeiture policy, so it differs only by attribution.
+    - With the defaults at 5%: 2026 expense $3,920; the floor sets Jan 15, 2027 at $4,550; the 17 quarters sum to $18,200. A termination on Oct 1, 2027 reverses $0, because the floor already holds the vested value of $7,580.
+14. **IFRS 2 and one fair value** (settled Dec 9, 2026; open question 17): every tranche uses the one fair value of 7.6.1. Under IFRS 2, with more than one tranche, the notice `ifrs2OneFairValue` says so in Details, citing IFRS 2.B6 and IG11. It changes no number.
 
 ### 7.7 Events
 
@@ -485,6 +519,16 @@ These are the judgment calls. Each one is decided here so the engine, the tests 
    - The rest of the screen keeps the last valid result, dimmed.
    - The grant strip shows a red "needs a fix" pill.
 9. **Details** is never blank. With nothing selected it suggests three things to click.
+10. **The header never wraps.** The vehicle tabs fold into a select below 1,160px, or below 1,360px while "Changed since the shared link" shows. That is section 3's "about 1,100px", measured: with Reset showing, the full header needs about 1,130px.
+11. **Time held** reads in years and months, rounded to the nearest month: 15 days or more rounds up, counted with `addMonths` from the exercise. Under half a month it reads in days.
+   - Mar 2, 2028 → Apr 10, 2029 is 13 months and 8 days: "1 yr 1 mo" (Participant vs Admin screen 1).
+   - Mar 2, 2028 → Nov 1, 2028 is 7 months and 30 days: "8 mos" (How It Works sheet 23C).
+   - The words only describe; long-term or short-term is decided by 7.2.12.
+12. **Spine markers in Details** (open question 51, settled Dec 9, 2026):
+   - The grant, cliff, exercise, sale, fully vested and expiration markers are clickable. Each has a short topic in `content.json`: what it is, its facts from the scenario, and a rule line citing the plan terms.
+   - Below it, "On this date" lists the open bands' chips on the marker's date, each opening its own topic.
+   - Clicking a marker doesn't move focus (7.8.6).
+   - The vesting row's Not modeled line is clickable too, and Details shows its reason.
 
 ### 7.9 Known differences from the wireframes
 
@@ -506,11 +550,10 @@ One severity also differs. The rules doc lists "withholding below the estimated 
    - Decide whether shares sold or withheld cover the price, the tax or both.
    - Decide the rounding: whole shares, rounded up.
    - Decide where the leftover cash goes.
-2. **Earnings report dates.** Cooling-off and the Item 402(x) check need 10-Q and 10-K filing dates.
-   - Proposal: the large accelerated filer deadlines (10-Q 40 days, 10-K 60 days after period end), editable in Filings settings.
+2. *Settled Dec 9, 2026: see 7.5.5.*
 3. *Settled Dec 4, 2026: see 7.11.1. The number is kept so references to 7.10.4 and 7.10.5 stay valid.*
-4. **IFRS 2 and one fair value.** IFRS 2 values each tranche on its own expected term, and the simplified expected term is SEC guidance. Version 1 uses one fair value for every tranche. Decide whether to show a notice under IFRS 2 saying so.
-5. **Straight-line with an estimate.** US GAAP allows straight-line attribution with estimated forfeitures, but 7.6.12 sets the estimate per tranche. Decide how the estimate applies to a single straight line (for example, the award's expected cost recognized straight-line, trued up at each vest), and whether the 7.6.4 floor still applies.
+4. *Settled Dec 9, 2026: see 7.6.14.*
+5. *Settled Dec 9, 2026: see 7.6.13.*
 
 Everything else open is listed in `docs/open-questions.md`, each with the milestone it blocks.
 
@@ -520,7 +563,8 @@ Everything else open is listed in `docs/open-questions.md`, each with the milest
    - `plan.sale.allExercised` is on by default. While it's on, the sale is every share still held from the exercise. Stage 4 calculates that number, and it's never stored.
    - "Held" means after any shares sold or withheld at exercise. Today that's every share exercised. Sell-to-cover and net exercise (7.10.1) will make it fewer.
    - Turning it off uses `plan.sale.shares`, the reader's own number, which was kept while the setting was on. The `tooManySold` check applies only then.
-   - Same-day sale forces it on.
+   - A same-day sale sells every share held, on the exercise date at the FMV at exercise. It forces the setting on without changing state: the switch, "Shares sold", the sale date and the sale price leave the Scenario tab, and the reader's own values are kept.
+   - With no exercise planned, the sale is off too, whatever its own switch says. Stage 2 skips its checks, and its settings are kept for when the exercise comes back.
 2. **Buttons that don't change state.**
    - "Try a 10b5-1 plan" is `{ kind: 'open', group: 'fil', field: 'settings.filings.tenb51.enabled' }`. It opens the Settings editor at that field, and the impact preview shows the effect. The tool doesn't pick an adoption date.
    - "Add to the notice" is an admin task outside the model. It shows dimmed with the "Next" label.
@@ -532,6 +576,13 @@ Everything else open is listed in `docs/open-questions.md`, each with the milest
    - `underSSWageBase`, `additionalMedicare` and `over1M` are `owner: 'admin'`. They decide withholding, which depends on wages this employer has paid during the year (IRC §3102(f) for Additional Medicare).
    - What the participant actually owes in Additional Medicare depends on filing status and is settled on the return. That would be a separate participant setting, and it isn't in version 1.
    - Editor screen 5 shows these settings as participant estimates. Follow this item, not the screen.
+6. **Where holder status lives.** Section 16 and Affiliate describe the holder, so they're in the `holder` group and on the Scenario tab (Rules doc page 1, editor group 4). The Filings side panel shows them read-only with a "Change in Scenario" link. The fiscal year end is in the `fil` group, an admin setting, as the Rules doc and sheet 5 place it; editor group 4 shows it under Holder and company.
+5. **Undo steps and typing.**
+   - A change to the scenario is one Undo step: a field edit, a fix, Reset, a dismissal or an applied draft. Undo keeps the last 100.
+   - One visit to a field is one step, however many keys are typed. A visit that ends where it began leaves no step.
+   - Switching the view, opening or closing lenses, moving the focus and selecting aren't steps. Undo leaves them as they are, unless the step it undoes changed them (Reset changes the lenses). Everything else returns exactly to the state before the step.
+   - A typed field updates state on every keystroke that reads as a value. On leaving the field, text that doesn't is stored as typed, so it stays in the field, shows its input error and travels in the link. A field that can follow another value stores null when left empty.
+   - A link opened in the tab starts a fresh history.
 
 ---
 

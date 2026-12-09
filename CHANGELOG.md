@@ -1,5 +1,143 @@
 # Changelog
 
+## Milestone 4: Filings lens (Dec 9, 2026)
+
+The Filings lens in both views: its settings, its band with the proxy and trading-window rows, the conflict banner with fixes and Undo, its bottom panels, and Details topics for Filings chips and the spine markers. From How It Works sheets 5, 8, 11, 12, 21 to 24 and Participant vs Admin screens 2 and 6. `npm test`: 770 passed.
+
+- **Brief:** questions 12 to 15 and 51 settled with Alex and recorded as CLAUDE.md 7.5.5 to 7.5.8 and 7.8.12. 7.11.6 records where holder status lives. Open question 53 (trading window day limits) is new.
+- **Settings:** the Filings settings join the field registry (group `fil`), with lens tags checked against sheet 11. Section 16 and Affiliate live in the holder group (Scenario tab). Turning Section 16 on turns Affiliate on in the same Undo step (`links`). The Filings side panel shows both read-only with "Change in Scenario".
+- **Engine:** proxy rows dated 120 days after the fiscal year end, the Item 402(x) check against the 10-Q and 10-K dates, the Form 144 status (required, below the thresholds, or no longer an affiliate), and a Not modeled finding for a trade within 6 months after leaving (Rule 16a-2(b)).
+- **Band** (`Timeline/filingsBand.js`): Form 4s with their due dates and codes, Form 144, the 10b5-1 plan, officer and affiliate status after leaving, the admin-only Item 402(x) and proxy rows, and the shaded blackouts, with the one a sale lands in marked red.
+- **Conflict banner** (`ConflictBanner/`): conflicts before warnings; the first in full, the rest as one-line rows; one-click fixes that change state; "Fixed" with Undo, fading after 6 seconds; dismissals in `ui.dismissed` with "Show again" in Details. The lens button shows a red conflict count even when closed, and the conflicted spine marker turns red while the lens is open.
+- **Bottom panels:** "Your filing calendar" for the participant, with the red "in a blackout" tag, and "Compliance checklist" for the administrator.
+- **Details:** topics for every Filings chip and window. The grant, cliff, exercise, sale, fully vested and expiration markers are clickable, with "On this date" listing the open bands' chips. The vesting row's Not modeled line is clickable. Selecting a marker doesn't move focus.
+- **Section 8 figures on screen:** Form 4 due Jan 20, 2026, Mar 6, 2028 and Apr 12, 2029; Form 144 required ($64,000); the blackout conflict and its fix to Apr 26, 2029 with the sale's Form 4 due Apr 30; 10b5-1 cooling-off through Mar 8, 2029 (adopted Dec 8, 2028) and through May 30, 2029 with first sale May 31 (adopted Mar 1, 2029).
+
+### Differences from the wireframes
+
+- **Lens settings:** Section 16 and Affiliate show read-only in the participant panel with "Change in Scenario". Screen 2 draws them as checkboxes (CLAUDE.md 7.11.6).
+- **Proxy dates:** chips and checklist rows use the 120-day date (Apr 30, 2027) instead of "Spring 2027" (7.5.6). The proxy sub-row reads "After each fiscal year", not "Filed each spring".
+- **Compliance checklist:** no checkboxes. Ticking a task isn't part of the scenario, so it waits for a decision on where task state would live.
+- **"Try a 10b5-1 plan" and "Adopt earlier"** go to the field in the Filings side panel. They open the Settings editor once it exists (milestone 7).
+- **Trading windows** are drawn at their real date spans rather than as evenly spaced squares.
+- **Omitted actions:** "Read the policy rule" (screen 2) and "Preview the table row" (screen 6) don't change state, so they aren't buttons. Their topics' rule lines name the source instead.
+- **Banner:** with several findings, the first shows its short form with a pager to the next; screens show only one finding.
+
+
+## Milestone 3: Tax lens (in progress, Dec 9, 2026)
+
+The Tax lens in both views: its settings, its band under the timeline, its bottom panel and its Details topics, from How It Works sheets 5, 7, 12, 18, 22 to 24 and Participant vs Admin screens 1 and 5. `npm test`: 702 passed.
+
+- **Settings** (sheets 5 and 18):
+  - The ten Tax settings join the field registry, each with its owner, its lens tags and the view whose panel shows it (`panel`, from sheet 5's "Shown in").
+  - The federal bracket and long-term rate are picked from lists in the year file (CLAUDE.md 7.4.10). Rates named in labels and hints come from the exercise year's file.
+  - A flat state rate is 0% to 15%, or empty for none (question 49). Aggregate withholding shows dimmed with "Next" and can't be picked (question 10).
+  - The Lens settings tab draws the lens in focus from the registry, with its note beneath. A field that needs a fix shows in either view. With two or more bands open, small lens tabs move focus.
+  - The panel opens on Lens settings and follows the lens in focus (question 36). A link to a Tax field opens its lens.
+- **Band** (sheets 7 and 22): `Timeline/taxBand.js` pins every tax moment to its date, and `Timeline/Band.jsx` draws it under the vesting row.
+  - Participant: no tax at grant or vest, the income, the gain or loss, the time-held bracket, and the W-2 (or 1099-NEC) and 1099-B.
+  - Administrator: nothing to withhold, withholding, employer FICA, the deduction with its 162(m) note, the W-2 to furnish, and no company tax at sale. A director or consultant gets the 1099-NEC instead.
+  - With no exercise planned, the two dashed "No tax" chips and a prompt that opens the exercise fields (22G).
+  - Not modeled (sell-to-cover, net exercise, crossing $1M or $200,000, a year with no rules file): a hatched mark at the exercise, a note naming what's left out, and no numbers. A model error replaces the band.
+  - A note under the band names the years whose rates are projected (CLAUDE.md 7.2.13, question 50).
+  - Chips stack so none collides (`lib/layout.js`). Clicking a chip selects it and gives the lens focus; clicking the band label gives it focus.
+- **Bottom panels** (sheet 23): left of Details, following the lens in focus.
+  - Participant (`panels/participant/tax.js`): "Where the money goes", adding to the net, then the cash needed and the long-term tip or the loss note.
+  - Administrator (`panels/admin/tax.js`): the W-2 boxes for the exercise, or the 1099-NEC panel.
+  - Both repeat the band's projected note in a footnote.
+- **Details** (sheet 24): `DetailsPanel/details.js` opens the selected chip's topic, with the eyebrow in the lens color, Show the math, facts, what isn't modeled, the common mistake, and the rule line. A rate topic's rule line names its year file, or the year it's projected from. A chip with no topic explains itself from its own words and cite. With nothing selected, Details suggests three chips of the open bands (CLAUDE.md 7.8.9). Escape clears the selection.
+- **Engine:** the tax stage says what a short-term gain would owe on the first long-term day (`sale.longTermAlternative`), so the tip's $2,380 comes from the engine (section 8).
+- **Brief:** CLAUDE.md 7.8.11 (time held, rounded to the nearest month); 7.4.9 and 7.4.10; the state rate limit in section 6; 7.2.13's lens labeling; and the new files in section 5.
+
+### Differences from the wireframes
+
+- **Lens settings:**
+  - The participant panel lists the employer's settings first, then the holder's estimates, in group order. Sheet 18A interleaves them.
+  - Sheet 5 shows "Wages over $200,000" in both views, and the build follows it; sheets 18A and 18B leave it out.
+  - The state rate is a percent field that reads "None" when empty. Sheet 18A shows a select.
+  - The Social Security base and Additional Medicare are read-only for participants (CLAUDE.md 7.11.4). Sheet 18A draws them as checkboxes.
+- **Chip words** come from content.json, which matches sheet 22A and screen 5: "By Jan 31, 2029" under the W-2, "Counts toward the 162(m) cap", "The broker issues the 1099-B". Sheet 7's catalog shows older sub-lines ("Box 12 code V", "Check the basis", "To the employee").
+- **Chip positions:** chips are centered on their dates and stacked by rule. Sheet 22A places them by hand, so rows differ. The final layout is the design pass (milestone 8).
+- **The empty band's prompt** follows 22G: "Nothing is taxed until you exercise. + Plan an exercise". It replaces content's "Plan an exercise to see the tax." The administrator's wording is new.
+- **Money card:**
+  - Prices show cents ("2,000 × $10.00"), per CLAUDE.md 7.1.2. Sheet 23 shows $10 and $32.
+  - The cash needed shows on every card, with the long-term tip or the loss note after it. Sheets 23C and 23D show only the tip or the note.
+  - The cash and loss lines use content.json's wording, as on screen 1, not sheet 23's.
+  - A flat state rate is its own line under the net, tagged "Not in the net", because the engine leaves it out of the net (CLAUDE.md 7.4.6). No sheet shows it.
+  - A director or consultant gets "Federal tax at filing (32%)" instead of the withholding rows, and a note that self-employment tax isn't counted (question 52). No sheet shows the participant side.
+- **Details:**
+  - Spine markers aren't clickable yet, so the suggestions come from the band chips, not sheet 24A's "Exercise · Mar 2, 2028" and "Form 144" (question 51).
+  - The W-2 chip opens "The withholding gap"; no sheet names its topic.
+  - The state note under the band opens "State tax: a flat estimate", whose button removes the rate.
+- **Not built until their milestone:** the conflict banner and red counts (milestone 4), the Settings editor (milestone 7).
+
+## Milestone 2: interface (in progress, Dec 9, 2026)
+
+The screen from Participant vs Admin screen 2, without the lens bands. Changing a Scenario field moves the timeline, and a copied link restores the scenario in a new tab. `npm test`: 622 passed.
+
+- **State** (`state/`):
+  - One store with Undo. Each change to the scenario is one step, and one visit to a field is one step however many keys are typed.
+  - Reset keeps the view. URL sync writes `#s=` 400 ms after the last change.
+  - A link with an unknown version, or one that can't be read, opens the default example with a notice.
+- **Words** (`lib/format.js`, `lib/text.js`): `t()` and `tf()` pick the voice and the plural and fill placeholders. They throw in development when a key or placeholder is missing.
+- **Field registry** (`fields/registry.js`, `fields/groups.js`, `fields/controls.js`): the 24 Scenario settings, each with its group, control, limits, owner and lens tags. Lens tags are checked against the sheet 11 dependency matrix.
+- **Header** (sheet 17): the vehicle tabs, with a tooltip on each later vehicle, the view switch, Share and Reset. "Changed since the shared link" shows once a linked scenario is edited. At narrower widths the tabs fold into a select, so the header never wraps.
+- **Grant strip** (sheet 19): the scenario in one line, outlining what differs from the default example. Administrators also see the accounting basis pill. While an input needs a fix, the strip keeps the last valid scenario and shows a red pill that leads to the field.
+- **Lens bar** (sheet 20): four toggles, a ring on the lens in focus, the three-band limit with its tooltip, and the band count.
+- **Settings panel** (sheet 18):
+  - The Scenario tab is drawn from the registry. Errors show under the field, with their one-click fix. Admin-owned fields are read-only for participants.
+  - A hint whose number comes from a field that needs a fix is hidden until it's fixed (open question 42).
+  - The Lens settings tab names the lens in focus.
+- **Timeline** (sheet 22): the date axis, the events row and the vesting row. Events are filled dots and milestones hollow. The vesting row is described in words for screen readers, in every shape. A schedule that isn't modeled names what's left out (open questions 45 and 46).
+- **Details** (sheet 24A): the empty state.
+- **The sale follows the exercise** (CLAUDE.md 7.11.1), on branch `milestone-2/sale-follows-exercise`, waiting for Alex's OK:
+  - `plan.sale.allExercised`, on by default. Stage 4 derives the shares sold and never stores them.
+  - The `tooManySold` and whole-number checks on shares sold apply only while it's off. A same-day sale forces it on.
+  - The Scenario tab shows "Sell all exercised shares", and shows "Shares sold" only while it's off. The switch's words are new: no sheet has them.
+  - The answer-key scenarios `sale50001` and `sale50000_40` gain `"plan.sale.allExercised": false` in their inputs. No expected value changed.
+- **Same-day sale** (open questions 33 and 39): stage 4 sells every share held on the exercise date at the FMV at exercise. The sale date and price leave the Scenario tab, as on sheet 19C, and the `sameDaySaleDate` Not-modeled finding is gone.
+- **Engine fix:** with no exercise planned, stage 2 no longer checks the hidden sale. It used to report `tooManySold` and dim the screen (CLAUDE.md 7.11.1, new bullet).
+- **Tests:**
+  - Pure tests for the strip phrases, lens bar, field words and timeline model.
+  - Render tests (`react-dom/server`, no new dependency) for each part in both views, and for the whole screen opened from a link.
+
+### Differences from the wireframes
+
+- **Prices in the strip** show cents ($25.00, $32.00), per CLAUDE.md 7.1.2. Sheet 19 shows $25 and $32 (open question 44, settled: cents stay).
+- **The holder phrase** is outlined as a whole. Sheets 19B and 19E outline only the holder part. The split comes in the design pass (open question 40).
+- **The settings panel** opens on the Scenario tab. The wireframes open on Lens settings, whose fields arrive with each lens. It switches in milestone 3 (open question 36).
+- **The focus in the band count** is named whenever two or more bands are open. Sheets 20C and 20E leave it out (open question 37).
+- **Not built until their milestone:**
+  - The conflict banner, red counts and red markers (milestone 4). The default blackout conflict is computed but not shown yet.
+  - The "changed" dot on closed lenses.
+  - The What-if pill.
+  - Details' three suggestions (from milestone 3, once there are topics to open).
+- **"Sell all exercised shares"** isn't in the wireframes, which were drawn before CLAUDE.md 7.11.1. Settings editor group 3 shows "Shares sold" as a plain field.
+- **The term and FMV at grant** have words in the strip when they're worth saying: "7-yr term", or "FMV $12.00 at grant" when it differs from the exercise price. Sheet 19A has none (open question 38).
+- **Layout left to the design pass** (milestone 8):
+  - Fields sit one per row. Sheet 18F pairs FMV at exercise with Method.
+  - Timeline labels that would collide move to a second line.
+- **Where the tabs fold** (CLAUDE.md 7.8.10): below 1,160px, not at about 1,100px, because with Reset showing the full header needs about 1,130px. While "Changed since the shared link" shows, they fold below 1,360px; sheet 17E shows that state only at full width.
+- **Not in the wireframes:**
+  - Under the first field with an error, the panel repeats `scenarioTab.lastValidNote`.
+  - Ctrl+Z undoes the last change outside a text field (open question 41).
+
+### Settled with Alex, Dec 9, 2026
+
+- The sale follows the exercise (`plan.sale.allExercised`), merged into this branch.
+- The CLAUDE.md additions: 7.11.1 (no exercise means no sale; a same-day sale sells on the exercise date at the FMV at exercise), 7.11.5 (Undo steps and typing) and 7.8.10 (where the header folds).
+- Open questions 33 to 48 as recommended, except 41 (where Undo lives), which stays open. Built now: 38, 39, 42, 45 and 46. Recorded for later milestones: 36 (milestone 3), 40 and 43 (milestone 8).
+- CLAUDE.md section 5 lists every file the build added (question 34).
+
+### Provisional choices to review
+
+- **The axis** runs from the grant's month (or an earlier vesting start) to six months past the last dated item, by month. The expiration sits at the right end with an arrow when it falls later. With the defaults that's Jan 2026 – Jun 2030, as on screen 2.
+- **"Changed since the shared link"** counts changes Undo tracks, not the view, lenses or focus.
+
+### Still to do in milestone 2
+
+- A screen-reader pass with NVDA or VoiceOver. Keyboard order and accessible names were checked in the browser, and the screen was checked at 1,100, 1,159, 1,160, 1,280, 1,360 and 1,440px.
+
 ## Milestone 1: engine (in progress, Dec 4, 2026)
 
 `compute(state)` runs all eight stages and reproduces every figure in CLAUDE.md section 8, including the edge cases. `npm test`: 453 passed, none pending.

@@ -63,7 +63,34 @@ describe('stage 2: input errors stop the pipeline and show no numbers', () => {
 
   it('flags a sale before the exercise and selling more than held', () => {
     expect(only(run({ 'plan.sale.date': '2028-01-01' }))).toEqual(['saleBeforeExercise']);
-    expect(only(run({ 'plan.sale.shares': 2001 }))).toEqual(['tooManySold']);
+    expect(only(run({ 'plan.sale.allExercised': false, 'plan.sale.shares': 2001 }))).toEqual(['tooManySold']);
+  });
+
+  it('flags a date that isn\'t a full calendar date, in any date field', () => {
+    for (const [path, value] of [
+      ['grant.date', ''],
+      ['vesting.start', '2026-02-30'],
+      ['plan.exercise.date', 'Mar 2'],
+      ['plan.sale.date', '2029-4-10'],
+    ]) {
+      const r = run({ [path]: value });
+      expect(only(r)).toEqual(['notADate']);
+      expect(r.findings[0].items).toEqual([path]);
+    }
+    expect(only(run({}, [{ id: 'e1', type: 'termination', date: '', reason: 'withoutCause' }]))).toEqual(['notADate']);
+  });
+
+  it('skips the date checks for an exercise or sale that is off', () => {
+    expect(run({ 'plan.sale.enabled': false, 'plan.sale.date': '' }).status).toBe('ok');
+    expect(run({ 'vesting.start': null }).status).toBe('ok');
+  });
+
+  it('treats the sale as off while no exercise is planned, keeping its settings', () => {
+    // The Scenario tab hides the sale then, so nothing may be reported on it.
+    expect(run({ 'plan.exercise.enabled': false }).status).toBe('ok');
+    expect(run({ 'plan.exercise.enabled': false, 'plan.sale.shares': 'abc', 'plan.sale.date': '' }).status).toBe('ok');
+    const r = run({ 'plan.exercise.enabled': false });
+    expect(r.tx.sale).toBeNull();
   });
 
   it('checks the section 6 limits', () => {
@@ -71,6 +98,55 @@ describe('stage 2: input errors stop the pipeline and show no numbers', () => {
     expect(only(run({ 'grant.options': 4000.5 }))).toContain('wholeNumber');
     expect(only(run({ 'settings.accounting.volatility': 2 }))).toEqual(['outOfRange']);
     expect(only(run({ 'grant.strike': 0 }))).toEqual(['mustBePositive']);
+  });
+
+  it('takes a state rate from 0% to 15%, or none (open question 49)', () => {
+    expect(run({ 'settings.tax.participant.stateRate': null }).status).toBe('ok');
+    expect(run({ 'settings.tax.participant.stateRate': 0.15 }).status).toBe('ok');
+    expect(only(run({ 'settings.tax.participant.stateRate': 0.151 }))).toEqual(['outOfRange']);
+    expect(only(run({ 'settings.tax.participant.stateRate': '5x' }))).toEqual(['outOfRange']);
+  });
+});
+
+describe('the sale follows the exercise (CLAUDE.md 7.11.1)', () => {
+  it('sells every share exercised by default, and never stores the number', () => {
+    const state = applyChanges(defaults, { 'plan.exercise.shares': 1500 });
+    const r = compute(state);
+    expect(r.status).toBe('ok');
+    expect(r.tx.sale).toMatchObject({ shares: 1500, value: 48000 });
+    expect(state.plan.sale.shares).toBe(2000);
+  });
+
+  it("uses the reader's own number once it's off, and checks it only then", () => {
+    expect(run({ 'plan.sale.allExercised': false, 'plan.sale.shares': 1200 }).tx.sale.shares).toBe(1200);
+    expect(run({ 'plan.sale.shares': 2001 }).status).toBe('ok');
+    expect(run({ 'plan.sale.shares': 'abc' }).status).toBe('ok');
+    expect(ids(run({ 'plan.sale.allExercised': false, 'plan.sale.shares': 'abc' }), 'inputError')).toEqual(['wholeNumber']);
+  });
+
+  it('is forced on by a same-day sale, leaving the setting as it was', () => {
+    const state = applyChanges(defaults, {
+      'plan.exercise.method': 'sameDaySale',
+      'plan.sale.date': '2028-03-02',
+      'plan.sale.price': 25,
+      'plan.sale.allExercised': false,
+      'plan.sale.shares': 5000,
+    });
+    const r = compute(state);
+    expect(r.status).toBe('ok');
+    expect(r.tx.sale).toMatchObject({ shares: 2000, value: 50000 });
+    expect(state.plan.sale.allExercised).toBe(false);
+  });
+
+  it('sells a same-day sale on the exercise date at the FMV at exercise, whatever the sale fields hold', () => {
+    const state = applyChanges(defaults, { 'plan.exercise.method': 'sameDaySale' });
+    const r = compute(state);
+    expect(r.status).toBe('ok');
+    expect(r.tx.sale).toMatchObject({ date: '2028-03-02', price: 25, shares: 2000, value: 50000 });
+    expect(ids(r, 'notModeled')).toEqual([]);
+    // The sale's own date and price are kept, and not checked while unused.
+    expect(state.plan.sale).toMatchObject({ date: '2029-04-10', price: 32 });
+    expect(run({ 'plan.exercise.method': 'sameDaySale', 'plan.sale.date': '', 'plan.sale.price': 0 }).status).toBe('ok');
   });
 });
 
@@ -80,7 +156,8 @@ describe('stage 3: locks', () => {
     const r = compute(state);
     expect(ids(r, 'locked')).toEqual(['ifrs2Graded', 'ifrs2Estimate']);
     expect(state.settings.accounting.attribution).toBe('straight');
-    expect(r.accounting).toMatchObject({ status: 'ok', attribution: 'graded', forfeitures: 'estimate', forfeitureRate: 0.05, compare: null });
+    expect(r.accounting).toMatchObject({ status: 'ok', attribution: 'graded', forfeitures: 'estimate', forfeitureRate: 0.05 });
+    expect(r.accounting.compare).toHaveLength(17);
     expect(ids(r, 'notModeled')).toEqual([]);
   });
 
@@ -89,10 +166,24 @@ describe('stage 3: locks', () => {
     expect(r.accounting).toMatchObject({ attribution: 'straight', forfeitures: 'asOccur' });
   });
 
-  it('leaves straight-line with an estimate not modeled (CLAUDE.md 7.10.5)', () => {
+  it('models straight-line with an estimate under US GAAP (CLAUDE.md 7.6.13)', () => {
     const r = run({ 'settings.accounting.forfeitures': 'estimate' });
-    expect(r.accounting.status).toBe('notModeled');
-    expect(ids(r, 'notModeled')).toEqual(['straightLineEstimate']);
+    expect(r.accounting).toMatchObject({ status: 'ok', attribution: 'straight', forfeitures: 'estimate', forfeitureRate: 0.05 });
+    expect(r.accounting.quarters.reduce((s, q) => s + q.expense, 0)).toBe(18200);
+    expect(ids(r, 'notModeled')).toEqual([]);
+  });
+
+  it('reverses nothing on a termination when the floor already holds the vested value', () => {
+    const r = run({ 'settings.accounting.forfeitures': 'estimate' }, [{ id: 'e1', type: 'termination', date: '2027-10-01', reason: 'withoutCause' }]);
+    expect(r.accounting.reversal).toMatchObject({ booked: 7580, vestedValue: 7580, reversal: 0 });
+  });
+
+  it('says under IFRS 2 that every tranche uses one fair value (CLAUDE.md 7.6.14)', () => {
+    const r = run({ 'settings.accounting.standard': 'ifrs2' });
+    const notice = r.findings.find((f) => f.id === 'ifrs2OneFairValue');
+    expect(notice).toMatchObject({ level: 'notice', items: ['accounting'], values: { fairValue: 4.55, expectedTerm: 6.08, count: 37 } });
+    expect(notice.cite).toBe('IFRS 2.B6 and IG11');
+    expect(ids(run({}), 'notice')).not.toContain('ifrs2OneFairValue');
   });
 });
 
@@ -166,5 +257,22 @@ describe('edge cases from CLAUDE.md section 8', () => {
     const r = run({ 'plan.sale.date': '2028-11-01', 'plan.sale.price': 20 });
     expect(r.tax.sale).toMatchObject({ longTerm: false, gain: -10000, capitalLoss: 10000, gainTax: { total: 0 } });
     expect(r.tax.cash.net).toBe(40000 - 20000 - 8895 - 3000);
+  });
+});
+
+describe('the long-term alternative (CLAUDE.md section 8)', () => {
+  it('says what waiting until the first long-term day would save on a short-term gain', () => {
+    const state = applyChanges(defaults, { 'plan.sale.date': '2028-11-01' });
+    const sale = compute(state).tax.sale;
+    expect(sale.longTermAlternative).toEqual({ saleDate: '2029-03-03', gainTax: 2632, saving: 2380 });
+    // The same as moving the sale and rerunning the pipeline.
+    const waited = compute(applyChanges(state, { 'plan.sale.date': sale.longTermFrom })).tax.sale;
+    expect(sale.gainTax.total - waited.gainTax.total).toBe(sale.longTermAlternative.saving);
+  });
+
+  it('is absent for a long-term sale or a short-term loss', () => {
+    expect(compute(defaults).tax.sale.longTermAlternative).toBeUndefined();
+    const loss = applyChanges(defaults, { 'plan.sale.date': '2028-11-01', 'plan.sale.price': 18 });
+    expect(compute(loss).tax.sale.longTermAlternative).toBeUndefined();
   });
 });

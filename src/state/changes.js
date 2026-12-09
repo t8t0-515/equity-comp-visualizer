@@ -18,3 +18,29 @@ export function getPath(obj, path) {
 export function applyChanges(state, changes) {
   return Object.entries(changes).reduce((s, [path, value]) => setPath(s, path, value), state);
 }
+
+const isPlainObject = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
+
+/** Deep equality for plain JSON data. Key order doesn't matter. */
+export function isEqual(a, b) {
+  if (a === b) return true;
+  if (Array.isArray(a)) return Array.isArray(b) && a.length === b.length && a.every((v, i) => isEqual(v, b[i]));
+  if (isPlainObject(a) && isPlainObject(b)) {
+    const keys = Object.keys(a);
+    return keys.length === Object.keys(b).length && keys.every((k) => k in b && isEqual(a[k], b[k]));
+  }
+  return false;
+}
+
+/**
+ * Dotted paths of the leaves that differ between a and b. Arrays and values
+ * that change type count as one leaf: changedPaths(defaults, state) lists
+ * 'events' once however many events were added.
+ */
+export function changedPaths(a, b, prefix = '') {
+  if (isPlainObject(a) && isPlainObject(b)) {
+    const keys = [...new Set([...Object.keys(a), ...Object.keys(b)])];
+    return keys.flatMap((k) => changedPaths(a[k], b[k], prefix ? `${prefix}.${k}` : k));
+  }
+  return isEqual(a, b) ? [] : [prefix];
+}

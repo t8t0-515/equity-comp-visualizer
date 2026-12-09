@@ -1,0 +1,1591 @@
+/* Layout and components. Desktop first, 1,100px and up (CLAUDE.md section 3). */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  background: var(--ink-100);
+  color: var(--ink-900);
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-700);
+}
+
+.card {
+  background: var(--white);
+  border: 1px solid var(--ink-200);
+  border-radius: var(--radius-lg);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: 1px solid var(--ink-300);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.button:hover {
+  background: var(--ink-100);
+}
+
+.button.small {
+  padding: 4px 10px;
+  font-size: 13px;
+}
+
+/* Tooltips: shown on hover and on keyboard focus. */
+.has-tip {
+  position: relative;
+}
+
+.tip {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 20;
+  width: max-content;
+  max-width: 320px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--ink-900);
+  color: var(--white);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.4;
+  text-align: left;
+  white-space: normal;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.has-tip:hover > .tip,
+.has-tip:focus-visible > .tip {
+  visibility: visible;
+  opacity: 1;
+}
+
+.tip.align-end {
+  left: auto;
+  right: 0;
+}
+
+.tip strong {
+  display: block;
+  margin-bottom: 2px;
+}
+
+/* ── Header (How It Works sheet 17) ─────────────────────────────────── */
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 32px;
+  background: var(--white);
+  border-bottom: 1px solid var(--ink-200);
+}
+
+.header-title {
+  margin-right: auto;
+  min-width: 0;
+}
+
+.header-title h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.header-title p {
+  margin: 0;
+  color: var(--ink-600);
+  font-size: 13px;
+}
+
+.subtitle-short {
+  display: none;
+}
+
+.vehicle-tabs {
+  display: flex;
+  gap: 6px;
+}
+
+.vehicle-tab {
+  min-width: 56px;
+  padding: 8px 12px;
+  border: 1px solid var(--ink-300);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  font-weight: 500;
+}
+
+.vehicle-tab[aria-pressed='true'] {
+  background: var(--ink-900);
+  border-color: var(--ink-900);
+  color: var(--white);
+}
+
+.vehicle-tab[aria-disabled='true'] {
+  border-style: dashed;
+  color: var(--ink-400);
+  cursor: default;
+}
+
+.vehicle-tab[aria-disabled='true']:hover {
+  border-color: var(--ink-600);
+}
+
+.vehicle-select {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px 4px 12px;
+  border: 1px solid var(--ink-300);
+  border-radius: var(--radius-sm);
+  color: var(--ink-600);
+  font-size: 13px;
+}
+
+.vehicle-select select {
+  /* Only NSO can be chosen, so size to it, not to the longest option. */
+  width: 4.75em;
+  border: 0;
+  background: transparent;
+  font-weight: 500;
+  color: var(--ink-900);
+}
+
+.view-switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink-600);
+  font-size: 13px;
+}
+
+.segment {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--ink-200);
+  border-radius: var(--radius);
+  background: var(--ink-100);
+}
+
+.segment button {
+  padding: 6px 14px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-600);
+  white-space: nowrap;
+}
+
+.segment button[aria-pressed='true'],
+.segment button[aria-selected='true'] {
+  background: var(--white);
+  color: var(--ink-900);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgb(24 24 27 / 0.12);
+}
+
+.segment button[aria-disabled='true'] {
+  color: var(--ink-400);
+  cursor: default;
+}
+
+.share-button.copied {
+  border-color: var(--fixed-border);
+  background: var(--fixed-fill);
+  color: var(--fixed-text);
+}
+
+/* Nothing in the header wraps: the tabs fold instead. */
+.header-title h1,
+.header-title p,
+.header > .pill,
+.view-switch > span:first-child {
+  white-space: nowrap;
+}
+
+/* At about 1,100px the tabs fold into a select and the subtitle shortens (sheet 17F).
+   The full header needs about 1,130px with Reset, and about 1,340px with the
+   "Changed since the shared link" pill too, so with the pill the tabs fold sooner. */
+@media (max-width: 1159px) {
+  .header {
+    gap: 12px;
+  }
+
+  .vehicle-tabs,
+  .subtitle-long {
+    display: none;
+  }
+
+  .vehicle-select {
+    display: inline-flex;
+  }
+
+  .subtitle-short {
+    display: inline;
+  }
+}
+
+@media (max-width: 1359px) {
+  .header.with-link {
+    gap: 12px;
+  }
+
+  .header.with-link .vehicle-tabs,
+  .header.with-link .subtitle-long {
+    display: none;
+  }
+
+  .header.with-link .vehicle-select {
+    display: inline-flex;
+  }
+
+  .header.with-link .subtitle-short {
+    display: inline;
+  }
+}
+
+/* ── Link notice ────────────────────────────────────────────────────── */
+
+.link-notice {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 16px 32px 0;
+  padding: 10px 16px;
+  border: 1px solid var(--warning-border);
+  border-radius: var(--radius);
+  background: var(--warning-fill);
+  color: var(--warning-text);
+}
+
+.link-notice p {
+  margin: 0 auto 0 0;
+}
+
+/* ── Page layout ────────────────────────────────────────────────────── */
+
+.layout {
+  display: grid;
+  grid-template-columns: clamp(300px, 27vw, 370px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+  padding: 20px 32px 32px;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.dimmed {
+  opacity: 0.45;
+  filter: grayscale(0.4);
+}
+
+.footer {
+  padding: 0 32px 32px;
+  color: var(--ink-600);
+  font-size: 12px;
+}
+
+.footer p {
+  margin: 0;
+}
+
+/* The lens's own panel joins Details on the left as each lens is built. */
+.bottom-row {
+  display: grid;
+  gap: 16px;
+}
+
+.bottom-row.with-panel {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: start;
+}
+
+/* ── Settings panel (sheet 18) ──────────────────────────────────────── */
+
+.settings-panel {
+  padding: 16px;
+  position: sticky;
+  top: 16px;
+}
+
+.panel-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-bottom: 18px;
+}
+
+.panel-tabs button {
+  padding: 8px 12px;
+}
+
+.scenario-group + .scenario-group {
+  margin-top: 22px;
+}
+
+.scenario-group .eyebrow {
+  margin-bottom: 10px;
+}
+
+.field {
+  margin-bottom: 14px;
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--ink-700);
+  font-size: 13px;
+}
+
+.field-hint {
+  margin: 4px 0 0;
+  color: var(--ink-600);
+  font-size: 12px;
+}
+
+.input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input,
+.select {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--ink-300);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+}
+
+.input-wrap .unit {
+  position: absolute;
+  right: 12px;
+  color: var(--ink-600);
+  font-size: 13px;
+  pointer-events: none;
+}
+
+.input-wrap .unit + .input,
+.input.has-unit {
+  padding-right: 72px;
+}
+
+.input::placeholder {
+  color: var(--ink-600);
+}
+
+.input[aria-invalid='true'],
+.select[aria-invalid='true'] {
+  border: 2px solid var(--conflict-red);
+  padding: 8px 11px;
+}
+
+.field .segment {
+  display: flex;
+}
+
+.field .segment button {
+  flex: 1;
+  padding: 6px 8px;
+}
+
+.read-only {
+  padding: 9px 12px;
+  border: 1px dashed var(--ink-300);
+  border-radius: var(--radius-sm);
+  background: var(--ink-100);
+  color: var(--ink-700);
+}
+
+.field-error {
+  margin: 6px 0 0;
+  color: var(--conflict-red);
+  font-size: 13px;
+}
+
+.field-error + .button {
+  margin-top: 8px;
+}
+
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.switch-track {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  border-radius: var(--pill);
+  background: var(--ink-300);
+  transition: background 120ms ease;
+}
+
+.switch-track::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--white);
+  transition: transform 120ms ease;
+}
+
+.switch[aria-checked='true'] .switch-track {
+  background: var(--ink-900);
+}
+
+.switch[aria-checked='true'] .switch-track::after {
+  transform: translateX(16px);
+}
+
+.more-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 4px 0 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--ink-200);
+}
+
+.more-row .note {
+  color: var(--ink-600);
+  font-size: 12px;
+  margin-right: auto;
+}
+
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--tax-line);
+  font-weight: 500;
+}
+
+.lens-settings-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Small lens tabs, one per open band, to move focus by hand (sheet 13). */
+.lens-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.lens-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--ink-300);
+  border-radius: var(--pill);
+  background: var(--white);
+  color: var(--ink-700);
+  font-size: 12px;
+}
+
+.lens-tab.tax[aria-pressed='true'] {
+  border-color: var(--tax-line);
+  background: var(--tax-fill);
+  color: var(--tax-text);
+}
+
+.lens-tab.filings[aria-pressed='true'] {
+  border-color: var(--filings-line);
+  background: var(--filings-fill);
+  color: var(--filings-text);
+}
+
+.lens-tab.accounting[aria-pressed='true'] {
+  border-color: var(--accounting-line);
+  background: var(--accounting-fill);
+  color: var(--accounting-text);
+}
+
+.lens-tab.whatIf[aria-pressed='true'] {
+  border-color: var(--whatif-line);
+  background: var(--whatif-fill);
+  color: var(--whatif-text);
+}
+
+.lens-settings-title + .field,
+.lens-settings-title + .field-hint {
+  margin-top: 12px;
+}
+
+.panel-note {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--ink-100);
+  color: var(--ink-700);
+  font-size: 13px;
+}
+
+/* Lens dots and swatches, always beside the lens name. */
+.lens-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.lens-dot.tax {
+  background: var(--tax-line);
+}
+
+.lens-dot.filings {
+  background: var(--filings-line);
+  border-radius: 2px;
+}
+
+.lens-dot.accounting {
+  background: var(--accounting-line);
+}
+
+.lens-dot.whatIf {
+  background: var(--whatif-line);
+  transform: rotate(45deg);
+  border-radius: 1px;
+}
+
+/* ── Grant strip (sheet 19) ─────────────────────────────────────────── */
+
+.grant-strip {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  padding: 14px 20px;
+}
+
+.grant-strip-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.grant-strip-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-700);
+}
+
+.grant-strip-line .label {
+  color: var(--ink-900);
+  font-weight: 700;
+}
+
+.strip-part.changed {
+  padding: 0 6px;
+  border: 1.5px solid var(--ink-900);
+  border-radius: 6px;
+  color: var(--ink-900);
+  font-weight: 600;
+}
+
+.strip-holder {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0 6px;
+}
+
+.strip-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border: 1px solid var(--ink-300);
+  border-radius: var(--pill);
+  background: var(--ink-100);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.pill.accounting {
+  border-color: var(--accounting-line);
+  background: var(--accounting-fill);
+  color: var(--accounting-text);
+}
+
+.pill.fix {
+  border: 1.5px solid var(--conflict-red);
+  background: var(--white);
+  color: var(--conflict-red);
+}
+
+/* ── Lens bar (sheet 20) ────────────────────────────────────────────── */
+
+.lens-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+}
+
+.lens-bar .eyebrow {
+  margin-right: 6px;
+}
+
+.lens-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.lens-button {
+  padding: 7px 16px;
+  border: 1px solid var(--ink-300);
+  border-radius: var(--pill);
+  background: var(--white);
+  color: var(--ink-700);
+  white-space: nowrap;
+}
+
+.lens-button:hover {
+  border-color: var(--ink-600);
+}
+
+.lens-button[aria-pressed='true'] {
+  font-weight: 600;
+}
+
+.lens-button.tax[aria-pressed='true'] {
+  border-color: var(--tax-line);
+  background: var(--tax-fill);
+  color: var(--tax-text);
+}
+
+.lens-button.filings[aria-pressed='true'] {
+  border-color: var(--filings-line);
+  background: var(--filings-fill);
+  color: var(--filings-text);
+}
+
+.lens-button.accounting[aria-pressed='true'] {
+  border-color: var(--accounting-line);
+  background: var(--accounting-fill);
+  color: var(--accounting-text);
+}
+
+.lens-button.whatIf[aria-pressed='true'] {
+  border-color: var(--whatif-line);
+  background: var(--whatif-fill);
+  color: var(--whatif-text);
+}
+
+.lens-button.in-focus {
+  box-shadow: 0 0 0 2px var(--white), 0 0 0 4px var(--ink-900);
+}
+
+.lens-button.in-focus:focus-visible {
+  box-shadow: 0 0 0 2px var(--white), 0 0 0 4px var(--ink-900), 0 0 0 6px var(--tax-line);
+}
+
+.lens-button[aria-disabled='true'] {
+  border-style: dashed;
+  color: var(--ink-400);
+  cursor: default;
+}
+
+.lens-bar .hint {
+  color: var(--ink-600);
+  font-size: 13px;
+}
+
+.lens-bar .count {
+  margin-left: auto;
+  color: var(--ink-600);
+  font-size: 13px;
+}
+
+/* ── Timeline (sheet 22) ────────────────────────────────────────────── */
+
+.timeline {
+  padding: 18px 20px 20px;
+}
+
+.timeline-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.timeline-head h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.timeline-head .range {
+  color: var(--ink-600);
+  font-size: 13px;
+}
+
+.timeline-note {
+  margin: 0 0 8px;
+  color: var(--conflict-red);
+  font-size: 13px;
+}
+
+.timeline-grid {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+}
+
+.row-label {
+  padding-top: 6px;
+  color: var(--ink-900);
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.track {
+  position: relative;
+  min-width: 0;
+}
+
+.axis {
+  height: 28px;
+  border-bottom: 1px solid var(--ink-200);
+}
+
+.axis-tick {
+  position: absolute;
+  bottom: 0;
+  height: 22px;
+  padding-left: 6px;
+  border-left: 1px solid var(--ink-400);
+  color: var(--ink-600);
+  font-size: 12px;
+}
+
+.events-row {
+  border-bottom: 1px solid var(--ink-200);
+}
+
+.event-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.event-label {
+  position: absolute;
+  font-size: 12px;
+  line-height: 1.3;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.event-label.past {
+  text-align: right;
+}
+
+.event-label .name {
+  display: block;
+  color: var(--ink-900);
+  font-weight: 600;
+}
+
+.event-label .date {
+  display: block;
+  color: var(--ink-600);
+}
+
+.spine {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--ink-400);
+}
+
+.dot {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  border: 2px solid var(--ink-900);
+  background: var(--ink-900);
+  box-shadow: 0 0 0 2px var(--white);
+}
+
+.dot.milestone {
+  background: var(--white);
+}
+
+.vesting-row {
+  height: 44px;
+}
+
+.vest-bar {
+  position: absolute;
+  top: 16px;
+  height: 12px;
+  background: var(--ink-200);
+}
+
+.vest-bar.unvested {
+  background: repeating-linear-gradient(135deg, var(--ink-200) 0 4px, var(--ink-100) 4px 8px);
+  border: 1px solid var(--ink-200);
+}
+
+.vest-tick {
+  position: absolute;
+  top: 12px;
+  width: 1px;
+  height: 20px;
+  background: var(--ink-600);
+}
+
+.vest-note {
+  position: absolute;
+  top: 14px;
+  padding-left: 8px;
+  color: var(--ink-700);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.vest-tick.cliff {
+  width: 3px;
+  margin-left: -1px;
+  background: var(--ink-900);
+}
+
+/* ── Lens bands (sheets 7, 12 and 22) ───────────────────────────────── */
+
+/* A band spans both columns and repeats the grid, so its track lines up with the axis. */
+.band-rows {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: 110px minmax(0, 1fr);
+  padding-top: 12px;
+  border-top: 1px solid var(--ink-200);
+}
+
+.band-label {
+  padding-top: 2px;
+}
+
+.band-name {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 2px 6px 4px 0;
+  border: 0;
+  background: none;
+  color: var(--ink-900);
+  text-align: left;
+}
+
+.band-lens {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.band-side {
+  color: var(--ink-600);
+  font-weight: 400;
+  font-size: 12px;
+}
+
+.band-name[aria-pressed='true'] .band-lens {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.band-name.tax[aria-pressed='true'] .band-lens {
+  text-decoration-color: var(--tax-line);
+}
+
+.band {
+  margin-bottom: 8px;
+}
+
+.chip-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip-slot {
+  position: absolute;
+}
+
+.chip {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 4px 10px 5px;
+  border: 1px solid var(--ink-400);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  color: var(--ink-900);
+  line-height: 1.3;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.chip-title {
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.chip-sub {
+  color: var(--ink-600);
+  font-size: 11px;
+}
+
+.chip.tax.event {
+  border-color: var(--tax-line);
+}
+
+.chip.tax.event .chip-title {
+  color: var(--tax-text);
+}
+
+/* Nothing happens here: dashed (sheet 22G). */
+.chip.info {
+  border-style: dashed;
+}
+
+/* Flagged and not modeled: hatched (CLAUDE.md 7.8.4). */
+.chip.notModeled {
+  border-style: dashed;
+  border-color: var(--ink-400);
+  background: repeating-linear-gradient(135deg, var(--ink-100) 0 4px, var(--white) 4px 8px);
+}
+
+.chip.tax.selected {
+  border-color: var(--tax-line);
+  background: var(--tax-fill);
+  box-shadow: 0 0 0 1px var(--tax-line);
+}
+
+.chip:hover {
+  border-color: var(--ink-600);
+}
+
+.band-name.filings[aria-pressed='true'] .band-lens {
+  text-decoration-color: var(--filings-line);
+}
+
+.chip.filings.event {
+  border-color: var(--filings-line);
+  background: var(--filings-fill);
+}
+
+.chip.filings.event .chip-title {
+  color: var(--filings-text);
+}
+
+.chip.filings.selected {
+  border-color: var(--filings-line);
+  box-shadow: 0 0 0 1px var(--filings-line);
+}
+
+/* A row under a band's own (sheets 8 and 22C): the proxy, the windows. */
+.band-subrow {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: 110px minmax(0, 1fr);
+  padding-top: 6px;
+  border-top: 1px dashed var(--ink-200);
+}
+
+.sub-row-label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 4px;
+  font-size: 12px;
+}
+
+/* Shaded = closed. The window a trade lands in turns red (sheet 22C). */
+.window {
+  display: block;
+  width: 100%;
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--ink-400);
+  border-radius: 2px;
+  background: repeating-linear-gradient(135deg, var(--ink-200) 0 3px, var(--white) 3px 6px);
+}
+
+.window.conflict {
+  border-color: var(--conflict-red);
+  background: repeating-linear-gradient(135deg, var(--conflict-border) 0 3px, var(--conflict-fill) 3px 6px);
+}
+
+.window.selected {
+  box-shadow: 0 0 0 2px var(--ink-900);
+}
+
+.window-caption {
+  position: absolute;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--conflict-red);
+  font-weight: 600;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.band-span {
+  position: absolute;
+  height: 8px;
+  padding: 0;
+  border: 1px solid var(--ink-400);
+  border-top: 0;
+  border-radius: 0 0 4px 4px;
+  background: none;
+}
+
+.band-span-text {
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--ink-700);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.band-span.tax {
+  border-color: var(--tax-line);
+}
+
+.band-span.selected .band-span-text {
+  color: var(--tax-text);
+  font-weight: 600;
+}
+
+.band-prompt {
+  position: absolute;
+  margin: 0;
+  color: var(--ink-700);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.band-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.band-note {
+  margin: 0;
+  font-size: 12px;
+}
+
+.band-note.not-modeled {
+  padding: 6px 10px;
+  border: 1px dashed var(--ink-400);
+  border-radius: var(--radius-sm);
+  color: var(--ink-700);
+}
+
+.band-note.projected {
+  color: var(--ink-600);
+}
+
+.band-error {
+  margin: 0 0 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--conflict-border);
+  border-radius: var(--radius-sm);
+  background: var(--conflict-fill);
+  color: var(--conflict-text);
+  font-size: 13px;
+}
+
+/* ── Bottom panels (sheet 23) ───────────────────────────────────────── */
+
+.bottom-panel {
+  padding: 18px 20px 20px;
+}
+
+.bottom-panel h3 {
+  margin: 0 0 10px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.panel-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.panel-table th,
+.panel-table td {
+  padding: 5px 0;
+  text-align: left;
+  font-weight: 400;
+  vertical-align: top;
+}
+
+.panel-table thead th {
+  color: var(--ink-600);
+  font-size: 12px;
+  border-bottom: 1px solid var(--ink-200);
+}
+
+.panel-table .amount {
+  padding-left: 16px;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.panel-table tr.total th,
+.panel-table tr.total td {
+  padding-top: 8px;
+  border-top: 1px solid var(--ink-300);
+  font-weight: 600;
+}
+
+.panel-table tr.aside th,
+.panel-table tr.aside td {
+  color: var(--ink-600);
+}
+
+.row-tag {
+  margin-left: 8px;
+  padding: 1px 6px;
+  border: 1px dashed var(--ink-400);
+  border-radius: var(--pill);
+  font-size: 11px;
+}
+
+.panel-line {
+  margin: 10px 0 0;
+  color: var(--ink-700);
+  font-size: 13px;
+}
+
+.bottom-panel .band-note.not-modeled {
+  margin-top: 8px;
+}
+
+.panel-footnote {
+  margin: 12px 0 0;
+  color: var(--ink-600);
+  font-size: 12px;
+}
+
+/* ── Details (sheet 24) ─────────────────────────────────────────────── */
+
+.details {
+  padding: 18px 20px 22px;
+}
+
+.details h3 {
+  margin: 8px 0 6px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.details .details-label {
+  color: var(--ink-600);
+  font-size: 13px;
+}
+
+.details p {
+  margin: 0;
+  color: var(--ink-700);
+}
+
+/* The eyebrow takes the color of the lens it came from (sheet 24). */
+.details-eyebrow {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.details-eyebrow.tax {
+  color: var(--tax-text);
+}
+
+.details > p + p,
+.details-fact,
+.details-not-modeled {
+  margin-top: 8px;
+}
+
+.details-math {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--ink-700);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.6;
+}
+
+.details-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.details-mistake {
+  margin-top: 14px;
+  padding: 8px 12px;
+  border: 1px solid var(--warning-border);
+  border-radius: var(--radius-sm);
+  background: var(--warning-fill);
+  color: var(--warning-text);
+  font-size: 13px;
+}
+
+.details-mistake strong {
+  font-weight: 600;
+}
+
+.details .details-rule {
+  margin-top: 12px;
+  color: var(--ink-600);
+  font-size: 12px;
+}
+
+.details .details-not-modeled {
+  padding: 6px 10px;
+  border: 1px dashed var(--ink-400);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+}
+
+.details .details-suggest-label {
+  margin-top: 14px;
+  color: var(--ink-600);
+  font-size: 12px;
+}
+
+.details-suggestions {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.details-suggestions li + li {
+  margin-top: 4px;
+}
+
+.lens-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* A band note that opens a Details topic. */
+button.band-note {
+  width: 100%;
+  background: var(--white);
+  text-align: left;
+}
+
+button.band-note[aria-pressed='true'] {
+  border-style: solid;
+  border-color: var(--tax-line);
+}
+
+/* ── Conflict banner (sheet 21, CLAUDE.md 7.8.2 and 7.8.7) ───────────── */
+
+.banner-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  border: 1px solid;
+  border-radius: var(--radius);
+  font-size: 14px;
+}
+
+.banner p {
+  margin: 0;
+}
+
+.banner.conflict {
+  border-color: var(--conflict-border);
+  background: var(--conflict-fill);
+  color: var(--conflict-text);
+}
+
+.banner.conflict strong {
+  color: var(--conflict-red);
+}
+
+.banner.warning {
+  border-color: var(--warning-border);
+  background: var(--warning-fill);
+  color: var(--warning-text);
+}
+
+.banner.fixed {
+  border-color: var(--fixed-border);
+  background: var(--fixed-fill);
+  color: var(--fixed-text);
+}
+
+.banner-rows {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.banner-row {
+  font-size: 13px;
+}
+
+.banner-row.warning {
+  color: var(--warning-text);
+}
+
+.banner-pager {
+  margin-right: 8px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+
+.banner-side,
+.banner-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.button.primary.conflict {
+  border-color: var(--conflict-text);
+  background: var(--conflict-text);
+  color: var(--white);
+}
+
+.button.primary.conflict:hover {
+  background: var(--conflict-red);
+}
+
+.button.primary.warning {
+  border-color: var(--warning-text);
+  background: var(--warning-text);
+  color: var(--white);
+}
+
+.button[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.badge-next {
+  padding: 0 6px;
+  border-radius: var(--pill);
+  background: var(--ink-200);
+  color: var(--ink-700);
+  font-size: 11px;
+}
+
+/* The lens button's red count, shown open or closed (CLAUDE.md 7.5.4). */
+.lens-conflicts {
+  margin-left: 8px;
+  color: var(--conflict-red);
+  font-weight: 600;
+  font-size: 13px;
+}
+
+/* A spine marker for an item a conflict names (CLAUDE.md 7.8.4). */
+.dot.conflict {
+  border-color: var(--conflict-red);
+  background: var(--conflict-red);
+  box-shadow: 0 0 0 3px var(--conflict-fill);
+}
+
+.event-label.conflict .name,
+.event-label.conflict .date {
+  color: var(--conflict-red);
+}
+
+/* Warnings the reader dismissed stay in Details (CLAUDE.md 7.11.2). */
+.details-dismissed {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--ink-200);
+  color: var(--ink-700);
+  font-size: 13px;
+}
+
+/* ── Filings panels: a dated calendar (screens 2 and 6) ─────────────── */
+
+.panel-calendar {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.panel-calendar th,
+.panel-calendar td {
+  padding: 8px 0;
+  text-align: left;
+  font-weight: 400;
+  vertical-align: top;
+  border-bottom: 1px solid var(--ink-200);
+}
+
+.panel-calendar tr:last-child th,
+.panel-calendar tr:last-child td {
+  border-bottom: 0;
+}
+
+.panel-calendar th {
+  width: 120px;
+  padding-right: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.panel-calendar tr.alert th,
+.calendar-tag {
+  color: var(--conflict-red);
+}
+
+/* ── Spine markers open Details (CLAUDE.md 7.8.12) ──────────────────── */
+
+.event-button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  font: inherit;
+  text-align: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.event-button:hover .name,
+.event-button[aria-pressed='true'] .name {
+  text-decoration: underline;
+}
+
+.vest-note.link-button {
+  position: absolute;
+}

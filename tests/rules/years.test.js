@@ -17,4 +17,9 @@ describe('rules/years/us-2026.js', () => {
     expect(us2026.form4BusinessDays.value).toBe(2);
     expect(us2026.form144.value).toEqual({ shares: 5000, dollars: 50000, months: 3 });
   });
+
+  it('lists the rates the bracket and long-term settings offer (How It Works sheet 5)', () => {
+    expect(us2026.incomeTaxRates.value).toEqual([0.1, 0.12, 0.22, 0.24, 0.32, 0.35, 0.37]);
+    expect(us2026.longTermGainRates.value).toEqual([0, 0.15, 0.2]);
+  });
 });

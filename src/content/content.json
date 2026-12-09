@@ -61,7 +61,10 @@
         "stateTax",
         "form144Dollars",
         "saleValue",
-        "difference"
+        "difference",
+        "wages",
+        "tax",
+        "addlMedicareTax"
       ]
     },
     "money2": {
@@ -92,7 +95,8 @@
         "count",
         "open",
         "total",
-        "n"
+        "n",
+        "cliffShares"
       ]
     },
     "date": {
@@ -116,7 +120,9 @@
         "form1099Date",
         "lookbackEnds",
         "firstVest",
-        "longTermDate"
+        "longTermDate",
+        "cliffDate",
+        "lastVestDate"
       ]
     },
     "dateShort": {
@@ -125,7 +131,8 @@
         "blackoutStart",
         "blackoutEnd",
         "closeShort",
-        "reopenShort"
+        "reopenShort",
+        "firstSaleShort"
       ]
     },
     "monthYear": {
@@ -175,7 +182,11 @@
         "daysTotal",
         "year",
         "min",
-        "max"
+        "max",
+        "fromYear",
+        "firstYear",
+        "lastYear",
+        "cliffMonths"
       ]
     },
     "text": {
@@ -205,7 +216,9 @@
         "rule",
         "length",
         "cliff",
-        "unit"
+        "unit",
+        "nextCode",
+        "grantTiming"
       ]
     }
   },
@@ -259,6 +272,11 @@
     "linkCopied": "Link copied",
     "shareHelp": "The link carries every input, the view, the open lenses and any what-if events. Whoever opens it lands on this exact screen; nothing is saved on a server.",
     "changedSinceLink": "Changed since the shared link",
+    "linkNotice": {
+      "unknownVersion": "This link was made by a version of the tool this page doesn't know, so the example grant is shown instead.",
+      "unreadable": "This link couldn't be read, so the example grant is shown instead.",
+      "dismiss": "Dismiss"
+    },
     "reset": "Reset",
     "resetHelp": "Returns every input, lens and event to the example grant.",
     "undo": "Undo",
@@ -371,11 +389,19 @@
   "grantStrip": {
     "label": "Grant",
     "grant": "{options} NSOs at {strike}",
+    "fmvAtGrant": "FMV {fmvGrant} at grant",
+    "term": "{termYears}-yr term",
     "granted": "Granted {grantDate}",
     "vesting": "{length}, {cliff}, {period}",
     "vestingParts": {
-      "lengthYears": "{years} yrs",
-      "lengthMonths": "{months} mos",
+      "lengthYears": {
+        "one": "{years} yr",
+        "other": "{years} yrs"
+      },
+      "lengthMonths": {
+        "one": "{months} mo",
+        "other": "{months} mos"
+      },
       "cliffYear": "1-yr cliff",
       "cliffMonths": "{months}-mo cliff",
       "noCliff": "no cliff"
@@ -397,155 +423,20 @@
     },
     "whatIfPill": "What-if: {event} {date}",
     "accountingPill": "{standard} · {attribution} · {fairValue} fair value",
+    "standards": {
+      "usgaap": "US GAAP",
+      "ifrs2": "IFRS 2"
+    },
+    "attributions": {
+      "straight": "straight-line",
+      "graded": "graded"
+    },
     "fixPill": "{field} needs a fix",
     "edit": "Edit scenario"
   },
   "scenarioTab": {
     "tab": "Scenario",
     "settingsTab": "Lens settings",
-    "groups": {
-      "grant": {
-        "title": "Grant",
-        "fields": {
-          "grantDate": {
-            "label": "Grant date"
-          },
-          "optionsGranted": {
-            "label": "Options granted"
-          },
-          "exercisePrice": {
-            "label": "Exercise price"
-          },
-          "fmvAtGrant": {
-            "label": "FMV at grant"
-          },
-          "term": {
-            "label": "Term",
-            "options": {
-              "5": "5 years",
-              "7": "7 years",
-              "10": "10 years"
-            }
-          }
-        }
-      },
-      "vesting": {
-        "title": "Vesting",
-        "fields": {
-          "schedule": {
-            "label": "Schedule",
-            "options": {
-              "cliffThenPeriodic": "Cliff then periodic",
-              "periodic": "Periodic, no cliff",
-              "allAtOnce": "All at once"
-            }
-          },
-          "vestingStart": {
-            "label": "Vesting start",
-            "hint": "The grant date, or an earlier start such as a hire date"
-          },
-          "length": {
-            "label": "Length",
-            "unit": "months"
-          },
-          "cliff": {
-            "label": "Cliff",
-            "unit": "months",
-            "percentHint": "Follows the length unless you type a percent"
-          },
-          "frequency": {
-            "label": "After the cliff",
-            "options": {
-              "month": "Monthly",
-              "quarter": "Quarterly",
-              "year": "Yearly"
-            },
-            "adverb": {
-              "month": "monthly",
-              "quarter": "quarterly",
-              "year": "yearly"
-            },
-            "unit": {
-              "month": "month",
-              "quarter": "quarter",
-              "year": "year"
-            }
-          },
-          "rounding": {
-            "label": "Rounding",
-            "options": {
-              "cumulativeFloor": "Cumulative floor",
-              "roundEachSettleLast": "Round each vest, settle the rest at the end"
-            }
-          }
-        }
-      },
-      "plan": {
-        "title": "Exercise and sale",
-        "fields": {
-          "exerciseDate": {
-            "label": "Exercise date"
-          },
-          "sharesExercised": {
-            "label": "Shares exercised"
-          },
-          "fmvAtExercise": {
-            "label": "FMV at exercise"
-          },
-          "exerciseMethod": {
-            "label": "Method",
-            "options": {
-              "cash": "Cash",
-              "sellToCover": "Sell-to-cover",
-              "sameDaySale": "Same-day sale",
-              "netExercise": "Net exercise"
-            }
-          },
-          "sellShares": {
-            "label": "Sell the shares",
-            "hintOff": "Off keeps the shares"
-          },
-          "saleDate": {
-            "label": "Sale date"
-          },
-          "sharesSold": {
-            "label": "Shares sold"
-          },
-          "salePrice": {
-            "label": "Sale price"
-          }
-        },
-        "noExercisePrompt": "Nothing is taxed until you exercise.",
-        "planExercise": "+ Plan an exercise"
-      },
-      "holder": {
-        "title": "Holder and company",
-        "fields": {
-          "holderType": {
-            "label": "Holder type",
-            "options": {
-              "employee": "Employee",
-              "director": "Non-employee director",
-              "consultant": "Consultant"
-            }
-          },
-          "country": {
-            "label": "Country",
-            "options": {
-              "US": "United States"
-            },
-            "otherNotModeled": "Other countries aren't modeled yet."
-          },
-          "companyType": {
-            "label": "Company type",
-            "options": {
-              "public": "Public",
-              "private": "Private · coming later"
-            }
-          }
-        }
-      }
-    },
     "errors": {
       "tooManyExercised": {
         "message": "Only {vested} are vested on {date}.",
@@ -580,11 +471,364 @@
       "outOfRange": {
         "message": "Enter a value from {min} to {max}."
       },
+      "notADate": {
+        "message": "Enter a full date, with the month, day and year."
+      },
       "yearNotLoaded": {
         "message": "The rules for {year} aren't loaded yet, so results for this date aren't modeled."
       }
     },
     "lastValidNote": "The rest of the screen keeps the last valid result, dimmed, until this is fixed."
+  },
+  "fields": {
+    "grantDate": {
+      "label": "Grant date",
+      "hint": "Every date follows from this one"
+    },
+    "optionsGranted": {
+      "label": "Options granted",
+      "hint": "{min} to {max}"
+    },
+    "exercisePrice": {
+      "label": "Exercise price",
+      "hint": "Per share"
+    },
+    "fmvAtGrant": {
+      "label": "FMV at grant",
+      "hint": "Above the exercise price means a discounted option"
+    },
+    "term": {
+      "label": "Term",
+      "hint": "How long the options can be exercised",
+      "options": {
+        "5": "5 years",
+        "7": "7 years",
+        "10": "10 years"
+      }
+    },
+    "vestingSchedule": {
+      "label": "Schedule",
+      "hint": "The shape of vesting",
+      "options": {
+        "cliffThenPeriodic": "Cliff then periodic",
+        "periodic": "Periodic, no cliff",
+        "allAtOnce": "All at once"
+      }
+    },
+    "vestingLength": {
+      "label": "Length",
+      "hint": "{min} to {max} months",
+      "unit": "months"
+    },
+    "cliffMonths": {
+      "label": "Cliff",
+      "hint": "{min} to {max} months",
+      "unit": "months"
+    },
+    "cliffPercent": {
+      "label": "Vests at the cliff",
+      "hint": "Follows the length unless you type a percent",
+      "followsLength": "{cliffPct} · follows the length"
+    },
+    "vestingFrequency": {
+      "label": "After the cliff",
+      "hint": "How often the rest vests",
+      "options": {
+        "month": "Monthly",
+        "quarter": "Quarterly",
+        "year": "Yearly"
+      },
+      "adverb": {
+        "month": "monthly",
+        "quarter": "quarterly",
+        "year": "yearly"
+      },
+      "unit": {
+        "month": "month",
+        "quarter": "quarter",
+        "year": "year"
+      }
+    },
+    "vestingStart": {
+      "label": "Vesting start",
+      "hint": "An earlier start, such as a hire date",
+      "followsGrant": "Grant date"
+    },
+    "vestingRounding": {
+      "label": "Rounding",
+      "hint": "Who gets the odd share",
+      "options": {
+        "cumulativeFloor": "Cumulative floor",
+        "roundEachSettleLast": "Round each vest, settle the rest at the end"
+      }
+    },
+    "exercisePlanned": {
+      "label": "Plan an exercise",
+      "hintOff": "Nothing is taxed until you exercise."
+    },
+    "exerciseDate": {
+      "label": "Exercise date",
+      "hint": "{vested} options vested by then"
+    },
+    "sharesExercised": {
+      "label": "Shares exercised",
+      "hint": "Up to {vested}"
+    },
+    "fmvAtExercise": {
+      "label": "FMV at exercise",
+      "hint": "Sets the spread: FMV minus {strike}"
+    },
+    "exerciseMethod": {
+      "label": "Method",
+      "hint": "How the exercise is paid for",
+      "options": {
+        "cash": "Cash",
+        "sellToCover": "Sell-to-cover",
+        "sameDaySale": "Same-day sale",
+        "netExercise": "Net exercise"
+      }
+    },
+    "sellShares": {
+      "label": "Sell the shares",
+      "hintOff": "Off keeps the shares"
+    },
+    "sellAllExercised": {
+      "label": "Sell all exercised shares",
+      "hint": {
+        "one": "{count} share · follows the exercise",
+        "other": "{count} shares · follows the exercise"
+      },
+      "hintOff": "Sells only the shares entered below"
+    },
+    "saleDate": {
+      "label": "Sale date",
+      "hint": "Long-term from {longTermDate}"
+    },
+    "sharesSold": {
+      "label": "Shares sold",
+      "hint": "Up to the {held} exercised"
+    },
+    "salePrice": {
+      "label": "Sale price",
+      "hint": "Per share"
+    },
+    "holderType": {
+      "label": "Holder type",
+      "hint": "Decides W-2 or 1099-NEC",
+      "options": {
+        "employee": "Employee",
+        "director": "Non-employee director",
+        "consultant": "Consultant"
+      },
+      "short": {
+        "employee": "Employee",
+        "director": "Director",
+        "consultant": "Consultant"
+      }
+    },
+    "country": {
+      "label": "Country",
+      "hint": "Other countries aren't modeled yet.",
+      "options": {
+        "US": "United States"
+      }
+    },
+    "companyType": {
+      "label": "Company type",
+      "hint": "Private comes later",
+      "options": {
+        "public": "Public",
+        "private": "Private · coming later"
+      },
+      "short": {
+        "public": "Public",
+        "private": "Private · later"
+      }
+    },
+    "withholdingMethod": {
+      "label": {
+        "participant": "Withholding at exercise",
+        "admin": "Federal withholding method"
+      },
+      "hint": {
+        "participant": "Set by your employer",
+        "admin": "For supplemental wages"
+      },
+      "options": {
+        "flat": {
+          "participant": "Flat {supplementalRate} supplemental",
+          "admin": "Optional flat rate ({supplementalRate})"
+        },
+        "aggregate": {
+          "participant": "Aggregate with pay · next",
+          "admin": "Aggregate with regular pay · next"
+        }
+      },
+      "short": {
+        "flat": "Flat {supplementalRate}",
+        "aggregate": "Aggregate · next"
+      }
+    },
+    "over1M": {
+      "label": "Over $1M supplemental wages this year",
+      "hint": "Forces {mandatoryRate} on the excess"
+    },
+    "underSSWageBase": {
+      "label": "Under the Social Security wage base",
+      "hint": {
+        "participant": "Set by your employer",
+        "admin": "{ssRate} applies on both sides"
+      },
+      "hintOff": {
+        "participant": "Set by your employer",
+        "admin": "Over the wage base: no {ssRate} on either side"
+      }
+    },
+    "additionalMedicare": {
+      "label": "Wages over $200,000 this year",
+      "hint": {
+        "participant": "Adds {addlMedicareRate} on the excess",
+        "admin": "Adds {addlMedicareRate} withholding on the excess, with no employer match"
+      }
+    },
+    "covered162m": {
+      "label": "Covered employee under 162(m)",
+      "hint": "Caps the deduction at $1M a year"
+    },
+    "corporateRate": {
+      "label": "Corporate tax rate",
+      "hint": "{min} to {max}"
+    },
+    "federalBracket": {
+      "label": "Federal bracket",
+      "hint": "For the estimate at filing"
+    },
+    "longTermRate": {
+      "label": "Long-term rate",
+      "hint": "For gains held over a year"
+    },
+    "stateRate": {
+      "label": "State income tax",
+      "hint": "A flat rate only; state rules aren't modeled",
+      "none": "None"
+    },
+    "niit": {
+      "label": "Net investment income tax ({niitRate})"
+    },
+    "section16": {
+      "label": "Section 16 officer",
+      "hint": "Adds Form 4s, due in 2 business days"
+    },
+    "affiliate": {
+      "label": "Affiliate (Rule 144)",
+      "hint": "Adds Form 144 above {form144Shares} shares or {form144Dollars}"
+    },
+    "fiscalYearEnd": {
+      "label": "Fiscal year end",
+      "hint": "Sets quarters, windows and proxy dates",
+      "options": {
+        "12-31": "December 31",
+        "06-30": "June 30",
+        "09-30": "September 30"
+      }
+    },
+    "showWindows": {
+      "label": "Show trading windows",
+      "hint": {
+        "participant": "Closed from the {closeDay} of each quarter's last month through the {reopenDay} of the next",
+        "admin": "Closed the {closeDay} of a quarter's last month to the {reopenDay} of the next"
+      }
+    },
+    "windowCloseDay": {
+      "label": "Closes on day",
+      "hint": "Of each quarter's last month"
+    },
+    "windowClosedThroughDay": {
+      "label": "Stays closed through day",
+      "hint": "Of the next month"
+    },
+    "tenb51": {
+      "label": "Sell under a 10b5-1 plan",
+      "hint": "A pre-set plan can sell during a blackout"
+    },
+    "tenb51Adoption": {
+      "label": "Plan adopted",
+      "none": "Not set",
+      "hint": "Cooling-off through {coolingOffEnds}, so the first sale is {firstSaleDate}"
+    },
+    "companyFilesForm4": {
+      "label": "Company files Form 4s for insiders",
+      "hint": "Adds prep tasks two business days out"
+    },
+    "preClearance": {
+      "label": "Pre-clearance required",
+      "hint": "Flags trades against the trading windows"
+    },
+    "proxy": {
+      "label": "Show proxy disclosures",
+      "hint": "Adds the proxy row, for a named executive officer"
+    }
+  },
+  "editor": {
+    "title": "Edit scenario",
+    "groups": {
+      "grant": {
+        "name": "Grant",
+        "description": "What was granted, at what price, and for how long."
+      },
+      "vest": {
+        "name": "Vesting",
+        "description": "When the options become exercisable."
+      },
+      "plan": {
+        "name": "Exercise and sale",
+        "description": "When you buy the shares and when you sell them. These settings move more bands than any others.",
+        "sections": {
+          "exercise": "Exercise",
+          "sale": "Sale"
+        }
+      },
+      "holder": {
+        "name": "Holder and company",
+        "description": "Who holds the grant, and the company that granted it.",
+        "sections": {
+          "holder": "Holder",
+          "company": "Company"
+        }
+      },
+      "tax": {
+        "name": "Tax",
+        "description": "What's withheld at exercise, what's owed at filing, and what the company deducts.",
+        "sections": {
+          "payroll": "Company payroll",
+          "estimates": "The holder's estimates"
+        }
+      },
+      "fil": {
+        "name": "Filings",
+        "description": "When the holder can trade, and what has to be filed.",
+        "sections": {
+          "duties": "Company duties",
+          "trading": "Trading"
+        }
+      },
+      "acct": {
+        "name": "Accounting"
+      },
+      "wi": {
+        "name": "What-if and plan terms"
+      }
+    },
+    "more": {
+      "label": "More",
+      "note": "rarely changed",
+      "show": "Show",
+      "hide": "Hide"
+    },
+    "toggle": {
+      "on": "On",
+      "off": "Off"
+    }
   },
   "lensSettings": {
     "drivesThis": "drives this chip",
@@ -592,125 +836,15 @@
     "fromOtherLenses": "From other lenses · read-only",
     "focusMoved": "Focus moved here when you clicked {item} in the {lens} band.",
     "tax": {
-      "participant": {
-        "withholding": {
-          "label": "Withholding at exercise",
-          "options": {
-            "flat": "Flat {supplementalRate} supplemental",
-            "aggregate": "Aggregate with pay"
-          },
-          "hint": "Set by your employer"
-        },
-        "bracket": {
-          "label": "Federal bracket"
-        },
-        "ltRate": {
-          "label": "Long-term rate"
-        },
-        "state": {
-          "label": "State income tax",
-          "options": {
-            "none": "None",
-            "flat": "Add a state rate"
-          },
-          "hint": "A flat rate only; state rules aren't modeled"
-        },
-        "ssWageBase": {
-          "label": "Under the Social Security wage base"
-        },
-        "addlMedicare": {
-          "label": "Wages over $200,000 this year",
-          "hint": "Adds {addlMedicareRate} on the excess"
-        },
-        "niit": {
-          "label": "Net investment income tax ({niitRate})"
-        },
-        "note": "Rates only drive the estimates. The income amounts come from the grant."
-      },
-      "admin": {
-        "withholdingMethod": {
-          "label": "Federal withholding method",
-          "options": {
-            "flat": "Optional flat rate ({supplementalRate})",
-            "aggregate": "Aggregate with regular pay"
-          }
-        },
-        "over1M": {
-          "label": "Over $1M supplemental wages this year",
-          "hint": "Forces {mandatoryRate} on the excess"
-        },
-        "ssWageBase": {
-          "label": "Under the Social Security wage base",
-          "hint": "{ssRate} applies on both sides"
-        },
-        "addlMedicare": {
-          "label": "Wages over $200,000 this year",
-          "hint": "Adds {addlMedicareRate} withholding on the excess, with no employer match"
-        },
-        "section162m": {
-          "label": "Covered employee under 162(m)",
-          "hint": "Caps the deduction at $1M a year"
-        },
-        "corporateRate": {
-          "label": "Corporate tax rate"
-        },
-        "note": "Policy inputs. The bracket and gains rate aren't here: they're the participant's business, not the company's."
+      "note": {
+        "participant": "Rates only drive the estimates. The income amounts come from the grant.",
+        "admin": "Policy inputs. The bracket and gains rate aren't here: they're the participant's business, not the company's."
       }
     },
     "filings": {
-      "participant": {
-        "section16": {
-          "label": "Section 16 officer"
-        },
-        "affiliate": {
-          "label": "Affiliate (Rule 144)",
-          "hint": "+ Form 144"
-        },
-        "showWindows": {
-          "label": "Show trading windows"
-        },
-        "tenb51": {
-          "label": "Sell under a 10b5-1 plan"
-        },
-        "adoptionDate": {
-          "label": "Plan adopted"
-        },
-        "coolingOff": {
-          "ninetyDays": "Cooling-off ends {coolingOffEnds}: 90 days, later than 2 business days after the {report}",
-          "afterReport": "Cooling-off ends {coolingOffEnds}: 2 business days after the {report}",
-          "cap": "Cooling-off ends {coolingOffEnds}: the 120-day maximum",
-          "firstSale": "First sale allowed {firstSaleDate}"
-        }
-      },
-      "admin": {
-        "fiscalYearEnd": {
-          "label": "Fiscal year end",
-          "options": {
-            "12-31": "December 31",
-            "06-30": "June 30",
-            "09-30": "September 30"
-          }
-        },
-        "companyFilesForm4": {
-          "label": "Company files Form 4s for insiders",
-          "hint": "Adds prep tasks two business days out"
-        },
-        "preClearance": {
-          "label": "Pre-clearance required",
-          "hint": "Flags trades against the trading windows"
-        },
-        "proxy": {
-          "label": "Show proxy disclosures",
-          "hint": "Adds the proxy row, for a named executive officer"
-        },
-        "showWindows": {
-          "label": "Show trading windows",
-          "hint": "Closed the {closeDay} of a quarter's last month through the {reopenDay} of the next"
-        },
-        "windowDays": {
-          "closes": "Closes on day",
-          "through": "Stays closed through day"
-        }
+      "note": {
+        "participant": "The company usually files your Form 4s, but you're legally responsible for them.",
+        "admin": "Company policy. Section 16 and affiliate status describe the holder, so they're set on the Scenario tab."
       },
       "lockedValues": {
         "form4Deadline": "Form 4 deadline · 2 business days, skipping weekends and federal holidays",
@@ -836,7 +970,8 @@
         "insideWindowShort": "Within {window} of closing: the second trigger",
         "outsideWindow": "{months} months after closing: outside the window"
       }
-    }
+    },
+    "elsewhere": "Set on the Scenario tab"
   },
   "lensBar": {
     "label": "Lenses",
@@ -859,7 +994,8 @@
       "conflict": "Conflict",
       "warning": "Warning",
       "fixed": "Fixed",
-      "notModeled": "Not modeled"
+      "notModeled": "Not modeled",
+      "fixedLead": "Fixed:"
     },
     "pager": "{n} of {total}",
     "nextFinding": "Next",
@@ -877,6 +1013,13 @@
         "admin": {
           "lead": "Pre-clearance:",
           "text": "{holderPossessive} planned sale on {saleDate} falls in the blackout ({blackoutStart} – {blackoutEnd}). Deny it, or clear it for {reopenShort} or later.",
+          "fixes": {
+            "moveSale": "Suggest {reopenShort}"
+          }
+        },
+        "adminBlackout": {
+          "lead": "Blackout conflict:",
+          "text": "{holderPossessive} planned sale on {saleDate} falls in the quarterly blackout ({blackoutStart} – {blackoutEnd}). Move it to {reopenShort} or later.",
           "fixes": {
             "moveSale": "Suggest {reopenShort}"
           }
@@ -908,7 +1051,7 @@
           "lead": "Cooling-off conflict:",
           "text": "a plan adopted {adoptionDate} is cooling off through {coolingOffEnds}, so it doesn't cover the {saleDate} sale. Officers wait the later of 90 days or 2 business days after the {report}.",
           "fixes": {
-            "moveSale": "Move sale to {firstSaleDate}",
+            "moveSale": "Move sale to {firstSaleShort}",
             "adoptEarlier": "Adopt earlier"
           }
         },
@@ -916,7 +1059,7 @@
           "lead": "Cooling-off conflict:",
           "text": "{holderPossessive} plan adopted {adoptionDate} is cooling off through {coolingOffEnds}, so it can't make the {saleDate} sale.",
           "fixes": {
-            "moveSale": "Suggest {firstSaleDate}"
+            "moveSale": "Suggest {firstSaleShort}"
           }
         }
       },
@@ -974,8 +1117,21 @@
       "exerciseMoved": "exercise moved to {newDate} for the {shares} vested options. The plan conflict is cleared, and tax and the sale now use {shares} shares.",
       "planAdded": "10b5-1 plan added, adopted {adoptionDate}. Cooling-off ends {coolingOffEnds}.",
       "priceSet": "exercise price set to {price}. The Section 409A warning is cleared.",
-      "windowExtended": "window extended to {windowClose}. The Accounting band now shows the modification."
-    }
+      "windowExtended": "window extended to {windowClose}. The Accounting band now shows the modification.",
+      "saleMovedNoForm144": "sale moved to {newDate}. The blackout conflict is cleared, and the Form 4 due date moved with it.",
+      "coolingOffSaleMoved": "sale moved to {newDate}. The cooling-off conflict is cleared, and the filings moved with it."
+    },
+    "holderPossessive": {
+      "officer": "the officer's",
+      "director": "the director's",
+      "employee": "the employee's",
+      "consultant": "the consultant's"
+    },
+    "dismissed": {
+      "label": "Dismissed",
+      "showAgain": "Show again"
+    },
+    "region": "Conflicts and warnings"
   },
   "timeline": {
     "title": "Timeline",
@@ -988,7 +1144,8 @@
       "windows": "Trading windows",
       "windowsKey": "Shaded = closed",
       "proxy": "Proxy",
-      "fiscalYear": "Fiscal year ends {fyEnd}"
+      "fiscalYear": "Fiscal year ends {fyEnd}",
+      "proxySub": "After each fiscal year"
     },
     "events": {
       "grant": "Grant",
@@ -1007,6 +1164,8 @@
     },
     "vesting": {
       "summary": "{cliffPct} at the cliff, then {fraction} a {unit}",
+      "summaryPeriodic": "{fraction} a {unit}, with no cliff",
+      "summaryAllAtOnce": "All at once on {date}",
       "vestedForfeited": "{vested} vested",
       "forfeitedLastDay": "{forfeited} forfeited on the last day",
       "unvestedForfeited": "{forfeited} unvested options forfeited on the last day",
@@ -1014,12 +1173,26 @@
     },
     "holding": {
       "longTerm": "Held {duration} → long-term",
-      "shortTerm": "Held {duration} → short-term"
+      "shortTerm": "Held {duration} → short-term",
+      "years": {
+        "one": "{count} yr",
+        "other": "{count} yrs"
+      },
+      "months": {
+        "one": "{count} mo",
+        "other": "{count} mos"
+      },
+      "days": {
+        "one": "{count} day",
+        "other": "{count} days"
+      }
     },
     "windows": {
       "blackout": "Blackout",
       "landsIn": "Sale lands in this blackout",
-      "open": "Open: the window closes {closeShort}"
+      "open": "Open: the window closes {closeShort}",
+      "requestLandsIn": "Pre-clearance request lands here",
+      "range": "Blackout · {blackoutStart} – {blackoutEnd}, {year}"
     },
     "whatIfWindow": "{days}-day window · closes {windowClose}",
     "bars": {
@@ -1030,7 +1203,11 @@
       "participantNote": "Each bar is one quarter of company expense, spread by day, so the first and last are partial. It doesn't move with the stock price.",
       "quarter": "Q{n}"
     },
-    "clickHint": "Click a band label, chip or bar to move focus"
+    "clickHint": "Click a band label, chip or bar to move focus",
+    "projected": {
+      "one": "Tax for {firstYear} uses rates projected from {fromYear}.",
+      "two": "Tax for {firstYear} and {lastYear} uses rates projected from {fromYear}."
+    }
   },
   "chips": {
     "tax": {
@@ -1119,7 +1296,13 @@
           "sub": "No withholding or FICA"
         }
       },
-      "emptyPrompt": "Plan an exercise to see the tax."
+      "emptyPrompt": {
+        "text": {
+          "participant": "Nothing is taxed until you exercise.",
+          "admin": "Nothing is taxed or withheld until an exercise."
+        },
+        "action": "+ Plan an exercise"
+      }
     },
     "filings": {
       "participant": {
@@ -1167,6 +1350,18 @@
         "nothingToFile": {
           "title": "Nothing to file",
           "sub": "Not an insider or affiliate"
+        },
+        "form4Conversion": {
+          "title": "Form 4 · options converted",
+          "sub": "Due {due}"
+        },
+        "officerStatusEnds": {
+          "title": "Officer status ends",
+          "sub": "{date}"
+        },
+        "stillAffiliate": {
+          "title": "Still an affiliate",
+          "sub": "For Rule 144 until {lookbackEnds}"
         }
       },
       "admin": {
@@ -1222,7 +1417,30 @@
         "baselineForms": {
           "title": "Form 4s · exercise and sale",
           "sub": "Baseline"
+        },
+        "form4ByHolder": {
+          "title": "Form 4 · {item}",
+          "sub": "The holder files, due {due}"
+        },
+        "proxySctNoAmount": {
+          "title": "{year} proxy",
+          "sub": "Summary Compensation Table"
+        },
+        "nothingToFile": {
+          "title": "Nothing to file",
+          "sub": "Not an insider or affiliate"
         }
+      },
+      "items": {
+        "grant": "grant",
+        "exercise": "exercise",
+        "sale": "sale",
+        "exerciseAndSale": "exercise and sale"
+      },
+      "codeJoin": "{code} and {nextCode}",
+      "notModeled": {
+        "title": "{label}",
+        "sub": "Not modeled"
       }
     },
     "accounting": {
@@ -1373,14 +1591,20 @@
           "gainTaxShortTerm": "Tax on the gain, {bracket} + {niitRate} short-term",
           "gainTaxNone": "Tax on the gain",
           "stateTax": "State tax, flat {stateRate}",
-          "net": "Net to you"
+          "net": "Net to you",
+          "gainTaxNoNiit": "Tax on the gain ({ltRate})",
+          "gainTaxShortTermNoNiit": "Tax on the gain, {bracket} short-term",
+          "federalAtFiling": "Federal tax at filing ({bracket})"
         },
         "cashNeeded": "Cash needed on exercise day: {cashNeeded} (price plus withholding).",
         "cashNeededDate": "Cash needed on {date}: {cashNeeded}, the price plus withholding.",
         "cashNeededNone": "Cash needed on exercise day: $0. The broker covers the cost and withholding out of the sale.",
         "longTermTip": "Selling after {longTermDate} would make the gain long-term and save {difference}.",
         "lossNote": "Plus a {gain} capital loss to use: it offsets other gains, then up to $3,000 a year of other income.",
-        "noSale": "No sale planned, so there's no gain or loss yet. The shares carry a {costBasis} cost basis."
+        "noSale": "No sale planned, so there's no gain or loss yet. The shares carry a {costBasis} cost basis.",
+        "notInNet": "Not in the net",
+        "selfEmployment": "Self-employment tax on the {income} isn't modeled, so the net leaves it out.",
+        "cashNeededPriceOnly": "Cash needed on exercise day: {cashNeeded}, the exercise price. Nothing is withheld."
       },
       "filings": {
         "title": "Your filing calendar",
@@ -1452,8 +1676,13 @@
             "furnish": "Furnish to the {holderRole}",
             "none": "None"
           },
-          "note": "The W-2 panel is replaced. The {holderRole} pays self-employment tax on the {income} with their own return."
-        }
+          "note": "The W-2 panel is replaced. The {holderRole} pays self-employment tax on the {income} with their own return.",
+          "roles": {
+            "director": "director",
+            "consultant": "consultant"
+          }
+        },
+        "pair": "{wages} · {tax}"
       },
       "filings": {
         "title": "Compliance checklist",
@@ -1464,8 +1693,14 @@
           "form4Exercise": "File Form 4 for the exercise",
           "preClearanceSale": "Review the pre-clearance request, then file Form 4 for the sale",
           "form4Sale": "File Form 4 for the sale",
-          "form144": "Confirm the broker has {holderPossessive} Rule 144 paperwork"
-        }
+          "form144": "Confirm the broker has {holderPossessive} Rule 144 paperwork",
+          "item402xFlagged": " · a {report} falls in the window",
+          "proxySctNoAmount": "Proxy: report the option award in the Summary Compensation Table",
+          "proxyOutstanding": "Proxy: list the options in the Outstanding Equity Awards table",
+          "proxyExercises": "Proxy: report the exercise in the Option Exercises and Stock Vested table",
+          "preClearanceOnly": "Review the pre-clearance request for the sale"
+        },
+        "empty": "Nothing to file or check: the holder isn't a Section 16 insider or an affiliate, and no trading windows are shown."
       },
       "accounting": {
         "title": "Journal entries",
@@ -1572,8 +1807,11 @@
           "Withheld in all = {withheld}",
           "At {bracket}: {federalAtBracket} − {federalWithheld} = {extraAtFiling} more at filing"
         ],
-        "rule": "Optional flat rate for supplemental wages, Treas. Reg. §31.3402(g)-1 · rates from the {year} reference file",
-        "commonMistake": "the 1099-B may show {reportedBasis} as your basis. Report {costBasis} on Form 8949, or the {spread} already on your W-2 gets taxed twice."
+        "rule": "Optional flat rate for supplemental wages, Treas. Reg. §31.3402(g)-1",
+        "commonMistake": "the 1099-B may show {reportedBasis} as your basis. Report {costBasis} on Form 8949, or the {spread} already on your W-2 gets taxed twice.",
+        "mathExtra": {
+          "additionalMedicare": "Additional Medicare at {addlMedicareRate} = {addlMedicareTax}"
+        }
       },
       "withholdingOnSpread": {
         "view": "admin",
@@ -1765,9 +2003,15 @@
         "lens": "filings",
         "title": "Item 402(x) grant timing",
         "body": [
-          "If an option goes to a named executive officer within 4 business days before or 1 business day after a 10-Q, 10-K or an 8-K with inside news, the proxy adds a table about that grant."
+          "If an option goes to a named executive officer within 4 business days before or 1 business day after a 10-Q, 10-K or an 8-K with inside news, the proxy adds a table about that grant.",
+          "{grantTiming}"
         ],
-        "rule": "Regulation S-K Item 402(x)"
+        "rule": "Regulation S-K Item 402(x)",
+        "notModeled": "8-Ks with inside news. Only the 10-Q and 10-K dates are checked, taken as filed 40 and 60 days after the period ends.",
+        "grantTiming": {
+          "clear": "This grant is clear of the 10-Q and 10-K dates.",
+          "flagged": "This grant falls near the {report} for the period ending {date}, taken as filed {due}, so the proxy needs the table."
+        }
       },
       "fairValuePlain": {
         "view": "participant",
@@ -1978,6 +2222,106 @@
         "actions": [
           "Copy details"
         ]
+      },
+      "form4Holder": {
+        "view": "both",
+        "lens": "filings",
+        "title": "Who files a Form 4",
+        "body": [
+          {
+            "participant": "Your company doesn't file insiders' Form 4s, so you file each one yourself, within 2 business days of the trade. A late form is yours, and the proxy names late filers.",
+            "admin": "The company doesn't file insiders' Form 4s here, so the officer files each one, within 2 business days of the trade. The proxy still names late filers."
+          }
+        ],
+        "rule": "Exchange Act §16(a) and Rule 16a-3; Regulation S-K Item 405"
+      },
+      "proxyOutstanding": {
+        "view": "admin",
+        "lens": "filings",
+        "title": "Outstanding Equity Awards table",
+        "body": [
+          "Each proxy lists the officer's options still outstanding at the fiscal year end, split into exercisable and unexercisable, with the {strike} exercise price and the {expiration} expiration."
+        ],
+        "rule": "Regulation S-K Item 402(f)"
+      },
+      "proxyExercises": {
+        "view": "admin",
+        "lens": "filings",
+        "title": "Option Exercises and Stock Vested table",
+        "body": [
+          "The proxy after the year of the exercise reports the {shares} options exercised and the value realized: the {spread} spread, the same amount taxed as income."
+        ],
+        "rule": "Regulation S-K Item 402(g)"
+      },
+      "ifrs2OneFairValue": {
+        "view": "admin",
+        "lens": "accounting",
+        "title": "One fair value for every tranche",
+        "body": [
+          "IFRS 2 treats each of the {count} vesting tranches as its own award, valued on its own expected term. This tool values them all at {fairValue}, from one expected term of {expectedTerm} years, so each tranche's cost is an approximation."
+        ],
+        "notModeled": "A separate fair value for each tranche.",
+        "rule": "IFRS 2.B6 and IG11; the simplified expected term is SEC SAB Topic 14.D.2"
+      }
+    },
+    "ratesFrom": "rates from the {year} reference file",
+    "ratesProjected": "rates projected from {fromYear}",
+    "spine": {
+      "eyebrow": "Timeline · {date}",
+      "onThisDate": "On this date",
+      "topics": {
+        "grant": {
+          "title": "The grant",
+          "body": [
+            "{options} options at {strike} each, granted {grantDate}. They vest over time and can be exercised until {expiration}."
+          ],
+          "rule": "Plan terms in the grant agreement"
+        },
+        "cliff": {
+          "title": "The cliff vest",
+          "body": [
+            "Nothing vests in the first {cliffMonths} months. On {cliffDate}, {cliffShares} options vest at once, and the rest vest on schedule through {lastVestDate}."
+          ],
+          "rule": "Plan terms in the grant agreement"
+        },
+        "exercise": {
+          "title": "The exercise",
+          "body": [
+            "{shares} options exercised on {exerciseDate} at {strike} each, with the stock at {fmvExercise}."
+          ],
+          "rule": "Plan terms in the grant agreement"
+        },
+        "exerciseAndSell": {
+          "title": "The exercise and same-day sale",
+          "body": [
+            "{shares} options exercised on {exerciseDate} at {strike} each, and the shares sold the same day at {fmvExercise}."
+          ],
+          "rule": "Plan terms in the grant agreement"
+        },
+        "sale": {
+          "title": "The sale",
+          "body": [
+            "{shares} shares sold on {saleDate} at {salePrice} each."
+          ],
+          "rule": "The plan as you set it in Scenario"
+        },
+        "fullyVested": {
+          "title": "Fully vested",
+          "body": [
+            "On {lastVestDate} the last options vest, and all {options} are vested. They can be exercised until {expiration}, unless service ends first."
+          ],
+          "rule": "Plan terms in the grant agreement"
+        },
+        "expires": {
+          "title": "Expiration",
+          "body": [
+            "The options can't be exercised after {expiration}, {termYears} years after the grant. Any left unexercised lapse."
+          ],
+          "rule": "Plan terms in the grant agreement"
+        },
+        "vesting": {
+          "rule": "Vesting schedule in the grant agreement"
+        }
       }
     }
   },
@@ -2435,6 +2779,42 @@
       "replacementAwards": {
         "label": "Not modeled: replacement awards",
         "text": "The acquirer's fair value for assumed options, and the split between deal price and later expense, are left out."
+      },
+      "cliffPercent": {
+        "label": "Not modeled yet: a typed cliff percent",
+        "text": "How the rest vests after a cliff with its own percent isn't settled yet. Clear the percent to follow the length."
+      },
+      "roundEachSettleLast": {
+        "label": "Not modeled yet: rounding each vest",
+        "text": "How each vest is rounded under this choice isn't settled yet. Cumulative floor is the choice that's modeled."
+      },
+      "sellToCover": {
+        "label": "Not modeled yet: sell-to-cover",
+        "text": "Which shares are sold to cover the price and tax isn't settled yet, so the tax isn't shown. A cash exercise or a same-day sale is modeled."
+      },
+      "netExercise": {
+        "label": "Not modeled yet: net exercise",
+        "text": "How many shares are held back for the price and tax isn't settled yet, so the tax isn't shown. A cash exercise or a same-day sale is modeled."
+      },
+      "crossesOver1M": {
+        "label": "Not modeled: crossing $1M",
+        "text": "The spread alone passes $1 million, so part of it would be withheld at the higher rate. That split isn't modeled."
+      },
+      "crossesAdditionalMedicare": {
+        "label": "Not modeled: crossing $200,000",
+        "text": "The spread alone passes $200,000, so Additional Medicare would apply to part of it. That split isn't modeled."
+      },
+      "aggregateWithholding": {
+        "label": "Not modeled yet: aggregate withholding",
+        "text": "Only the optional flat rate is modeled."
+      },
+      "yearNotLoaded": {
+        "label": "Not modeled: {year} rules",
+        "text": "The rules for {year} aren't loaded, so tax for this date isn't shown."
+      },
+      "form4AfterLeaving": {
+        "label": "Not modeled: Form 4s after leaving",
+        "text": "A trade within 6 months after officer status ends can still need a Form 4 when it matches one from before. That matching is left out."
       }
     }
   }
