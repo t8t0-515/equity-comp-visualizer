@@ -177,3 +177,28 @@ describe('every chip', () => {
     }
   });
 });
+
+describe('what the Tax band leaves out, in its own words', () => {
+  it.each([
+    ['crossesOver1M', { 'plan.exercise.fmv': 600, 'plan.sale.price': 650, 'settings.tax.additionalMedicare': true }, 'Not modeled: crossing $1M'],
+    ['crossesAdditionalMedicare', { 'plan.exercise.fmv': 120, 'plan.sale.price': 130 }, 'Not modeled: crossing $200,000'],
+    ['sellToCover', { 'plan.exercise.method': 'sellToCover' }, 'Not modeled yet: sell-to-cover'],
+    ['netExercise', { 'plan.exercise.method': 'netExercise' }, 'Not modeled yet: net exercise'],
+  ])('%s', (_, changes, label) => {
+    for (const view of ['participant', 'admin']) {
+      const b = band(changes, view);
+      expect(b.status).toBe('notModeled');
+      expect(b.notes.map((n) => n.label)).toEqual([label]);
+      // The label may name a threshold; no chip shows a figure for the exercise.
+      expect(b.chips.filter((c) => c.kind === 'event')).toEqual([]);
+      expect(b.chips.at(-1)).toMatchObject({ kind: 'notModeled', title: label, sub: null });
+    }
+  });
+
+  it('keeps aggregate withholding from being picked (open question 10)', () => {
+    const state = applyChanges(defaults, { 'settings.tax.withholdingMethod': 'aggregate' });
+    const r = compute(state);
+    if (r.status === 'inputError') return;
+    expect(taxBand(state, r, 'admin').notes.map((n) => n.label)).toEqual(['Not modeled yet: aggregate withholding']);
+  });
+});
