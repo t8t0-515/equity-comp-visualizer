@@ -47,6 +47,27 @@ describe('Undo', () => {
     expect(undone.state.ui).toEqual({ ...defaults.ui, view: 'admin', lenses: ['tax', 'filings'], focus: 'filings', selection: 'sale' });
   });
 
+  it('makes one step of one visit to a field, however many keystrokes', () => {
+    const typed = (n) => ({ type: 'change', changes: { 'grant.options': n }, coalesce: 'grant.options#1' });
+    const store = run(createStore(defaults), typed(5), typed(50), typed(500), typed(5000));
+    expect(store.past).toHaveLength(1);
+    expect(store.state.grant.options).toBe(5000);
+    expect(run(store, { type: 'undo' }).state).toEqual(defaults);
+  });
+
+  it('starts a new step for a new visit, or after another change', () => {
+    const typed = (n, visit) => ({ type: 'change', changes: { 'grant.options': n }, coalesce: `grant.options#${visit}` });
+    expect(run(createStore(defaults), typed(5000, 1), typed(6000, 2)).past).toHaveLength(2);
+    expect(run(createStore(defaults), typed(5000, 1), change({ 'grant.strike': 12 }), typed(6000, 1)).past).toHaveLength(3);
+  });
+
+  it('drops the step when typing returns to where it began', () => {
+    const typed = (n) => ({ type: 'change', changes: { 'grant.options': n }, coalesce: 'grant.options#1' });
+    const store = run(createStore(defaults), typed(400), typed(4000));
+    expect(store.past).toHaveLength(0);
+    expect(store.state).toEqual(defaults);
+  });
+
   it('keeps at most the last steps', () => {
     let store = createStore(defaults);
     for (let n = 1; n <= UNDO_LIMIT + 5; n += 1) store = reduce(store, change({ 'grant.options': 4000 + n }));

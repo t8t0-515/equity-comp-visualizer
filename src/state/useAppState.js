@@ -21,10 +21,20 @@ const PRESENTATION = ['view', 'lenses', 'focus', 'selection'];
 
 export const createStore = (state) => ({ state, past: [] });
 
-/** One Undo step, unless nothing changed. */
-function step(store, next) {
+/**
+ * One Undo step, unless nothing changed. Changes that carry the same coalesce
+ * key as the last step join it: every keystroke of one visit to a field is one
+ * step. A change that returns to where that step began removes it.
+ */
+function step(store, next, coalesce = null) {
+  const last = store.past.at(-1);
+  if (coalesce && last?.coalesce === coalesce && last.after === store.state) {
+    const rest = store.past.slice(0, -1);
+    if (isEqual(next, last.before)) return { state: last.before, past: rest };
+    return { state: next, past: [...rest, { ...last, after: next }] };
+  }
   if (isEqual(next, store.state)) return store;
-  return { state: next, past: [...store.past, { before: store.state, after: next }].slice(-UNDO_LIMIT) };
+  return { state: next, past: [...store.past, { before: store.state, after: next, coalesce }].slice(-UNDO_LIMIT) };
 }
 
 /** A change to the view, lenses, focus or selection: no Undo step. */
@@ -56,7 +66,7 @@ export function undo(store) {
 export function reduce(store, action) {
   switch (action.type) {
     case 'change':
-      return step(store, applyChanges(store.state, action.changes));
+      return step(store, applyChanges(store.state, action.changes), action.coalesce ?? null);
     case 'reset':
       return step(store, resetState(store.state));
     case 'undo':
@@ -82,7 +92,7 @@ export function useAppState(initialState) {
   const [store, dispatch] = useReducer(reduce, initialState, createStore);
   const actions = useMemo(
     () => ({
-      change: (changes) => dispatch({ type: 'change', changes }),
+      change: (changes, coalesce = null) => dispatch({ type: 'change', changes, coalesce }),
       reset: () => dispatch({ type: 'reset' }),
       undo: () => dispatch({ type: 'undo' }),
       setView: (view) => dispatch({ type: 'setView', view }),
