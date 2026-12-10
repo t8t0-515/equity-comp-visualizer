@@ -59,6 +59,7 @@ const HINT_VALUES = {
   'settings.accounting.volatility': (entry) => rangeValues(entry),
   'settings.accounting.riskFreeRate': (entry) => rangeValues(entry),
   'settings.accounting.dividendYield': (entry) => rangeValues(entry),
+  'settings.whatIf.acceleration.windowMonths': (entry) => rangeValues(entry),
   'settings.accounting.expectedTerm.method': (entry, state, results) => {
     const fv = results?.status === 'ok' && results.accounting?.status === 'ok' ? results.accounting.fairValue : null;
     return fv ? { expectedTerm: formatValue('expectedTerm', fv.expectedTermYears.toFixed(2)) } : null;

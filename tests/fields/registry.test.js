@@ -177,6 +177,12 @@ describe('showing and editing', () => {
       'settings.accounting.volatility',
       'settings.accounting.riskFreeRate',
       'settings.accounting.dividendYield',
+      'settings.whatIf.windows.voluntaryOrWithoutCause.days',
+      'settings.whatIf.windows.deathOrDisability.months',
+      'settings.whatIf.windows.forCause',
+      'settings.whatIf.extendWindow',
+      'settings.whatIf.acceleration.type',
+      'settings.whatIf.acceleration.windowMonths',
     ]);
     expect(registry.every((f) => isEditable(f, 'admin'))).toBe(true);
   });
@@ -250,11 +256,17 @@ function otherValue(f) {
 
 describe('the URL', () => {
   it('round-trips every field', () => {
-    for (const f of registry) {
+    // A Next field holds only its default, so there's no other value to send.
+    for (const f of registry.filter((e) => !e.next)) {
       const state = applyChanges(defaults, { [f.path]: otherValue(f) });
       const { state: back, notice } = decodeHash(hashFor(state));
       expect(notice, f.path).toBeNull();
       expect(getPath(back, f.path), f.path).toEqual(getPath(state, f.path));
     }
+  });
+
+  it('turns down a link that sets a Next field: extending the window', () => {
+    const state = applyChanges(defaults, { 'settings.whatIf.extendWindow': true });
+    expect(decodeHash(hashFor(state)).notice).toBe('unreadable');
   });
 });

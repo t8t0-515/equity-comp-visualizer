@@ -105,8 +105,31 @@ export const groups = [
       { id: 'display', fields: ['settings.accounting.plainLanguage'] },
     ],
   },
-  // Its fields join the registry with the lens (milestone 6).
-  { id: 'wi', key: 'editor.groups.wi', lens: 'whatIf', sections: [] },
+  // Settings editor groups sheet 8. The events come first, each a card with
+  // its own fields (fields/events.js); then the display switch and the plan
+  // terms. The forfeiture policy lives in Accounting and shows here read-only
+  // with "Change in Accounting" (borrows).
+  {
+    id: 'wi',
+    key: 'editor.groups.wi',
+    lens: 'whatIf',
+    borrows: ['settings.accounting.forfeitures'],
+    borrowsLast: true,
+    sections: [
+      { id: 'display', fields: ['settings.whatIf.showBaseline'] },
+      {
+        id: 'planTerms',
+        fields: [
+          'settings.whatIf.windows.voluntaryOrWithoutCause.days',
+          'settings.whatIf.windows.deathOrDisability.months',
+          'settings.whatIf.windows.forCause',
+          'settings.whatIf.extendWindow',
+          'settings.whatIf.acceleration.type',
+          'settings.whatIf.acceleration.windowMonths',
+        ],
+      },
+    ],
+  },
 ];
 
 /** The groups the Scenario tab shows. */

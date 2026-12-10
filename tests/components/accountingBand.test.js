@@ -106,7 +106,7 @@ describe('the chips (sheet 9 chip catalogs)', () => {
   });
 
   it('flags replacement awards at a change in control as not modeled (7.6.11)', () => {
-    const cic = applyChanges(defaults, { events: [{ id: 'e1', type: 'changeInControl', date: '2027-06-01', treatment: 'assumed' }] });
+    const cic = applyChanges(defaults, { events: [{ id: 'e1', type: 'changeInControl', date: '2027-06-01', treatment: 'assumed', dealPrice: 30 }] });
     const b = band(cic, 'admin');
     expect(b.chips.find((c) => c.id === 'replacementAwards').kind).toBe('notModeled');
     expect(b.chips.find((c) => c.id === 'bookedToDate').sub).toBe('$6,254 booked by Jun 1, 2027');

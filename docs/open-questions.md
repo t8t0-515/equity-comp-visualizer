@@ -39,6 +39,7 @@ These questions came from comparing CLAUDE.md with the docs. Each one is settled
 
 56. **Accelerated options and the exercise limit.** Stage 2 limits an exercise to the options the baseline schedule has vested on its date. After a single trigger, or a double trigger that's met, more are vested: the walkthrough's "Exercise 4,000 by Nov 30" (page 14) would be an input error, because the baseline has 1,833 vested on Nov 30, 2027. Until this is settled, a fix that writes more than the baseline count offers no button. *Recommended:* stage 2's limit adds the options accelerated on or before the exercise date.
 57. **Numbers for an exercise a what-if cancels.** While `exerciseAfterWindow` stands, the Tax and Filings lenses still show the exercise and sale as planned, as they do for a sale in a blackout. Accounting books only an exercise inside the window. Should Tax and Filings show them as cancelled instead?
+58. **Exercise window limits.** Section 6 gives none. The build takes whole days from 0 to 3,650 for the voluntary window and whole months from 0 to 120 for death or disability: 0 ends the options on the last day, and the window is capped at the expiration anyway. Confirm, or set narrower limits.
 
 ## Settled
 

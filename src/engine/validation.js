@@ -34,6 +34,10 @@ export const FIELD_LIMITS = {
   'settings.filings.windowCloseDay': { min: 1, max: 31, integer: true },
   'settings.filings.windowClosedThroughDay': { min: 1, max: 31, integer: true },
   'settings.whatIf.acceleration.windowMonths': { min: 3, max: 24, integer: true },
+  // Whole days or months, up to the longest term; the window never runs past
+  // the expiration anyway (7.7.3, open question 58).
+  'settings.whatIf.windows.voluntaryOrWithoutCause.days': { min: 0, max: 3650, integer: true },
+  'settings.whatIf.windows.deathOrDisability.months': { min: 0, max: 120, integer: true },
 };
 
 const RANGES = Object.entries(FIELD_LIMITS).filter(([, l]) => typeof l.max === 'number');
@@ -97,6 +101,12 @@ export function validateFields(state) {
   if (plan.exercise.enabled && (!Number.isInteger(plan.exercise.shares) || plan.exercise.shares < exerciseMin)) {
     errors.push(err('wholeNumber', 'plan.exercise.shares'));
   }
+  // A deal's price is a price: above $0 (CLAUDE.md section 6).
+  state.events.forEach((event, i) => {
+    if (event.type === 'changeInControl' && !(typeof event.dealPrice === 'number' && event.dealPrice > 0)) {
+      errors.push(err('mustBePositive', `events.${i}.dealPrice`));
+    }
+  });
   const saleMin = FIELD_LIMITS['plan.sale.shares'].min;
   if (ownSaleShares(state) && (!Number.isInteger(plan.sale.shares) || plan.sale.shares < saleMin)) {
     errors.push(err('wholeNumber', 'plan.sale.shares'));

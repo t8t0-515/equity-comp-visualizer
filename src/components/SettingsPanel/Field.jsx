@@ -130,11 +130,14 @@ export function Field({ entry, view, state, results, onChange, lastValidNote = f
   const describedBy = [errorId, hintId].filter(Boolean).join(' ') || undefined;
 
   if (entry.control === 'toggle') {
+    // A Next setting isn't built: it shows dimmed, labeled Next, and stays off.
+    const fixed = !editable || entry.next;
     return (
-      <div className="field">
+      <div className={`field${entry.next ? ' is-next' : ''}`}>
         <div className="switch-row">
           <span className="field-label" id={labelId}>
             {label}
+            {entry.next && <span className="badge-next">{translate('app.next', {}, view)}</span>}
           </span>
           <button
             id={id}
@@ -144,8 +147,10 @@ export function Field({ entry, view, state, results, onChange, lastValidNote = f
             aria-checked={value === true}
             aria-labelledby={labelId}
             aria-describedby={describedBy}
-            aria-readonly={!editable || undefined}
-            onClick={() => (editable ? onChange({ [entry.path]: !value }) : null)}
+            aria-readonly={(fixed && !entry.next) || undefined}
+            aria-disabled={entry.next || undefined}
+            title={entry.next ? translate('app.nextHelp', {}, view) : undefined}
+            onClick={() => (fixed ? null : onChange({ [entry.path]: !value }))}
           >
             <span className="switch-track" aria-hidden="true" />
           </button>

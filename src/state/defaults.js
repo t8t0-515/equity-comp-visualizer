@@ -68,3 +68,10 @@ export const defaults = {
   // dismissed: warnings the reader chose to keep, as '{id}:{values as JSON}' (CLAUDE.md 7.11.2).
   ui: { view: 'participant', lenses: ['tax'], focus: 'tax', selection: null, dismissed: [] },
 };
+
+// The fields a new what-if event starts with: the walkthrough's examples
+// (pages 11 and 14). They aren't part of state until the reader adds an event.
+export const eventDefaults = {
+  termination: { date: '2027-10-01', reason: 'withoutCause' },
+  changeInControl: { date: '2027-06-01', dealPrice: 30, treatment: 'assumed' },
+};

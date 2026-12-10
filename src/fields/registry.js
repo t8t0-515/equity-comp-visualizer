@@ -16,6 +16,8 @@
 //             Settings editor shows every field in both views.
 //   optionFormat  options that are numbers labeled by a format ('percent'),
 //             not by content keys.
+//   next      shown dimmed with "Next" and never edited: the rule isn't built,
+//             so the only value it holds is its default (CLAUDE.md section 2).
 //   links     (value) → changes: other settings a change to this one turns on
 //             with it, in the same Undo step (CLAUDE.md section 6: Section 16
 //             turns Affiliate on, and Affiliate can then be turned off).
@@ -25,7 +27,7 @@ import { heldOnSaleDate, sellsAllHeld, separateSale, vestedOnExerciseDate } from
 import { latestRules } from '../engine/reference.js';
 import { effectiveValue } from '../engine/locks.js';
 import { cliffPercentFromLength } from '../engine/vesting.js';
-import { getPath } from '../state/changes.js';
+import { getPath, isEqual } from '../state/changes.js';
 import { defaults } from '../state/defaults.js';
 
 export const GROUPS = ['grant', 'vest', 'plan', 'holder', 'tax', 'fil', 'acct', 'wi'];
@@ -67,6 +69,7 @@ function field(entry) {
     panel: 'both',
     optionFormat: null,
     links: null,
+    next: false,
     ...entry,
     default: getPath(defaults, entry.path),
   };
@@ -334,6 +337,70 @@ export const registry = [
   field({ path: 'settings.accounting.riskFreeRate', group: 'acct', control: 'percent', owner: 'admin', panel: 'admin', lenses: ['filings', 'accounting'], key: 'fields.riskFreeRate' }),
   field({ path: 'settings.accounting.dividendYield', group: 'acct', control: 'percent', owner: 'admin', panel: 'admin', lenses: ['filings', 'accounting'], key: 'fields.dividendYield' }),
   field({ path: 'settings.accounting.plainLanguage', group: 'acct', control: 'toggle', panel: 'participant', lenses: ['accounting'], key: 'fields.plainLanguage' }),
+
+  // What-if and plan terms: editor group 8, How It Works sheet 6. The events
+  // themselves are in fields/events.js: each has its own fields. Plan terms
+  // are the administrator's; participants read them as "From the plan".
+  // Extending the window isn't built, so it shows as Next (CLAUDE.md 7.7.3).
+  field({ path: 'settings.whatIf.showBaseline', group: 'wi', control: 'toggle', lenses: ['timeline', 'whatIf'], key: 'fields.showBaseline' }),
+  field({
+    path: 'settings.whatIf.windows.voluntaryOrWithoutCause.days',
+    group: 'wi',
+    control: 'number',
+    owner: 'admin',
+    panel: 'admin',
+    lenses: ['timeline', 'whatIf'],
+    key: 'fields.windowVoluntary',
+  }),
+  field({
+    path: 'settings.whatIf.windows.deathOrDisability.months',
+    group: 'wi',
+    control: 'number',
+    owner: 'admin',
+    panel: 'admin',
+    lenses: ['timeline', 'whatIf'],
+    key: 'fields.windowDeathDisability',
+  }),
+  field({
+    path: 'settings.whatIf.windows.forCause',
+    group: 'wi',
+    control: 'select',
+    options: [null],
+    owner: 'admin',
+    panel: 'admin',
+    lenses: ['timeline', 'whatIf'],
+    key: 'fields.windowForCause',
+  }),
+  field({
+    path: 'settings.whatIf.extendWindow',
+    group: 'wi',
+    control: 'toggle',
+    owner: 'admin',
+    panel: 'admin',
+    next: true,
+    lenses: ['timeline', 'accounting', 'whatIf'],
+    key: 'fields.extendWindow',
+  }),
+  field({
+    path: 'settings.whatIf.acceleration.type',
+    group: 'wi',
+    control: 'segment',
+    options: ['none', 'single', 'double'],
+    owner: 'admin',
+    panel: 'admin',
+    lenses: ['timeline', 'accounting', 'whatIf'],
+    key: 'fields.acceleration',
+  }),
+  field({
+    path: 'settings.whatIf.acceleration.windowMonths',
+    group: 'wi',
+    control: 'number',
+    owner: 'admin',
+    panel: 'admin',
+    when: (s) => s.settings.whatIf.acceleration.type === 'double',
+    lenses: ['timeline', 'accounting', 'whatIf'],
+    key: 'fields.accelerationWindow',
+  }),
 ];
 
 const BY_PATH = new Map(registry.map((entry) => [entry.path, entry]));
@@ -366,6 +433,7 @@ export const inPanel = (entry, view) => entry.panel === 'both' || entry.panel ==
  * Choices must be an option that isn't "later"; toggles must be true or false.
  */
 export function acceptsValue(entry, value) {
+  if (entry.next) return isEqual(value, entry.default);
   if (entry.control === 'toggle') return typeof value === 'boolean';
   if (entry.options) return entry.options.includes(value) && !(entry.later ?? []).includes(value);
   if (entry.nullable && value === null) return true;

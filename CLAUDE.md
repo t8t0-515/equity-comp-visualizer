@@ -198,7 +198,7 @@ equity-comp-visualizer/
 │   │                valuation.js · whatIf.js · conflicts.js · locks.js · invariants.js
 │   │                validation.js · limits.js · reference.js
 │   ├── rules/       years/us-2026.js … · holidays.js · filingRules.js · conflictRules.js · lockRules.js
-│   ├── fields/      registry.js · groups.js · controls.js
+│   ├── fields/      registry.js · groups.js · controls.js · events.js
 │   ├── vehicles/    nso.js
 │   ├── lib/         dates.js · money.js · format.js · text.js · layout.js
 │   ├── content/     content.json
@@ -222,6 +222,7 @@ This differs from the How It's Built doc in five places:
   - `engine/validation.js` (stage 2), `engine/limits.js` (limits that depend on the scenario, such as shares held on the sale date) and `engine/reference.js` (stage 1, the year files).
   - `state/changes.js` (reading and writing state paths) and `state/ui.js` (the view, lenses, focus and selection).
   - `fields/controls.js` (how each control shows, parses and formats a value).
+  - `fields/events.js` (each what-if event's fields, made per event with paths such as `events.0.date`, in the registry's shape; and which events a link may hold).
   - A pure helper beside a component that needs one, so its words and layout are tested without a browser: `GrantStrip/phrases.js`, `SettingsPanel/fieldText.js`, `SettingsPanel/accountingSummary.js` (the Accounting panel's summary rows and fair-value box), `Timeline/model.js`, `Timeline/taxBand.js`, `Timeline/filingsBand.js` and `Timeline/accountingBand.js` (one band model per lens), `DetailsPanel/details.js` and `DetailsPanel/accountingValues.js` (the Accounting topics' values), `ConflictBanner/banner.js` (the banner's words, buttons and the lens conflict counts), and the panel models `panels/participant/tax.js`, `panels/admin/tax.js`, `panels/participant/filings.js`, `panels/admin/filings.js`, `panels/participant/accounting.js` and `panels/admin/accounting.js`.
   - `panels/panel.js` (what every bottom panel shares), `panels/filingsCalendar.js` (the dated lines both Filings panels share) and `panels/BottomPanel.jsx`, which draws whichever panel the lens in focus has. The panel folders hold models, not components.
   - `tests/fixtures/dependency-matrix.json`, How It Works sheet 11 as data, which the registry's lens tags are checked against.
@@ -286,6 +287,8 @@ export const defaults = {
 - Corporate rate: 0% to 40%.
 - State income tax rate: 0% to 15%, or empty for none (open question 49).
 - Acceleration window: 3 to 24 months.
+- Exercise windows: whole days from 0 to 3,650, or whole months from 0 to 120. The window never runs past the expiration (7.7.3; open question 58).
+- Deal price: above $0.
 - Trading window days (close day and closed-through day): whole days from 1 to 31. A day past the end of a short month means its last day (open question 53).
 - Event dates fall within the grant's life.
 

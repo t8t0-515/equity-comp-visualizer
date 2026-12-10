@@ -834,6 +834,82 @@
     "plainLanguage": {
       "label": "Explain in plain language",
       "hint": "Everyday words in place of accounting terms"
+    },
+    "showBaseline": {
+      "label": "Show the baseline as dashed",
+      "hint": "The plan without events"
+    },
+    "windowVoluntary": {
+      "label": "Window: voluntary or without cause",
+      "hint": "After the last day",
+      "unit": "days"
+    },
+    "windowDeathDisability": {
+      "label": "Window: death or disability",
+      "hint": "After the last day",
+      "unit": "months"
+    },
+    "windowForCause": {
+      "label": "Window: for cause",
+      "hint": "Options end on the last day",
+      "options": {
+        "null": "None"
+      }
+    },
+    "extendWindow": {
+      "label": "Extend the window",
+      "hint": "Becomes a modification: new fair value math"
+    },
+    "acceleration": {
+      "label": "Acceleration",
+      "hint": "Single or double trigger",
+      "options": {
+        "none": "None",
+        "single": "Single trigger",
+        "double": "Double trigger"
+      },
+      "short": {
+        "none": "None",
+        "single": "Single",
+        "double": "Double"
+      }
+    },
+    "accelerationWindow": {
+      "label": "Acceleration window",
+      "hint": "After a change in control, {min} to {max} months",
+      "unit": "months"
+    },
+    "terminationDate": {
+      "label": "Last day"
+    },
+    "terminationReason": {
+      "label": "Reason",
+      "options": {
+        "withoutCause": "Without cause",
+        "voluntary": "Voluntary",
+        "forCause": "For cause",
+        "retirement": "Retirement"
+      }
+    },
+    "closingDate": {
+      "label": "Closing date"
+    },
+    "dealPrice": {
+      "label": "Deal price"
+    },
+    "dealTreatment": {
+      "label": "Treatment",
+      "hint": "Only Assumed is modeled",
+      "options": {
+        "assumed": "Assumed",
+        "cashOut": "Cash-out · not modeled",
+        "cancelled": "Cancel · not modeled"
+      },
+      "short": {
+        "assumed": "Assumed",
+        "cashOut": "Cash-out",
+        "cancelled": "Cancel"
+      }
     }
   },
   "editor": {
@@ -889,7 +965,13 @@
         }
       },
       "wi": {
-        "name": "What-if and plan terms"
+        "name": "What-if and plan terms",
+        "description": "Events to try, and the plan rules they follow.",
+        "sections": {
+          "events": "Events",
+          "display": "Display",
+          "planTerms": "Plan terms"
+        }
       }
     },
     "more": {
