@@ -218,7 +218,11 @@
         "cliff",
         "unit",
         "nextCode",
-        "grantTiming"
+        "grantTiming",
+        "names",
+        "lenses",
+        "transaction",
+        "form"
       ]
     }
   },
@@ -1072,6 +1076,266 @@
     "toggle": {
       "on": "On",
       "off": "Off"
+    },
+    "lensNames": {
+      "timeline": "Timeline",
+      "tax": "Tax",
+      "filings": "Filings",
+      "accounting": "Accounting",
+      "whatIf": "What-if"
+    },
+    "impact": {
+      "label": "Impact preview",
+      "empty": "No changes yet. Edit any field to see what it would move.",
+      "waiting": "The impact preview waits until every field is valid.",
+      "fixFirst": {
+        "one": "Fix the error to see the impact.",
+        "other": "Fix the errors to see the impact."
+      },
+      "arrow": "→",
+      "none": "None",
+      "notModeled": "Not modeled",
+      "noChange": "No change",
+      "more": "+ {count} more: {names}",
+      "list": "{names} and {label}",
+      "hideDetails": "Hide details",
+      "showDetails": "Show details",
+      "counts": {
+        "values": {
+          "one": "{count} value changes",
+          "other": "{count} values change"
+        },
+        "dates": {
+          "one": "{count} date moves",
+          "other": "{count} dates move"
+        },
+        "conflictsCleared": {
+          "one": "{count} conflict clears",
+          "other": "{count} conflicts clear"
+        },
+        "conflictsNew": {
+          "one": "{count} new conflict",
+          "other": "{count} new conflicts"
+        },
+        "warningsCleared": {
+          "one": "{count} warning clears",
+          "other": "{count} warnings clear"
+        },
+        "warningsNew": {
+          "one": "{count} new warning",
+          "other": "{count} new warnings"
+        },
+        "nothing": "No values change"
+      },
+      "unchanged": "{lenses} unchanged",
+      "withholdingStays": {
+        "participant": "Withholding stays {withheld}: the company sets it",
+        "admin": "Withholding stays {withheld}"
+      },
+      "cardNotes": {
+        "withholdingUnchanged": "Withholding unchanged",
+        "expenseUnchanged": "Expense unchanged"
+      },
+      "findingChange": {
+        "cleared": "Cleared",
+        "new": "New"
+      },
+      "prefix": {
+        "due": "due"
+      },
+      "unit": {
+        "shares": "shares"
+      },
+      "transactions": {
+        "grant": "grant",
+        "exercise": "exercise",
+        "sale": "sale",
+        "exerciseAndSale": "exercise and sale",
+        "conversion": "conversion"
+      },
+      "values": {
+        "form144": {
+          "required": "Required",
+          "belowThreshold": "Not required",
+          "notAffiliate": "Not required, not an affiliate"
+        },
+        "excessTo": {
+          "incomeTaxExpense": "income tax expense",
+          "equity": "equity (IAS 12)"
+        }
+      },
+      "metrics": {
+        "expiration": {
+          "label": "Options expire",
+          "short": "expiration"
+        },
+        "firstVest": {
+          "label": "First vest",
+          "short": "first vest"
+        },
+        "firstVestShares": {
+          "label": "Options in the first vest",
+          "short": "first vest"
+        },
+        "fullyVested": {
+          "label": "Fully vested",
+          "short": "fully vested"
+        },
+        "ordinaryIncome": {
+          "label": "Ordinary income",
+          "short": "ordinary income"
+        },
+        "withheld": {
+          "label": "Withheld at exercise",
+          "short": "withholding"
+        },
+        "longTermGain": {
+          "label": "Long-term gain",
+          "short": "gain"
+        },
+        "shortTermGain": {
+          "label": "Short-term gain",
+          "short": "gain"
+        },
+        "net": {
+          "label": {
+            "participant": "Net to you",
+            "admin": "Net to the participant"
+          },
+          "short": "net"
+        },
+        "extraAtFiling": {
+          "label": "Extra federal tax at filing",
+          "short": "extra at filing"
+        },
+        "cashNeeded": {
+          "label": "Cash needed",
+          "short": "cash needed"
+        },
+        "employerFica": {
+          "label": "Employer FICA",
+          "short": "employer FICA"
+        },
+        "stateTax": {
+          "label": "State tax, not modeled",
+          "short": "state tax"
+        },
+        "form4": {
+          "label": "Form 4 for the {transaction}",
+          "short": "Form 4 for the {transaction}"
+        },
+        "form144": {
+          "label": "Form 144",
+          "short": "Form 144"
+        },
+        "firstPlanSale": {
+          "label": "First sale under the 10b5-1 plan",
+          "short": "first plan sale"
+        },
+        "incomeForm": {
+          "label": "{form} furnished",
+          "short": "{form}"
+        },
+        "form1099B": {
+          "label": "1099-B furnished",
+          "short": "1099-B"
+        },
+        "expenseYear": {
+          "label": "{year} expense",
+          "short": "{year} expense"
+        },
+        "fairValue": {
+          "label": "Fair value per option",
+          "short": "fair value"
+        },
+        "totalCost": {
+          "label": "Total cost",
+          "short": "total cost"
+        },
+        "reversal": {
+          "label": "Reversal on termination",
+          "short": "reversal"
+        },
+        "excessTaxBenefit": {
+          "label": "Excess tax benefit",
+          "short": "excess tax benefit"
+        },
+        "shortfall": {
+          "label": "Tax shortfall",
+          "short": "shortfall"
+        },
+        "excessTo": {
+          "label": "Excess tax benefit goes to",
+          "short": "where the excess goes"
+        },
+        "exerciseCash": {
+          "label": "Exercise entry, cash",
+          "short": "exercise entry"
+        },
+        "dtaWriteOff": {
+          "label": "Deferred tax write-off",
+          "short": "write-off"
+        },
+        "kept": {
+          "label": "Options kept",
+          "short": "kept"
+        },
+        "forfeited": {
+          "label": "Forfeited",
+          "short": "forfeited"
+        },
+        "accelerated": {
+          "label": "Accelerated",
+          "short": "accelerated"
+        },
+        "windowCloses": {
+          "label": "Last day to exercise",
+          "short": "last day"
+        }
+      }
+    },
+    "findings": {
+      "saleInBlackout": {
+        "name": "Blackout conflict",
+        "note": "Falls in the blackout, {blackoutStart} – {blackoutEnd}",
+        "cleared": "Clears the blackout conflict"
+      },
+      "coolingOff": {
+        "name": "Cooling-off conflict",
+        "note": "Falls in the 10b5-1 cooling-off, through {coolingOffEnds}",
+        "cleared": "Clears the cooling-off conflict"
+      },
+      "exerciseAfterWindow": {
+        "name": "Exercise after the window",
+        "note": "After the window closes on {windowClose}",
+        "cleared": "Clears the exercise-after-window conflict"
+      },
+      "exerciseMoreThanVested": {
+        "name": "More than the events leave",
+        "note": {
+          "one": "Only {count} is yours to exercise then",
+          "other": "Only {count} are yours to exercise then"
+        },
+        "cleared": "Clears the more-than-kept conflict"
+      },
+      "unexercisedWillLapse": {
+        "name": "Options lapse",
+        "note": {
+          "one": "{count} vested option lapses after {windowClose}",
+          "other": "{count} vested options lapse after {windowClose}"
+        },
+        "cleared": "Clears the lapse warning"
+      },
+      "discountedOption": {
+        "name": "Section 409A warning",
+        "note": "Below the {fmvGrant} FMV at grant",
+        "cleared": "Clears the Section 409A warning"
+      },
+      "yearNotLoaded": {
+        "name": "Year not modeled",
+        "note": "The {year} rules aren't loaded",
+        "cleared": "Clears the year warning"
+      }
     }
   },
   "lensSettings": {
