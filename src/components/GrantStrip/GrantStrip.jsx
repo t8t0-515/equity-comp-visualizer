@@ -10,7 +10,7 @@ import { accountingPill, fixPills, stripParts, whatIfPill } from './phrases.js';
  * currentState and current: the state as it is now and its results, which
  * name the fields that need a fix.
  */
-export function GrantStrip({ view, lenses, shown, currentState, current, onEdit, onFixField }) {
+export function GrantStrip({ view, lenses, shown, currentState, current, onEdit, onFixField, onOpenField = () => {} }) {
   const { t } = forView(view);
   const parts = shown ? stripParts(shown.state, shown.results, view) : [];
   const basis = shown ? accountingPill(shown.results, view, lenses) : null;
@@ -23,20 +23,36 @@ export function GrantStrip({ view, lenses, shown, currentState, current, onEdit,
         <p className="grant-strip-line">
           <span className="label">{t('grantStrip.label')}</span>
           {parts.map((part) => (
-            <span key={part.id} className={`strip-part${part.changed ? ' changed' : ''}${part.cancelled ? ' cancelled' : ''}`}>
+            <button
+              key={part.id}
+              type="button"
+              className={`strip-part${part.changed ? ' changed' : ''}${part.cancelled ? ' cancelled' : ''}`}
+              aria-describedby="strip-part-hint"
+              onClick={() => onOpenField(part.field)}
+            >
               {part.text}
-            </span>
+            </button>
           ))}
+          <span id="strip-part-hint" className="sr-only">
+            {t('grantStrip.partHint')}
+          </span>
         </p>
         {(basis || whatIf || fixes.length > 0) && (
           <div className="strip-pills">
             {whatIf && (
-              <span className="pill whatIf">
+              <button type="button" className="pill whatIf" aria-describedby="strip-part-hint" onClick={() => onOpenField('events')}>
                 <span className="lens-diamond" aria-hidden="true" />
                 {whatIf}
-              </span>
+              </button>
             )}
-            {basis && (
+            {/* The basis is company policy: a link for the administrator, plain text for the participant. */}
+            {basis && view === 'admin' && (
+              <button type="button" className="pill accounting" aria-describedby="strip-part-hint" onClick={() => onOpenField('settings.accounting.standard')}>
+                <span className="lens-dot accounting" aria-hidden="true" />
+                {basis}
+              </button>
+            )}
+            {basis && view !== 'admin' && (
               <span className="pill accounting">
                 <span className="lens-dot accounting" aria-hidden="true" />
                 {basis}

@@ -2,13 +2,14 @@
 // lenses take their color, with their name, and the one in focus gets a dark
 // ring. With three open, a fourth button goes dashed and its tooltip says how
 // to get it (CLAUDE.md 7.8.5). A lens with conflicts shows a red count, open
-// or closed (7.5.4). The "changed" dot on closed lenses comes with the design pass.
+// or closed (7.5.4). After the Settings editor applies a change, a closed lens
+// whose band it moved gets a dot (Settings editor screen 4).
 
 import { forView } from '../../lib/text.js';
 import { canOpenLens, LENSES } from '../../state/ui.js';
 
 /** The words on one lens button and its accessible name. */
-export function lensButton(lens, ui, eventCount, view = 'participant', conflicts = 0) {
+export function lensButton(lens, ui, eventCount, view = 'participant', conflicts = 0, changed = false) {
   const { t, tf } = forView(view);
   const name = t(`lenses.${lens}.name`);
   const open = ui.lenses.includes(lens);
@@ -25,7 +26,8 @@ export function lensButton(lens, ui, eventCount, view = 'participant', conflicts
     blocked,
     label,
     // The ring and the color carry no words, so the name says it (CLAUDE.md section 3).
-    ariaLabel: conflictText ? `${named}, ${conflictText}` : named,
+    ariaLabel: [named, conflictText, changed && !open ? t('lensBar.changedDot') : null].filter(Boolean).join(', '),
+    changed: changed && !open,
     conflicts: conflictText,
     tooltip: blocked ? t('lensBar.limitTooltip', { lens: name }) : null,
   };
@@ -39,7 +41,7 @@ export function lensCount(ui, view = 'participant') {
   return tf('lensBar.openCount', { open });
 }
 
-export function LensBar({ view, ui, eventCount, conflicts = {}, onToggle }) {
+export function LensBar({ view, ui, eventCount, conflicts = {}, changed = [], onToggle }) {
   const { t } = forView(view);
   return (
     <section className="card lens-bar" aria-label={t('sections.lensBar')}>
@@ -48,7 +50,7 @@ export function LensBar({ view, ui, eventCount, conflicts = {}, onToggle }) {
       </span>
       <div className="lens-buttons" role="group" aria-label={t('lensBar.label')}>
         {LENSES.map((lens) => {
-          const b = lensButton(lens, ui, eventCount, view, conflicts[lens] ?? 0);
+          const b = lensButton(lens, ui, eventCount, view, conflicts[lens] ?? 0, changed.includes(lens));
           const className = `lens-button ${lens}${b.inFocus ? ' in-focus' : ''}${b.tooltip ? ' has-tip' : ''}`;
           return (
             <button
@@ -62,6 +64,7 @@ export function LensBar({ view, ui, eventCount, conflicts = {}, onToggle }) {
               onClick={() => (b.blocked ? null : onToggle(lens))}
             >
               {b.label}
+              {b.changed && <span className="lens-changed-dot" aria-hidden="true" title={t('lensBar.changedDot')} />}
               {b.conflicts && (
                 <span className="lens-conflicts" aria-hidden="true">
                   {b.conflicts}
@@ -80,6 +83,12 @@ export function LensBar({ view, ui, eventCount, conflicts = {}, onToggle }) {
       <span className="count" aria-live="polite">
         {lensCount(ui, view)}
       </span>
+      {changed.some((lens) => !ui.lenses.includes(lens)) && (
+        <span className="changed-legend" aria-hidden="true">
+          <span className="lens-changed-dot" />
+          {t('lensBar.changedLegend')}
+        </span>
+      )}
     </section>
   );
 }

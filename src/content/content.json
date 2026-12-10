@@ -440,7 +440,8 @@
     "whatIfPillCount": {
       "one": "What-if: {count} event",
       "other": "What-if: {count} events"
-    }
+    },
+    "partHint": "Opens its setting in the editor"
   },
   "scenarioTab": {
     "tab": "Scenario",
@@ -1444,15 +1445,20 @@
       "discard": "Discard"
     },
     "applied": {
-      "lead": "Applied:",
-      "text": {
-        "one": "{count} change. The screen now shows the new scenario.",
-        "other": "{count} changes. The screen now shows the new scenario."
+      "lead": {
+        "one": "Applied {count} change:",
+        "other": "Applied {count} changes:"
+      },
+      "item": "{label} {names}",
+      "events": {
+        "one": "{count} what-if event changed",
+        "other": "{count} what-if events changed"
       },
       "undo": "Undo",
       "editAgain": "Edit again",
       "updated": "Updated",
-      "dismiss": "Close"
+      "dismiss": "Close",
+      "region": "Applied changes"
     },
     "vestingSummary": {
       "cliff": "{cliffShares} vest on {cliffDate}, then {label} a {unit}. Fully vested {fullyVestedDate}.",
@@ -1581,7 +1587,8 @@
       "one": "{count} conflict",
       "other": "{count} conflicts"
     },
-    "changedDot": "Something in this band changed. Open it to see what."
+    "changedDot": "Something in this band changed. Open it to see what.",
+    "changedLegend": "band changed"
   },
   "banner": {
     "labels": {

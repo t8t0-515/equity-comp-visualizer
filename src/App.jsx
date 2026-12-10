@@ -3,7 +3,7 @@
 // Details. Every change goes through the one state object and reruns the
 // whole pipeline (CLAUDE.md section 4).
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { compute } from './engine/compute.js';
 import { applyChanges } from './state/changes.js';
 import { groupById } from './fields/groups.js';
@@ -26,6 +26,9 @@ import { SettingsPanel } from './components/SettingsPanel/SettingsPanel.jsx';
 import { Timeline } from './components/Timeline/Timeline.jsx';
 import { chipSelection } from './components/Timeline/taxBand.js';
 import { ADD_EVENT } from './components/SettingsPanel/EventCards.jsx';
+import { SettingsEditor } from './components/SettingsEditor/SettingsEditor.jsx';
+import { AppliedNote } from './components/SettingsEditor/AppliedNote.jsx';
+import { appliedNote } from './components/SettingsEditor/impact.js';
 
 const FIRST_FIELD = 'grant.date';
 
@@ -77,6 +80,12 @@ export default function App() {
   // Scenario with no lens open (open question 36, settled).
   const [tab, setTab] = useState('lens');
   const [focusField, setFocusField] = useState(null);
+  // The Settings editor, while open: the group and field it opened at. Which
+  // group is open and what's typed in it are the dialog's own (section 4).
+  const [editor, setEditor] = useState(null);
+  // The green note after Apply, and the bands the change moved (screen 4).
+  const [applied, setApplied] = useState(null);
+  const opener = useRef(null);
   const view = state.ui.view;
   const { t } = forView(view);
 
@@ -137,6 +146,8 @@ export default function App() {
 
   useEffect(() => {
     const onKeyDown = (event) => {
+      // The Settings editor takes its own keys: Escape cancels it, and Undo waits.
+      if (document.querySelector('dialog.settings-editor[open]')) return;
       // Escape empties Details (sheet 24A), unless a field is being typed in.
       if (event.key === 'Escape' && !isTextField(document.activeElement)) {
         actions.select(null);
@@ -203,6 +214,38 @@ export default function App() {
 
   const getLink = () => shareUrl(state, window.location);
 
+  // The editor opens at a setting: its group, with the field focused (screen 1).
+  const openEditor = (path) => {
+    opener.current = document.activeElement;
+    const entry = fieldAt(path);
+    const group = path === 'events' || path?.startsWith('events.') ? 'wi' : entry?.group ?? 'grant';
+    const field = path === 'events' ? (state.events.length ? 'events.0.date' : ADD_EVENT) : path;
+    setEditor({ group, field });
+  };
+  // Focus goes back to whatever opened the editor (design doc, page 3).
+  const closeEditor = () => {
+    setEditor(null);
+    const back = opener.current;
+    if (back && document.contains(back)) setTimeout(() => back.focus(), 0);
+  };
+  const onApplyDraft = (changes) => {
+    const after = applyChanges(state, changes);
+    setApplied({ ...appliedNote({ before: state, after, beforeResults: results, afterResults: compute(after), view }), firstPath: Object.keys(changes)[0] });
+    actions.change(changes);
+    closeEditor();
+  };
+  // The note stays until the next change to the scenario.
+  const appliedFor = useRef(null);
+  useEffect(() => {
+    if (!applied) {
+      appliedFor.current = null;
+      return;
+    }
+    if (appliedFor.current === null) appliedFor.current = results;
+    else if (appliedFor.current !== results) setApplied(null);
+  }, [applied, results]);
+  const updated = applied ? applied.lenses : [];
+
   return (
     <>
       <Header
@@ -235,10 +278,23 @@ export default function App() {
             shown={shown}
             currentState={state}
             current={results}
-            onEdit={() => goToField(FIRST_FIELD)}
+            onEdit={() => openEditor(FIRST_FIELD)}
             onFixField={goToField}
+            onOpenField={openEditor}
           />
-          <LensBar view={view} ui={state.ui} eventCount={state.events.length} conflicts={conflicts} onToggle={onToggleLens} />
+          <LensBar view={view} ui={state.ui} eventCount={state.events.length} conflicts={conflicts} changed={updated} onToggle={onToggleLens} />
+          {applied && (
+            <AppliedNote
+              view={view}
+              note={applied}
+              onUndo={() => {
+                actions.undo();
+                setApplied(null);
+              }}
+              onEditAgain={() => openEditor(applied.firstPath)}
+              onDismiss={() => setApplied(null)}
+            />
+          )}
           {shown && (
             <ConflictBanner view={view} state={shown.state} results={shown.results} fixed={fixed} onButton={onBannerButton} onUndo={onUndoFix} />
           )}
@@ -247,6 +303,7 @@ export default function App() {
             shown={shown}
             dimmed={needsFix}
             ui={state.ui}
+            updated={updated}
             onSelect={actions.select}
             onFocusLens={actions.focusLens}
             onPlanExercise={() => goToField('plan.exercise.enabled')}
@@ -259,6 +316,17 @@ export default function App() {
       <footer className="footer">
         <p>{t('app.disclaimer')}</p>
       </footer>
+      {editor && (
+        <SettingsEditor
+          view={view}
+          state={state}
+          base={shown ?? { state, results }}
+          start={editor}
+          onApply={onApplyDraft}
+          onClose={closeEditor}
+          onSetView={actions.setView}
+        />
+      )}
     </>
   );
 }

@@ -125,8 +125,9 @@ function Segment({ id, entry, value, view, state, labelId, describedBy, onChange
  * panel's Field and the Settings editor's row both draw it, so a field edits
  * the same way in each.
  */
-export function FieldControl({ entry, view, state, results, onChange, id, labelId, describedBy, invalid = false }) {
-  const editable = isEditable(entry, view);
+export function FieldControl({ entry, view, state, results, onChange, id, labelId, describedBy, invalid = false, readOnly = false }) {
+  // readOnly: a setting shown away from its home, as the corporate rate in Accounting.
+  const editable = isEditable(entry, view) && !readOnly;
   if (READ_ONLY_CONTROLS.includes(entry.control)) {
     return (
       <div className="read-only locked" id={id} tabIndex={-1} aria-labelledby={labelId} aria-describedby={describedBy}>
@@ -180,7 +181,7 @@ export function FieldControl({ entry, view, state, results, onChange, id, labelI
   return <TextInput id={id} entry={entry} value={value} placeholder={placeholder} invalid={invalid} describedBy={describedBy} onChange={onChange} />;
 }
 
-export function Field({ entry, view, state, results, onChange, lastValidNote = false }) {
+export function Field({ entry, view, state, results, onChange, lastValidNote = false, scope = null }) {
   const label = fieldLabel(entry, view, state);
   const lock = fieldLock(entry, state, view);
   // A fixed or derived row in the side panel is its label and value alone,
@@ -189,7 +190,7 @@ export function Field({ entry, view, state, results, onChange, lastValidNote = f
   const hint = fixed ? null : lock ? lock.reason : fieldHint(entry, state, results, view);
   const errors = fieldErrors(entry, results, view);
   const editable = isEditable(entry, view);
-  const id = fieldId(entry.path);
+  const id = fieldId(entry.path, scope);
   const labelId = `${id}-label`;
   const invalid = errors.length > 0;
   const hintId = hint && !invalid ? `${id}-hint` : null;

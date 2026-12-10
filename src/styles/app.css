@@ -2072,3 +2072,713 @@ button.band-note[aria-pressed='true'] {
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* ── Settings editor (Settings editor screens 1 to 7) ────────────────── */
+
+.button.primary {
+  border-color: var(--ink-900);
+  background: var(--ink-900);
+  color: var(--white);
+}
+
+.button.primary:hover {
+  background: var(--ink-700);
+}
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--ink-300);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  font-size: 18px;
+  line-height: 1;
+}
+
+.icon-button:hover {
+  background: var(--ink-100);
+}
+
+/* Each part of the grant strip is a link into the editor (screen 1). */
+button.strip-part {
+  padding: 0 2px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+button.strip-part:hover {
+  border-color: var(--ink-300);
+  background: var(--ink-100);
+}
+
+button.strip-part.changed {
+  padding: 0 6px;
+  border: 1.5px solid var(--ink-900);
+}
+
+button.pill:hover {
+  filter: brightness(0.97);
+}
+
+.settings-editor {
+  width: min(1180px, calc(100vw - 48px));
+  max-width: none;
+  height: min(860px, calc(100vh - 48px));
+  max-height: none;
+  padding: 0;
+  border: 1px solid var(--ink-300);
+  border-radius: var(--radius-lg);
+  background: var(--white);
+  color: var(--ink-900);
+  box-shadow: 0 24px 64px rgba(24, 24, 27, 0.28);
+}
+
+.settings-editor[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.settings-editor::backdrop {
+  background: rgba(24, 24, 27, 0.45);
+}
+
+/* Below about 1,100px the editor goes full screen (CLAUDE.md section 3). */
+@media (max-width: 1100px) {
+  .settings-editor {
+    width: 100vw;
+    height: 100vh;
+    border-radius: 0;
+  }
+}
+
+.editor-head {
+  display: flex;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--ink-200);
+}
+
+.editor-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.editor-title h2 {
+  margin: 0;
+  font-size: 19px;
+}
+
+.editor-title p {
+  margin: 2px 0 0;
+  font-size: 13px;
+}
+
+.muted {
+  color: var(--ink-600);
+}
+
+.editor-chips {
+  display: flex;
+  gap: 6px;
+}
+
+.chip {
+  padding: 2px 10px;
+  border: 1px solid var(--ink-300);
+  border-radius: var(--pill);
+  background: var(--ink-100);
+  color: var(--ink-700);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.chip.changed {
+  border-color: var(--fixed-border);
+  background: var(--fixed-fill);
+  color: var(--fixed-text);
+}
+
+.chip.error {
+  border-color: var(--conflict-border);
+  background: var(--conflict-fill);
+  color: var(--conflict-text);
+}
+
+.editor-search .input {
+  width: 200px;
+}
+
+.editor-only-changed,
+.editor-chips,
+.editor-head .icon-button {
+  flex: none;
+}
+
+.editor-only-changed {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ink-700);
+}
+
+.editor-body {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 240px 1fr;
+  min-height: 0;
+}
+
+.editor-groups {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 12px 8px;
+  border-right: 1px solid var(--ink-200);
+  background: var(--ink-100);
+  overflow-y: auto;
+}
+
+.editor-groups ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.group-item {
+  position: relative;
+  display: grid;
+  width: 100%;
+  padding: 8px 36px 8px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  text-align: left;
+}
+
+.group-item:hover {
+  background: var(--white);
+}
+
+.group-item.current {
+  border-color: var(--ink-200);
+  border-left: 3px solid var(--ink-900);
+  background: var(--white);
+}
+
+.group-item.dimmed {
+  opacity: 0.55;
+}
+
+.group-name {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.group-summary {
+  overflow: hidden;
+  color: var(--ink-600);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.group-view-only {
+  color: var(--ink-600);
+  font-size: 11px;
+}
+
+.group-view-only::before {
+  content: '🔒 ';
+}
+
+.group-item .badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: var(--pill);
+  background: var(--ink-900);
+  color: var(--white);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.group-item .badge.error {
+  background: var(--conflict-red);
+}
+
+.group-item .badge.match {
+  border: 1.5px solid var(--tax-line);
+  background: var(--white);
+  color: var(--tax-text);
+}
+
+.editor-keys {
+  margin: 12px 8px 0;
+  color: var(--ink-600);
+  font-size: 12px;
+  line-height: 1.9;
+}
+
+kbd {
+  padding: 1px 5px;
+  border: 1px solid var(--ink-300);
+  border-radius: 4px;
+  background: var(--white);
+  font: inherit;
+  font-size: 11px;
+}
+
+.editor-main {
+  padding: 18px 24px 24px;
+  overflow-y: auto;
+}
+
+.editor-main > h3 {
+  margin: 0;
+  font-size: 19px;
+}
+
+.editor-main > p {
+  margin: 4px 0 12px;
+  font-size: 13px;
+}
+
+.editor-block {
+  margin-top: 14px;
+}
+
+.block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--ink-200);
+}
+
+.block-head h4 {
+  margin: 0;
+  color: var(--ink-700);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.block-head h4 .note {
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.editor-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) minmax(200px, 1.1fr) minmax(170px, 1fr);
+  gap: 16px;
+  padding: 10px 10px 10px 12px;
+  border-bottom: 1px solid var(--ink-100);
+  border-left: 3px solid transparent;
+}
+
+.editor-row.changed {
+  border-left-color: var(--fixed-text);
+  background: var(--fixed-fill);
+}
+
+.editor-row.invalid {
+  border-left-color: var(--conflict-red);
+  background: var(--conflict-fill);
+}
+
+.editor-row-label {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+}
+
+.editor-row-label .field-hint {
+  margin: 0;
+}
+
+.control-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.control-line > .input-wrap,
+.control-line > select,
+.control-line > .segment,
+.control-line > .read-only {
+  flex: 1;
+  margin: 0;
+}
+
+.switch-text {
+  font-size: 14px;
+}
+
+.lock-reason {
+  margin: 6px 0 0;
+  color: var(--ink-600);
+  font-size: 12px;
+}
+
+.lock-reason::before {
+  content: '🔒 ';
+}
+
+.row-error {
+  margin-top: 6px;
+}
+
+.row-error .field-error {
+  margin: 0 0 6px;
+}
+
+.row-note {
+  margin: 6px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.row-note.open {
+  color: var(--conflict-red);
+}
+
+.row-note.open::before {
+  content: '⚠ ';
+}
+
+.row-note.open.warning {
+  color: var(--warning-text);
+}
+
+.row-note.cleared {
+  color: var(--fixed-text);
+}
+
+.row-note.cleared::before {
+  content: '✓ ';
+}
+
+.editor-row-meta {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--ink-700);
+}
+
+.meta-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.meta-line .reset {
+  padding: 1px 8px;
+  font-size: 12px;
+}
+
+.lens-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.lens-tag {
+  padding: 0 7px;
+  border: 1px solid var(--ink-300);
+  border-radius: var(--pill);
+  background: var(--ink-100);
+  color: var(--ink-700);
+  font-size: 11px;
+  font-weight: 500;
+  justify-self: start;
+}
+
+.lens-tag.tax {
+  border-color: var(--tax-line);
+  background: var(--tax-fill);
+  color: var(--tax-text);
+}
+
+.lens-tag.filings {
+  border-color: var(--filings-line);
+  background: var(--filings-fill);
+  color: var(--filings-text);
+}
+
+.lens-tag.accounting {
+  border-color: var(--accounting-line);
+  background: var(--accounting-fill);
+  color: var(--accounting-text);
+}
+
+.lens-tag.whatIf {
+  border-color: var(--whatif-line);
+  background: var(--whatif-fill);
+  color: var(--whatif-text);
+}
+
+.lens-tag.every {
+  border-color: var(--ink-900);
+  background: var(--white);
+  color: var(--ink-900);
+}
+
+.vesting-summary {
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  border: 1px solid var(--ink-200);
+  border-radius: var(--radius-sm);
+  background: var(--ink-100);
+  font-size: 13px;
+}
+
+.editor-block.events .event-card {
+  margin-top: 10px;
+}
+
+.glossary-row {
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border: 1px solid var(--ink-200);
+  border-radius: var(--radius-sm);
+  background: var(--ink-100);
+  font-size: 13px;
+}
+
+mark {
+  padding: 0 2px;
+  border-radius: 3px;
+  background: #fef08a;
+  color: inherit;
+}
+
+.editor-foot {
+  padding: 14px 20px;
+  border-top: 1px solid var(--ink-200);
+  background: var(--ink-100);
+}
+
+.editor-foot-row {
+  display: flex;
+  align-items: center;
+  gap: 12px 16px;
+}
+
+.editor-foot-row .impact-waiting,
+.editor-foot-row > .impact-line {
+  flex: 1;
+  min-width: 0;
+}
+
+.impact-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 6px;
+  margin: 0;
+  font-size: 13px;
+}
+
+.impact-line .link-button {
+  margin-left: 10px;
+}
+
+.impact-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+  max-height: 220px;
+  margin-bottom: 10px;
+  overflow-y: auto;
+}
+
+.impact-card {
+  padding: 10px 12px;
+  border: 1px solid var(--ink-200);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  font-size: 13px;
+}
+
+.impact-card-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 12px;
+}
+
+.impact-card h4 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.impact-card dl {
+  margin: 0;
+}
+
+.impact-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 0;
+}
+
+.impact-row dt,
+.impact-row dd {
+  margin: 0;
+}
+
+.impact-row dd {
+  text-align: right;
+}
+
+.impact-row.finding.cleared dd {
+  color: var(--fixed-text);
+}
+
+.impact-row.finding.new dd {
+  color: var(--conflict-red);
+}
+
+.impact-waiting {
+  padding: 10px 14px;
+  border: 1.5px dashed var(--ink-300);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  font-size: 13px;
+}
+
+.impact-waiting p {
+  margin: 0 0 4px;
+}
+
+.editor-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.editor-confirm {
+  position: absolute;
+  right: 20px;
+  bottom: 76px;
+  z-index: 5;
+  width: 340px;
+  padding: 16px;
+  border: 1px solid var(--ink-300);
+  border-radius: var(--radius);
+  background: var(--white);
+  box-shadow: 0 12px 32px rgba(24, 24, 27, 0.22);
+}
+
+.editor-confirm h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+
+.editor-confirm p {
+  margin: 0 0 12px;
+  font-size: 13px;
+}
+
+/* After Apply (screen 4): the green note, Updated bands and dots on closed lenses. */
+.applied-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 12px 16px;
+  border-color: var(--fixed-border);
+  background: var(--fixed-fill);
+  color: var(--fixed-text);
+}
+
+.applied-note p {
+  flex: 1;
+  min-width: 240px;
+  margin: 0;
+}
+
+.applied-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.lens-changed-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--fixed-text);
+  vertical-align: middle;
+}
+
+.updated-tag {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 0 6px;
+  border-radius: var(--radius-sm);
+  background: var(--fixed-text);
+  color: var(--white);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.band-rows.updated > .track,
+.row-label.updated + .track {
+  background: var(--fixed-fill);
+}
+
+.row-label .updated-tag {
+  display: table;
+}
+
+.changed-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink-600);
+  font-size: 13px;
+}
+
+.changed-legend .lens-changed-dot {
+  margin-left: 0;
+}
+
+/* Groups sheet 8: an event's fields side by side, its result under them. */
+.settings-editor .event-card {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0 12px;
+}
+
+.settings-editor .event-card > .event-card-head,
+.settings-editor .event-card > p {
+  grid-column: 1 / -1;
+}

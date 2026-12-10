@@ -8,9 +8,13 @@
 // (no sale, no event) reads "None"; one whose lens isn't modeled on that side
 // reads "Not modeled", never a number (CLAUDE.md section 4).
 
+import { fieldAt } from '../../fields/registry.js';
 import { forView, hasKey } from '../../lib/text.js';
 import { date, dateShort, money, money2, shares } from '../../lib/format.js';
+import { getPath } from '../../state/changes.js';
 import { bannerFindings, FINDING_LENS } from '../ConflictBanner/banner.js';
+import { displayValue, fieldLabel } from '../SettingsPanel/fieldText.js';
+import { changeCount, changedSettings } from './draft.js';
 
 export const IMPACT_LENSES = ['timeline', 'tax', 'filings', 'accounting', 'whatIf'];
 
@@ -93,6 +97,8 @@ const METRICS = {
         value: sum(acct.quarters.filter((q) => q.fiscalYear === year).map((q) => q.expense)),
         label: { metric: 'expenseYear', values: { year } },
         expense: true,
+        // A year one side has no quarters in (after a termination) had no expense.
+        missing: 0,
       })),
       { id: 'fairValue', kind: 'money2', value: acct.fairValue.perOption },
       { id: 'totalCost', kind: 'money', value: acct.fairValue.total, expense: true },
@@ -137,8 +143,8 @@ function form4Change(from, to) {
 
 function metricChange(from, to) {
   if (from && to && from.kind === 'form4') return form4Change(from.value, to.value);
-  const value = (m) => (m === NOT_MODELED ? NOT_MODELED : m ? m.value : null);
-  const [a, b] = [value(from), value(to)];
+  const value = (m, other) => (m === NOT_MODELED ? NOT_MODELED : m ? m.value : other && other !== NOT_MODELED && 'missing' in other ? other.missing : null);
+  const [a, b] = [value(from, to), value(to, from)];
   if (a === b) return null;
   const kind = (to && to !== NOT_MODELED ? to : from).kind;
   if (kind !== 'form4') return { kind, from: a, to: b };
@@ -337,4 +343,39 @@ export function fieldNotes({ state, results, draftResults, view }) {
     add(findingField(f), { id: f.id, level: f.level, kind: 'cleared', text: t(`editor.findings.${f.id}.cleared`) });
   }
   return notes;
+}
+
+/**
+ * The green note after Apply (screen 4): how many changes, each setting
+ * old → new, and what the draft cleared. before and after are the states
+ * either side of Apply; their results name the cleared findings.
+ */
+export function appliedNote({ before, after, beforeResults, afterResults, view }) {
+  const { t, tf } = forView(view);
+  const paths = changedSettings(before, after);
+  const items = paths.map((path) => {
+    const entry = fieldAt(path);
+    const show = (state) => displayValue(entry, getPath(state, path), view, state, null);
+    return tf('editor.applied.item', { label: fieldLabel(entry, view, after), names: `${show(before)} ${t('editor.impact.arrow')} ${show(after)}` });
+  });
+  const events = changeCount(before, after) - paths.length;
+  if (events > 0) items.push(tf('editor.applied.events', { count: events }));
+  const cleared = findingChanges(beforeResults, afterResults, before.ui.dismissed)
+    .filter((f) => f.change === 'cleared')
+    .map((f) => t(`editor.findings.${f.finding.id}.cleared`));
+  return { lead: tf('editor.applied.lead', { count: paths.length + events }), items, cleared, lenses: changedLenses(before, after, beforeResults, afterResults, view) };
+}
+
+// The spine's own events: a move to any of them updates the Events row.
+const SPINE_PATHS = ['plan.exercise.enabled', 'plan.exercise.date', 'plan.exercise.shares', 'plan.sale.enabled', 'plan.sale.date', 'events'];
+
+/**
+ * The lenses whose bands the change moved: "Updated" on open bands, a dot on
+ * closed ones (screen 4). 'timeline' stands for the Events row.
+ */
+export function changedLenses(before, after, beforeResults, afterResults, view) {
+  const result = impact({ state: before, results: beforeResults, draft: after, draftResults: afterResults, changes: 1, view });
+  const lenses = result.status === 'ok' ? result.cards.map((c) => c.lens) : [];
+  const spine = SPINE_PATHS.some((path) => JSON.stringify(getPath(before, path)) !== JSON.stringify(getPath(after, path)));
+  return spine && !lenses.includes('timeline') ? ['timeline', ...lenses] : lenses;
 }

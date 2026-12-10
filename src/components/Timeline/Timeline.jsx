@@ -67,7 +67,7 @@ export const whatIfChipFor = (type, view) => {
   return typeof id === 'string' ? id : (id?.[view === 'admin' ? 'admin' : 'participant'] ?? null);
 };
 
-export function Timeline({ view, shown, dimmed, ui, onSelect = noop, onFocusLens = noop, onPlanExercise = noop, onWhatIfMark = noop, onAddEvent = noop }) {
+export function Timeline({ view, shown, dimmed, ui, updated = [], onSelect = noop, onFocusLens = noop, onPlanExercise = noop, onWhatIfMark = noop, onAddEvent = noop }) {
   const { t } = forView(view);
   const [trackRef, width] = useTrackWidth();
   const model = shown ? timelineModel(shown.state, shown.results, view, ui?.lenses ?? []) : null;
@@ -109,8 +109,9 @@ export function Timeline({ view, shown, dimmed, ui, onSelect = noop, onFocusLens
 
         {model && (
           <>
-            <div className="row-label">
+            <div className={`row-label${updated.includes('timeline') ? ' updated' : ''}`}>
               {t('timeline.rows.events')}
+              {updated.includes('timeline') && <span className="updated-tag">{t('editor.applied.updated')}</span>}
               {model.whatIf.length > 0 && <span className="row-sub">{t('timeline.rows.whatIfBelow')}</span>}
             </div>
             <div className="track events-row" style={{ height: spineTop + 22 + whatIfHeight }}>
@@ -174,8 +175,8 @@ export function Timeline({ view, shown, dimmed, ui, onSelect = noop, onFocusLens
             </div>
 
             {LENSES.filter((lens) => ui?.lenses.includes(lens) && BANDS[lens]).map((lens) => (
-              <div key={lens} className="band-rows" role="group" aria-label={t(`lenses.${lens}.name`)}>
-                <BandLabel view={view} lens={lens} inFocus={ui.focus === lens} onFocusLens={onFocusLens} />
+              <div key={lens} className={`band-rows${updated.includes(lens) ? ' updated' : ''}`} role="group" aria-label={t(`lenses.${lens}.name`)}>
+                <BandLabel view={view} lens={lens} inFocus={ui.focus === lens} onFocusLens={onFocusLens} updated={updated.includes(lens)} />
                 <Band
                   view={view}
                   lens={lens}

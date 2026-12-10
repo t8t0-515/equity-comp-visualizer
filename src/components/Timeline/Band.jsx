@@ -60,7 +60,7 @@ export function layoutBand(band, at, width) {
   return { chips, spans, prompt, height: Math.max(chipRows * CHIP_ROW + spanRowCount * SPAN_ROW, CHIP_ROW) + 4 };
 }
 
-export function BandLabel({ view, lens, inFocus, onFocusLens }) {
+export function BandLabel({ view, lens, inFocus, onFocusLens, updated = false }) {
   const { t } = forView(view);
   return (
     <div className="row-label band-label">
@@ -70,6 +70,8 @@ export function BandLabel({ view, lens, inFocus, onFocusLens }) {
           {t(lens === 'whatIf' ? 'lenses.whatIf.short' : `lenses.${lens}.name`)}
         </span>
         <span className="band-side">{t(`lenses.${lens}.band`)}</span>
+        {/* After the Settings editor applies a change that moved this band (screen 4). */}
+        {updated && <span className="updated-tag">{t('editor.applied.updated')}</span>}
       </button>
     </div>
   );

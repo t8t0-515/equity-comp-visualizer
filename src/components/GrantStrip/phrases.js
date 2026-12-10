@@ -104,8 +104,22 @@ export function stripParts(state, results, view = 'participant') {
   parts.push({ id: 'holder', text: holderPhrase(state, words), changed: differs(state, HOLDER) });
   // What a what-if cancels stays on the line, dimmed (walkthrough page 11).
   const cancelled = cancelledItems(state, results);
-  return parts.map((part) => (cancelled.has(part.id) ? { ...part, cancelled: true } : part));
+  // Each part is a link to its setting in the Settings editor (screen 1).
+  const field = (part) => (part.id === 'exercise' && !ex.enabled ? 'plan.exercise.enabled' : part.id === 'sale' && !sale.enabled ? 'plan.sale.enabled' : PART_FIELD[part.id]);
+  return parts.map((part) => ({ ...part, field: field(part), ...(cancelled.has(part.id) ? { cancelled: true } : {}) }));
 }
+
+/** The setting each part of the strip opens in the Settings editor. */
+export const PART_FIELD = {
+  grant: 'grant.options',
+  fmvAtGrant: 'grant.fmvAtGrant',
+  term: 'grant.termYears',
+  granted: 'grant.date',
+  vesting: 'vesting.schedule',
+  exercise: 'plan.exercise.date',
+  sale: 'plan.sale.date',
+  holder: 'holder.type',
+};
 
 /**
  * The purple what-if pill (sheet 19, walkthrough pages 11 and 15): the one

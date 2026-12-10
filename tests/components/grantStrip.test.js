@@ -28,7 +28,7 @@ describe('grant strip phrases (How It Works sheet 19)', () => {
 
   it('says what is absent for a rank-and-file employee, and outlines it (19B)', () => {
     const parts = strip({ 'settings.filings.section16': false, 'settings.filings.affiliate': false });
-    expect(parts.at(-1)).toEqual({ id: 'holder', text: 'Employee, not an insider · public', changed: true });
+    expect(parts.at(-1)).toEqual({ id: 'holder', text: 'Employee, not an insider · public', changed: true, field: 'holder.type' });
   });
 
   it('merges exercise and sale into one phrase for a same-day sale (19C)', () => {
@@ -40,7 +40,7 @@ describe('grant strip phrases (How It Works sheet 19)', () => {
 
   it('says "No sale planned" when the shares are kept (19D)', () => {
     const parts = strip({ 'plan.sale.enabled': false });
-    expect(parts.find((p) => p.id === 'sale')).toEqual({ id: 'sale', text: 'No sale planned', changed: true });
+    expect(parts.find((p) => p.id === 'sale')).toEqual({ id: 'sale', text: 'No sale planned', changed: true, field: 'plan.sale.enabled' });
   });
 
   it('says "No exercise planned" and drops the sale when there is no exercise (sheet 22G)', () => {

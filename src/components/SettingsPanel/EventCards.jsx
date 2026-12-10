@@ -13,13 +13,13 @@ import { Field, fieldId } from './Field.jsx';
 /** The Add event button's place, for links that open the menu (the band's "+ More events"). */
 export const ADD_EVENT = 'add-event';
 
-function AddEvent({ view, state, onChange }) {
+function AddEvent({ view, state, onChange, scope }) {
   const { t } = forView(view);
   const [open, setOpen] = useState(false);
   const options = addEventOptions(view);
   return (
     <div className="add-event">
-      <button type="button" id={fieldId(ADD_EVENT)} className="button" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <button type="button" id={fieldId(ADD_EVENT, scope)} className="button" aria-expanded={open} onClick={() => setOpen(!open)}>
         {t('lensSettings.whatIf.addEvent')}
       </button>
       {open && (
@@ -48,7 +48,8 @@ function AddEvent({ view, state, onChange }) {
   );
 }
 
-export function EventCards({ view, state, results, onChange }) {
+/** scope keeps the editor's ids apart from the side panel's (Field.jsx). */
+export function EventCards({ view, state, results, onChange, scope = null }) {
   const { t } = forView(view);
   const cards = eventCards(state, results, view);
   return (
@@ -66,7 +67,7 @@ export function EventCards({ view, state, results, onChange }) {
             </button>
           </div>
           {card.entries.map((entry) => (
-            <Field key={entry.path} entry={entry} view={view} state={state} results={results} onChange={onChange} />
+            <Field key={entry.path} entry={entry} view={view} state={state} results={results} onChange={onChange} scope={scope} />
           ))}
           {card.window && (
             <div className="field">
@@ -78,7 +79,7 @@ export function EventCards({ view, state, results, onChange }) {
           {card.result && <p className="field-hint event-result">{card.result}</p>}
         </section>
       ))}
-      <AddEvent view={view} state={state} onChange={onChange} />
+      <AddEvent view={view} state={state} onChange={onChange} scope={scope} />
       {cards.length > 0 && <p className="panel-note">{t('events.applyOrder')}</p>}
     </>
   );
