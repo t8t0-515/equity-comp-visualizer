@@ -367,7 +367,7 @@ These are the judgment calls. Each one is decided here so the engine, the tests 
    - The cliff vests floor(options × cliff months ÷ length) unless a percent is typed.
    - The last vest brings the total to the grant.
 3. **Termination:** vests dated on or before the last day count. Everything later is forfeited.
-4. **Change in control, double trigger:** a qualifying termination within the window, counted with `addMonths` from closing, accelerates every unvested option on the termination date.
+4. **Change in control, double trigger:** a qualifying termination within the window, counted with `addMonths` from closing, accelerates every unvested option on the termination date. Only a termination without cause qualifies (settled Dec 10, 2026; open question 28).
 
 ### 7.4 Tax
 
@@ -483,6 +483,18 @@ These are the judgment calls. Each one is decided here so the engine, the tests 
    - All three are settings.
 3. Extending a window is a modification (ASC 718-20-35-3). The window can't run past the original expiration.
 4. Assumed options are shown in the original share terms.
+5. **What a what-if does to the plan** (settled Dec 10, 2026; open question 18):
+   - Stage 2 checks the plan against the baseline vesting schedule only. Anything a what-if causes is a stage-7 finding, never an input error.
+   - An exercise after the window closes is the conflict `exerciseAfterWindow`.
+   - An exercise after the last day, inside the window, for more options than the termination keeps is the conflict `exerciseMoreThanKept`. With nothing kept, an exercise after the last day is the conflict `nothingKept`.
+   - Kept options still unexercised when the window closes are the warning `unexercisedWillLapse`.
+6. **Their fixes** (settled Dec 10, 2026; open question 19):
+   - "Exercise {shares} by {date}" writes the window's last day and the kept count: Dec 30, 2027 and 1,666 by default. Section 8's exercise on Dec 1, 2027 stays a scenario of its own (7.9).
+   - `exerciseMoreThanKept` sets the exercise to the kept count, and `nothingKept` removes the exercise.
+   - A fix that lowers the exercise lowers the reader's own count of shares sold with it (7.11.1).
+   - `unexercisedWillLapse` plans the exercise on the window's last day when none is planned. Version 1 has one exercise, so with one planned, "Add an exercise" shows dimmed with "Next". "Let them lapse" dismisses the warning (7.11.2).
+   - In the Administrator view the exercise is the holder's choice: the window conflict and warning offer "Add to the notice", and the conflict also "Extend the window", both dimmed with "Next".
+   - A fix that would exercise more options than the baseline schedule has vested on its date offers no button (open question 56).
 
 ### 7.8 Display
 
@@ -549,6 +561,8 @@ Three figures differ by $1. The wireframes still show the old values, and the an
 | IFRS 2 expense for 2026, 5% forfeiture estimate | $9,461 | $9,460 | Settings editor screen 6 |
 
 With $40, the deferred tax account closes to exactly zero: $1,632 booked, then $40 reversed and $1,592 written off. With $41 it would be off by $1.
+
+One date differs too. The walkthrough's "Exercise 1,666 by Dec 30" moves the exercise to Dec 1, 2027 (page 12). Under 7.7.6 it writes Dec 30, 2027, the window's last day.
 
 One severity also differs. The rules doc lists "withholding below the estimated tax" as a warning, but the screens show it only in Details, as the withholding gap. Treat it as a notice, so the default screen has no amber banner.
 

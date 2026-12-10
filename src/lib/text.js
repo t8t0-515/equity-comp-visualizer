@@ -74,7 +74,11 @@ export const placeholdersIn = (node) => [...new Set([...JSON.stringify(node ?? '
  * the text at key uses. A value the text needs and the map lacks still fails.
  */
 export function tfUsing(key, rawValues = {}, view = 'participant') {
-  const used = placeholdersIn(lookup(key)).filter((name) => rawValues[name] !== undefined && rawValues[name] !== null);
+  const node = lookup(key);
+  // A plural picks its form by {count}, even when its words don't show it.
+  const plural = isPlural(node) || (isVoice(node) && (isPlural(node.participant) || isPlural(node.admin)));
+  const names = plural ? [...new Set([...placeholdersIn(node), 'count'])] : placeholdersIn(node);
+  const used = names.filter((name) => rawValues[name] !== undefined && rawValues[name] !== null);
   return tf(key, Object.fromEntries(used.map((name) => [name, rawValues[name]])), view);
 }
 

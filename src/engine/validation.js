@@ -1,7 +1,7 @@
 // Pipeline stage 2: input errors (CLAUDE.md section 4, section 6 limits).
 // Ids are keys in content.json → scenarioTab.errors. Checks run against the
-// baseline schedule only; anything a what-if causes is a stage-7 conflict
-// (open question 18, recommended reading).
+// baseline schedule only; anything a what-if causes is a stage-7 finding
+// (CLAUDE.md 7.7.5).
 
 import { isIsoDate } from '../lib/dates.js';
 import { heldOnSaleDate, sellsAllHeld, separateSale } from './limits.js';

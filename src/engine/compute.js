@@ -32,13 +32,13 @@ import {
 import { matchedTradeRule } from '../rules/filingRules.js';
 import { addCalendarMonths } from '../lib/dates.js';
 import { checkInvariants } from './invariants.js';
-import { separateSale, sharesSold } from './limits.js';
+import { sellsAllHeld, separateSale, sharesSold } from './limits.js';
 import { applyLocks } from './locks.js';
 import { rulesForYear, yearOf } from './reference.js';
 import { cashAndNet, exerciseTax, filingEstimate, formDueDate, saleTax, stateTaxLine } from './tax.js';
 import { validateFields, validatePlan } from './validation.js';
 import { grantFairValue } from './valuation.js';
-import { expirationDate, vestingSchedule } from './vesting.js';
+import { expirationDate, vestedOn, vestingSchedule } from './vesting.js';
 import { applyEvents } from './whatIf.js';
 
 const notModeled = (id, items, values = {}, cite = 'Scope of version 1 (CLAUDE.md section 2)') => ({
@@ -149,6 +149,8 @@ export function compute(state) {
       r: results,
       blackoutOn: (date) => blackoutOn(filings.blackouts, date),
       blackoutAppliesOn: filings.blackoutAppliesOn,
+      baselineVestedOn: (date) => vestedOn(schedule, date),
+      sellsAllHeld: sellsAllHeld(working),
     }),
   );
   delete filings.blackoutAppliesOn; // results stay plain data

@@ -15,6 +15,8 @@ export const FINDING_LENS = {
   saleInBlackout: 'filings',
   coolingOff: 'filings',
   exerciseAfterWindow: 'whatIf',
+  exerciseMoreThanKept: 'whatIf',
+  nothingKept: 'whatIf',
   unexercisedWillLapse: 'whatIf',
 };
 
@@ -64,15 +66,26 @@ function messageKey(finding, state, view) {
   return `${base}.${view === 'admin' ? 'admin' : 'participant'}`;
 }
 
-// The buttons a finding offers, in order. Fixes whose rule isn't settled
-// (open question 19) offer none.
+// The buttons a finding offers, in order. In the admin voice, an exercise
+// after the window is the holder's choice: the administrator adds it to the
+// window notice or extends the window, both outside the model (Participant vs
+// Admin screen 8). Version 1 has one exercise, so with one planned, "Add an
+// exercise" is Next (CLAUDE.md 7.7.6).
+const ADMIN_NOTICE = ['exerciseAfterWindow', 'unexercisedWillLapse'];
+
 function buttons(finding, state, view) {
   const list = [];
-  if (finding.fix) list.push({ id: finding.fix.label, kind: 'change', change: finding.fix.change });
+  const admin = view === 'admin';
+  if (finding.fix && !(admin && ADMIN_NOTICE.includes(finding.id))) list.push({ id: finding.fix.label, kind: 'change', change: finding.fix.change });
   if (view !== 'admin' && finding.id === 'saleInBlackout') list.push({ id: 'tryPlan', kind: 'open', field: 'settings.filings.tenb51.enabled' });
   if (view !== 'admin' && finding.id === 'coolingOff') list.push({ id: 'adoptEarlier', kind: 'open', field: 'settings.filings.tenb51.adoptionDate' });
   if (finding.level === 'warning' && finding.id === 'discountedOption') list.push({ id: 'keep', kind: 'dismiss', key: dismissKey(finding) });
-  if (view === 'admin' && ['exerciseAfterWindow', 'unexercisedWillLapse'].includes(finding.id)) list.push({ id: 'addToNotice', kind: 'next' });
+  if (!admin && finding.id === 'unexercisedWillLapse') {
+    if (!finding.fix && state.plan.exercise.enabled) list.push({ id: 'addExercise', kind: 'next' });
+    list.push({ id: 'letLapse', kind: 'dismiss', key: dismissKey(finding) });
+  }
+  if (admin && ADMIN_NOTICE.includes(finding.id)) list.push({ id: 'addToNotice', kind: 'next' });
+  if (admin && finding.id === 'exerciseAfterWindow') list.push({ id: 'extend', kind: 'next' });
   return list;
 }
 
@@ -111,6 +124,16 @@ export function fixedMessage(finding, button, after, view = 'participant') {
     const form144 = after.status === 'ok' && after.filings.items.some((i) => i.id === 'form144');
     const key = finding.id === 'coolingOff' ? 'coolingOffSaleMoved' : form144 ? 'saleMoved' : 'saleMovedNoForm144';
     text = tf(`banner.fixed.${key}`, { newDate: change['plan.sale.date'] });
+  } else if (finding.id === 'nothingKept') {
+    text = t('banner.fixed.exerciseRemoved');
+  } else if ('plan.exercise.enabled' in change) {
+    text = tf('banner.fixed.exercisePlanned', { shares: change['plan.exercise.shares'], newDate: change['plan.exercise.date'] });
+  } else if ('plan.exercise.date' in change) {
+    const selling = after.status === 'ok' && after.tx.sale;
+    const key = selling ? 'exerciseMoved' : 'exerciseMovedNoSale';
+    text = tf(`banner.fixed.${key}`, { newDate: change['plan.exercise.date'], shares: change['plan.exercise.shares'] });
+  } else if ('plan.exercise.shares' in change) {
+    text = tf('banner.fixed.exerciseShares', { shares: change['plan.exercise.shares'] });
   } else if ('grant.strike' in change) {
     text = tf('banner.fixed.priceSet', { price: change['grant.strike'] });
   } else {

@@ -9,7 +9,7 @@ const BUILT = new Set(['termination', 'changeInControl']);
 const TYPE_ORDER = { changeInControl: 0, termination: 1 }; // same date: change in control first (7.7.1)
 
 // Reasons treated as a qualifying termination for a double trigger.
-// Open question 29: confirm only "without cause" qualifies.
+// Only "without cause" qualifies (CLAUDE.md 7.3.4, open question 28).
 const QUALIFYING = new Set(['withoutCause']);
 
 export function sortEvents(events) {

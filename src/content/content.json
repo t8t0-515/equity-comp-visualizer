@@ -98,7 +98,8 @@
         "n",
         "cliffShares",
         "daysElapsed",
-        "daysTotal"
+        "daysTotal",
+        "exercised"
       ]
     },
     "date": {
@@ -1043,7 +1044,8 @@
           },
           "fixes": {
             "moveExercise": "Exercise {shares} by {closeShort}"
-          }
+          },
+          "short": "your exercise on {exerciseDate} comes after the window closes on {windowClose}."
         },
         "admin": {
           "lead": "Plan conflict:",
@@ -1052,6 +1054,40 @@
             "addToNotice": "Add to the notice",
             "extend": "Extend the window",
             "tryLonger": "Try a {window} window"
+          }
+        }
+      },
+      "exerciseMoreThanKept": {
+        "participant": {
+          "lead": "Plan conflict:",
+          "text": "your exercise on {exerciseDate} is for {exercised} options, but you keep only {count} after your last day. Exercise {shares} instead.",
+          "short": "your exercise on {exerciseDate} is for more options than you keep ({count}).",
+          "fixes": {
+            "useKept": "Exercise {shares}"
+          }
+        },
+        "admin": {
+          "lead": "Plan conflict:",
+          "text": "{holderPossessive} planned exercise on {exerciseDate} is for {exercised} options, but only {count} are kept after the last day.",
+          "fixes": {
+            "useKept": "Set to {shares}"
+          }
+        }
+      },
+      "nothingKept": {
+        "participant": {
+          "lead": "Plan conflict:",
+          "text": "every option is forfeited on your last day, {lastDay}, so there is nothing left to exercise on {exerciseDate}.",
+          "short": "every option is forfeited on {lastDay}, so the exercise can't happen.",
+          "fixes": {
+            "removeExercise": "Remove the exercise"
+          }
+        },
+        "admin": {
+          "lead": "Plan conflict:",
+          "text": "all {forfeited} options are forfeited on the last day, {lastDay}, so {holderPossessive} planned exercise on {exerciseDate} can't happen.",
+          "fixes": {
+            "removeExercise": "Remove the exercise"
           }
         }
       },
@@ -1099,7 +1135,16 @@
             "other": "{count} vested options are still unexercised. Exercise them by {windowClose}, or they're cancelled."
           },
           "fixes": {
-            "exercise": "Exercise {shares} by {closeShort}"
+            "exercise": "Exercise {shares} by {closeShort}",
+            "addExercise": "Add an exercise",
+            "letLapse": {
+              "one": "Let it lapse",
+              "other": "Let them lapse"
+            }
+          },
+          "short": {
+            "one": "{count} vested option lapses on {windowClose} unless exercised.",
+            "other": "{count} vested options lapse on {windowClose} unless exercised."
           }
         },
         "admin": {
@@ -1128,7 +1173,11 @@
       "priceSet": "exercise price set to {price}. The Section 409A warning is cleared.",
       "windowExtended": "window extended to {windowClose}. The Accounting band now shows the modification.",
       "saleMovedNoForm144": "sale moved to {newDate}. The blackout conflict is cleared, and the Form 4 due date moved with it.",
-      "coolingOffSaleMoved": "sale moved to {newDate}. The cooling-off conflict is cleared, and the filings moved with it."
+      "coolingOffSaleMoved": "sale moved to {newDate}. The cooling-off conflict is cleared, and the filings moved with it.",
+      "exerciseMovedNoSale": "exercise moved to {newDate} for the {shares} vested options. The plan conflict is cleared, and tax now uses {shares} shares.",
+      "exerciseShares": "exercise set to the {shares} options kept after the last day. The plan conflict is cleared.",
+      "exerciseRemoved": "exercise removed. Every option was forfeited on the last day, so nothing is left to exercise.",
+      "exercisePlanned": "exercise of {shares} planned for {newDate}, the window's last day. The warning is cleared."
     },
     "holderPossessive": {
       "officer": "the officer's",
