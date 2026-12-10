@@ -26,6 +26,27 @@ const chipWidth = (chip) => Math.max(textWidth(chip.title, 12, 600), textWidth(c
 // The prompt's words and its link, 13px, with the space between.
 const promptWidth = (prompt) => textWidth(`${prompt.text} ${prompt.action}`, 13) + 4;
 
+// The gap between a span's bar and words beside it.
+const SPAN_LABEL_GAP = 8;
+
+/**
+ * A span's bar and its words, in pixels. Words go under the bar, centered
+ * (the holding period), or beside it (a what-if window): after the bar when
+ * they fit, else before it, else under it. Either way they stay inside the
+ * track. textLeft is relative to the bar's left edge.
+ */
+export function placeSpan(span, at, width) {
+  const left = Math.min(Math.max(at(span.from), 0), width);
+  const w = Math.max(Math.min(at(span.to), width) - left, 1);
+  const textW = Math.min(textWidth(span.text, 12, 600), width);
+  const under = centeredLeft(left + w / 2, textW, width) - left;
+  if (span.label === 'beside') {
+    if (left + w + SPAN_LABEL_GAP + textW <= width) return { ...span, left, w, textW, textLeft: w + SPAN_LABEL_GAP, labelAt: 'beside' };
+    if (left - SPAN_LABEL_GAP - textW >= 0) return { ...span, left, w, textW, textLeft: -SPAN_LABEL_GAP - textW, labelAt: 'beside' };
+  }
+  return { ...span, left, w, textW, textLeft: under, labelAt: 'below' };
+}
+
 /**
  * Where each chip, span and the prompt go, in pixels. Chips are centered on
  * their dates and kept inside the track; the time-held bracket runs from one
@@ -53,8 +74,9 @@ export function layoutBand(band, at, width) {
   const chipRows = items.length ? Math.max(...rows) + 1 : 0;
   if (prompt) prompt.top = rows.at(-1) * CHIP_ROW + 12;
 
-  const spanRows = packRows(band.spans.map((s) => ({ left: at(s.from), right: at(s.to) })), GAP);
-  const spans = band.spans.map((s, i) => ({ ...s, left: at(s.from), w: Math.max(at(s.to) - at(s.from), 1), top: chipRows * CHIP_ROW + spanRows[i] * SPAN_ROW }));
+  const placedSpans = band.spans.map((s) => placeSpan(s, at, width));
+  const spanRows = packRows(placedSpans.map((s) => ({ left: Math.min(s.left, s.left + s.textLeft), right: Math.max(s.left + s.w, s.left + s.textLeft + s.textW) })), GAP);
+  const spans = placedSpans.map((s, i) => ({ ...s, top: chipRows * CHIP_ROW + spanRows[i] * SPAN_ROW }));
   const spanRowCount = spans.length ? Math.max(...spanRows) + 1 : 0;
 
   return { chips, spans, prompt, height: Math.max(chipRows * CHIP_ROW + spanRowCount * SPAN_ROW, CHIP_ROW) + 4 };
@@ -171,7 +193,9 @@ function ChipTrack({ lens, layout, selection, pick, onPlanExercise }) {
             aria-pressed={selected}
             onClick={() => pick(span.id)}
           >
-            <span className="band-span-text">{span.text}</span>
+            <span className={`band-span-text ${span.labelAt}`} style={{ left: span.textLeft }}>
+              {span.text}
+            </span>
           </button>
         );
       })}

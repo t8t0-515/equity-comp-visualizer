@@ -64,7 +64,8 @@ function windowSpan(outcome, view) {
         ? tf('timeline.whatIfWindowSpan.participant', { length: windowLength(w.length, view), windowClose: w.closes })
         : tf('timeline.whatIfWindowSpan.none', { windowClose: w.closes });
   const topic = view === 'admin' ? 'extendWindow' : w.length ? 'postTerminationWindow' : 'noWindow';
-  return { id: 'window', from: w.opens, to: w.closes, text, topic, cite: CITES.window };
+  // Its words sit beside the bar, not under it (walkthrough page 11).
+  return { id: 'window', from: w.opens, to: w.closes, text, label: 'beside', topic, cite: CITES.window };
 }
 
 // The deal and what it does, from either side (sheets 14 and 18H).

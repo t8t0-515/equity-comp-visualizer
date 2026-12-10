@@ -1354,11 +1354,10 @@ button {
   background: none;
 }
 
+/* Its left edge comes from the layout (Band.jsx, placeSpan). */
 .band-span-text {
   position: absolute;
   top: 9px;
-  left: 50%;
-  transform: translateX(-50%);
   color: var(--ink-700);
   font-size: 12px;
   white-space: nowrap;
@@ -2052,10 +2051,10 @@ button.band-note[aria-pressed='true'] {
   border-radius: 6px;
   background: var(--whatif-fill);
 }
-.band-span.whatIf .band-span-text {
+.band-span-text.beside {
   top: -5px;
-  left: calc(100% + 8px);
-  transform: none;
+}
+.band-span.whatIf .band-span-text {
   color: var(--whatif-text);
   font-weight: 600;
 }

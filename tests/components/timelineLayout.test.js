@@ -5,7 +5,7 @@
 
 import { describe, expect, it } from 'vitest';
 import answerKey from '../fixtures/answer-key.json';
-import { layoutBand, layoutWindows } from '../../src/components/Timeline/Band.jsx';
+import { layoutBand, layoutWindows, placeSpan } from '../../src/components/Timeline/Band.jsx';
 import { makeScale, timelineModel, toUtc } from '../../src/components/Timeline/model.js';
 import { BANDS, placeWhatIf, spineLabels } from '../../src/components/Timeline/Timeline.jsx';
 import { compute } from '../../src/engine/compute.js';
@@ -87,11 +87,12 @@ describe('timeline layout', () => {
               const where = `${id}, ${view}, ${lens} ${row}, ${width}px`;
               const boxes = [
                 ...laid.chips.map((c) => ({ left: c.left, right: c.left + c.w, top: c.top, bottom: c.top + 40 })),
-                ...laid.spans.map((sp) => ({ left: sp.left, right: sp.left + sp.w, top: sp.top, bottom: sp.top + 24 })),
+                ...laid.spans.map((sp) => ({ left: Math.min(sp.left, sp.left + sp.textLeft), right: Math.max(sp.left + sp.w, sp.left + sp.textLeft + sp.textW), top: sp.top, bottom: sp.top + 24 })),
                 ...(laid.prompt ? [{ left: laid.prompt.left, right: laid.prompt.left + laid.prompt.w, top: laid.prompt.top, bottom: laid.prompt.top + 20 }] : []),
               ];
               expect(overlaps(boxes), where).toBeNull();
               insideTrack(laid.chips.map((c) => ({ ...c, name: c.title })), width, where);
+              insideTrack(laid.spans.map((sp) => ({ left: sp.left + sp.textLeft, w: sp.textW, name: sp.text })), width, where);
               if (laid.prompt) insideTrack([{ ...laid.prompt, name: 'prompt' }], width, where);
               for (const b of boxes) expect(b.bottom, where).toBeLessThanOrEqual(laid.height + 20);
             }
@@ -100,6 +101,16 @@ describe('timeline layout', () => {
         }
       }
     }
+  });
+
+  it("puts a what-if window's words after its bar, or before it when they'd run off the end", () => {
+    const at = (date) => ({ '2028-08-01': 300, '2028-10-30': 330, '2030-01-01': 960, '2030-03-01': 990 })[date];
+    const span = (from, to) => placeSpan({ id: 'window', from, to, text: '90-day exercise window · closes Oct 30, 2028', label: 'beside' }, at, 1000);
+    const mid = span('2028-08-01', '2028-10-30');
+    expect(mid.textLeft).toBe(30 + 8);
+    const end = span('2030-01-01', '2030-03-01');
+    expect(end.left + end.textLeft + end.textW).toBe(960 - 8);
+    expect(end.labelAt).toBe('beside');
   });
 
   it('cuts a trading window that runs past the end of the axis at the end', () => {

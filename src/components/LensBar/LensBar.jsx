@@ -49,7 +49,7 @@ export function LensBar({ view, ui, eventCount, conflicts = {}, changed = [], on
         {t('lensBar.label')}
       </span>
       <div className="lens-buttons" role="group" aria-label={t('lensBar.label')}>
-        {LENSES.map((lens) => {
+        {LENSES.map((lens, i) => {
           const b = lensButton(lens, ui, eventCount, view, conflicts[lens] ?? 0, changed.includes(lens));
           const className = `lens-button ${lens}${b.inFocus ? ' in-focus' : ''}${b.tooltip ? ' has-tip' : ''}`;
           return (
@@ -71,7 +71,8 @@ export function LensBar({ view, ui, eventCount, conflicts = {}, changed = [], on
                 </span>
               )}
               {b.tooltip && (
-                <span className="tip" role="tooltip" id={`lens-tip-${lens}`}>
+                // The right-hand buttons open their tip leftward, so it stays on the page at 1,100px.
+                <span className={`tip${i >= LENSES.length / 2 ? ' align-end' : ''}`} role="tooltip" id={`lens-tip-${lens}`}>
                   {b.tooltip}
                 </span>
               )}
