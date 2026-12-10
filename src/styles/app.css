@@ -1929,3 +1929,127 @@ button.band-note[aria-pressed='true'] {
   color: #52525b;
   cursor: default;
 }
+
+/* What-if on the timeline (How It Works sheet 10, walkthrough pages 11 and 13):
+   diamonds below the spine, the cancelled baseline dashed and struck through,
+   and vesting cut short on the last day. */
+.row-sub {
+  display: block;
+  color: var(--ink-600);
+  font-size: 11px;
+  font-weight: 400;
+}
+.event-label.cancelled .name,
+.event-label.cancelled .date {
+  color: var(--ink-600);
+  text-decoration: line-through;
+}
+.dot.cancelled {
+  border-style: dashed;
+  border-color: var(--ink-600);
+  background: var(--white);
+}
+.what-if-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.what-if-mark {
+  position: absolute;
+  transform: translateX(-5px);
+}
+.what-if-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px 0 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--whatif-text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.what-if-button[aria-pressed='true'] {
+  background: var(--whatif-fill);
+}
+.vesting-row.stopped {
+  height: 58px;
+}
+.vest-bar.cancelled {
+  background: none;
+  border: 1px dashed var(--ink-400);
+}
+.vest-tick.accelerated {
+  width: 3px;
+  margin-left: -1px;
+  background: var(--whatif-line);
+}
+.vest-label {
+  position: absolute;
+  top: 34px;
+  padding: 0 6px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.vest-label.kept {
+  color: var(--ink-900);
+  font-weight: 600;
+}
+.vest-label.forfeited {
+  color: var(--ink-600);
+}
+
+/* The What-if band */
+.band-name.whatIf[aria-pressed='true'] .band-lens {
+  text-decoration-color: var(--whatif-line);
+}
+.chip.whatIf.event {
+  border-color: var(--whatif-line);
+  background: var(--whatif-fill);
+}
+.chip.whatIf.event .chip-title,
+.chip.whatIf.event .chip-sub {
+  color: var(--whatif-text);
+}
+.chip.whatIf.selected {
+  border-color: var(--whatif-line);
+  box-shadow: 0 0 0 1px var(--whatif-line);
+}
+.chip.conflict {
+  border: 2px solid var(--conflict-red);
+  background: #fef2f2;
+}
+.chip.conflict .chip-title,
+.chip.conflict .chip-sub {
+  color: #7f1d1d;
+}
+.band-span.whatIf {
+  height: 10px;
+  border: 2px solid var(--whatif-line);
+  border-radius: 6px;
+  background: var(--whatif-fill);
+}
+.band-span.whatIf .band-span-text {
+  top: -5px;
+  left: calc(100% + 8px);
+  transform: none;
+  color: var(--whatif-text);
+  font-weight: 600;
+}
+.quick-add {
+  padding: 8px 0;
+}
+.band-empty {
+  margin: 0 0 6px;
+  color: var(--ink-700);
+  font-size: 13px;
+}
+.quick-add-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

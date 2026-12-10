@@ -388,7 +388,7 @@ export const BUILT_EVENTS = ['termination', 'changeInControl'];
 export const eventFields = {
   termination: [
     { name: 'date', control: 'date', key: 'fields.lastDay' },
-    { name: 'reason', control: 'segment', options: ['withoutCause', 'voluntary', 'forCause', 'retirement'], key: 'fields.terminationReason' },
+    { name: 'reason', control: 'select', options: ['withoutCause', 'voluntary', 'forCause', 'retirement'], key: 'fields.terminationReason' },
   ],
   changeInControl: [
     { name: 'date', control: 'date', key: 'fields.closingDate' },

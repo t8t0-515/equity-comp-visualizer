@@ -1280,7 +1280,9 @@
       "vestedForfeited": "{vested} vested",
       "forfeitedLastDay": "{forfeited} forfeited on the last day",
       "unvestedForfeited": "{forfeited} unvested options forfeited on the last day",
-      "accelerated": "{accelerated} accelerate on {date} · double trigger met"
+      "accelerated": "{accelerated} accelerate on {date} · double trigger met",
+      "cancelledLastDay": "{forfeited} cancelled on the last day",
+      "acceleratedSingle": "{accelerated} accelerate on {date} · single trigger"
     },
     "holding": {
       "longTerm": "Held {duration} → long-term",
@@ -1326,7 +1328,23 @@
     "projected": {
       "one": "Tax for {firstYear} uses rates projected from {fromYear}.",
       "two": "Tax for {firstYear} and {lastYear} uses rates projected from {fromYear}."
-    }
+    },
+    "windowLength": {
+      "days": {
+        "one": "{count}-day",
+        "other": "{count}-day"
+      },
+      "months": {
+        "one": "{count}-month",
+        "other": "{count}-month"
+      }
+    },
+    "whatIfWindowSpan": {
+      "participant": "{length} exercise window · closes {windowClose}",
+      "admin": "Window closes {windowClose} · notice due now",
+      "none": "No window · options end {windowClose}"
+    },
+    "whatIfMark": "{event} · {date}"
   },
   "chips": {
     "tax": {
@@ -1655,6 +1673,10 @@
         "outsideWindow": {
           "title": "Outside the {window}",
           "sub": "No acceleration · vesting just stops"
+        },
+        "singleTrigger": {
+          "title": "Single trigger at closing",
+          "sub": "All {accelerated} unvested options vest"
         }
       },
       "admin": {
@@ -1678,7 +1700,8 @@
         "accelerate": {
           "title": "Accelerate {accelerated}",
           "sub": "Double trigger met",
-          "subWindow": "Within {window} of closing"
+          "subWindow": "Within {window} of closing",
+          "subSingle": "Single trigger at closing"
         },
         "section280G": {
           "title": "Section 280G check",
@@ -1694,7 +1717,8 @@
           "more": "+ More events"
         },
         "noTasks": "No what-if tasks"
-      }
+      },
+      "windowName": "{months}-month window"
     }
   },
   "bottomPanels": {

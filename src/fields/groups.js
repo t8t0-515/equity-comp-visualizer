@@ -112,6 +112,10 @@ export const groups = [
     key: 'editor.groups.wi',
     lens: 'whatIf',
     events: true,
+    // The forfeiture policy decides what a termination reverses; it's set
+    // in Accounting (walkthrough page 13).
+    borrows: ['settings.accounting.forfeitures'],
+    borrowsLast: true,
     sections: [
       { id: 'display', fields: ['settings.whatIf.showBaseline'] },
       {

@@ -9,7 +9,10 @@ import { latestRules } from '../../engine/reference.js';
 import { forView } from '../../lib/text.js';
 import { addEvent, removeEvent } from '../../state/events.js';
 import { addEventOptions, eventCards } from './eventCards.js';
-import { Field } from './Field.jsx';
+import { Field, fieldId } from './Field.jsx';
+
+/** The Add event button's place, for links that open the menu (the band's "+ More events"). */
+export const ADD_EVENT = 'add-event';
 
 function AddEvent({ view, state, onChange }) {
   const { t } = forView(view);
@@ -17,7 +20,7 @@ function AddEvent({ view, state, onChange }) {
   const options = addEventOptions(view);
   return (
     <div className="add-event">
-      <button type="button" className="button" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <button type="button" id={fieldId(ADD_EVENT)} className="button" aria-expanded={open} onClick={() => setOpen(!open)}>
         {t('lensSettings.whatIf.addEvent')}
       </button>
       {open && (

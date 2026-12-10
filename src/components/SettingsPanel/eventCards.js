@@ -5,6 +5,8 @@
 
 import { BUILT_EVENTS, EVENT_TYPES, eventEntry, eventFields, fieldAt } from '../../fields/registry.js';
 import { forView, hasKey } from '../../lib/text.js';
+import { monthsAndDays } from '../../lib/dates.js';
+import { sortEvents } from '../../engine/whatIf.js';
 import { displayValue } from './fieldText.js';
 
 // The plan's window for a termination's reason (CLAUDE.md 7.7.2).
@@ -34,9 +36,24 @@ function terminationLines(event, state, results, view) {
     window = tf('lensSettings.whatIf.windowFromPlan', { windowClose: outcome.window.closes });
   }
   if (!applied) return { window, result: null };
+  const cross = crossEventLine(event, outcome, view);
+  if (cross) return { window, result: cross };
   let result = tf('lensSettings.whatIf.result.termination', { keptShares: outcome.kept, forfeited: outcome.forfeited, windowClose: outcome.window.closes });
   if (outcome.affiliateUntil) result += ` · ${tf('lensSettings.whatIf.result.affiliate', { lookbackEnds: outcome.affiliateUntil })}`;
   return { window, result };
+}
+
+// A termination after a change in control says what the deal changes
+// (How It Works sheet 18H): inside the protection window it's the second
+// trigger; past it, vesting just stops.
+function crossEventLine(event, outcome, view) {
+  const { tf } = forView(view);
+  const cic = outcome.changeInControl;
+  if (!cic || cic.acceleration !== 'double' || event.date < cic.closing) return null;
+  const window = tf('fields.duration.months', { count: monthsAndDays(cic.closing, cic.protectionEnds).months });
+  if (outcome.acceleratedOn === event.date) return tf('lensSettings.whatIf.crossEvent.insideWindow', { window, shares: outcome.accelerated });
+  if (event.date > cic.protectionEnds) return tf('lensSettings.whatIf.crossEvent.outsideWindow', { months: monthsAndDays(cic.closing, event.date).months });
+  return null;
 }
 
 function changeInControlResult(event, results, view) {
@@ -55,14 +72,17 @@ function changeInControlResult(event, results, view) {
 }
 
 /**
- * One card per event, in the order added:
+ * One card per event, in date order:
  * [{ index, id, type, title, entries, window, result, notModeled }].
  * entries are registry entries for this event's fields, so the side panel
  * and the Settings editor draw them the same way.
  */
 export function eventCards(state, results, view = 'participant') {
   const { t } = forView(view);
-  return state.events.map((event, index) => {
+  // Cards stack in date order (sheet 18H); index keeps each field's path.
+  const order = sortEvents(state.events);
+  return order.map((event) => {
+    const index = state.events.indexOf(event);
     const templates = eventFields[event.type] ?? [];
     const card = {
       index,

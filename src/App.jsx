@@ -10,6 +10,7 @@ import { groupById } from './fields/groups.js';
 import { fieldAt, withLinks } from './fields/registry.js';
 import { forView } from './lib/text.js';
 import { canOpenLens, LENSES } from './state/ui.js';
+import { addEvent } from './state/events.js';
 import { decodeHash, shareUrl, useUrlSync } from './state/urlSync.js';
 import { canReset, changedSinceLink, useAppState } from './state/useAppState.js';
 import { bannerMessage, conflictCount, dismissedFindings, dismissKey, fixedMessage } from './components/ConflictBanner/banner.js';
@@ -23,6 +24,8 @@ import { BottomPanel, bottomPanel } from './components/panels/BottomPanel.jsx';
 import { fieldId } from './components/SettingsPanel/Field.jsx';
 import { SettingsPanel } from './components/SettingsPanel/SettingsPanel.jsx';
 import { Timeline } from './components/Timeline/Timeline.jsx';
+import { chipSelection } from './components/Timeline/taxBand.js';
+import { ADD_EVENT } from './components/SettingsPanel/EventCards.jsx';
 
 const FIRST_FIELD = 'grant.date';
 
@@ -167,6 +170,28 @@ export default function App() {
       actions.change({ 'ui.dismissed': [...state.ui.dismissed, button.key] });
     }
   };
+  // A what-if diamond opens its event's chip in Details, opening the What-if
+  // lens when there's room for it (sheet 10).
+  const onWhatIfMark = (chip) => {
+    if (!state.ui.lenses.includes('whatIf')) {
+      if (!canOpenLens(state.ui, 'whatIf')) return;
+      onToggleLens('whatIf');
+    } else actions.focusLens('whatIf');
+    actions.select(chipSelection('whatIf', chip));
+  };
+  // The band's quick-add buttons: one adds an event, "More events" opens the
+  // What-if settings at the Add event menu.
+  const onAddEvent = (type) => {
+    if (type !== 'more') {
+      actions.change(addEvent(state, type));
+      return;
+    }
+    if (state.ui.lenses.includes('whatIf')) actions.focusLens('whatIf');
+    else onToggleLens('whatIf');
+    setTab('lens');
+    setFocusField(ADD_EVENT);
+  };
+
   const onUndoFix = () => {
     actions.undo();
     setFixed(null);
@@ -225,6 +250,8 @@ export default function App() {
             onSelect={actions.select}
             onFocusLens={actions.focusLens}
             onPlanExercise={() => goToField('plan.exercise.enabled')}
+            onWhatIfMark={onWhatIfMark}
+            onAddEvent={onAddEvent}
           />
           <BottomRow view={view} shown={shown} ui={state.ui} dimmed={needsFix} actions={actions} />
         </main>

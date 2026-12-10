@@ -12,16 +12,19 @@ import { Band, BandLabel } from './Band.jsx';
 import { makeScale, stackLabels, timelineModel, toUtc } from './model.js';
 import { accountingBand } from './accountingBand.js';
 import { filingsBand } from './filingsBand.js';
-import { taxBand } from './taxBand.js';
+import { chipSelection, taxBand } from './taxBand.js';
+import { whatIfBand } from './whatIfBand.js';
 
-// The band each lens draws. What-if joins with its milestone (6).
-export const BANDS = { tax: taxBand, filings: filingsBand, accounting: accountingBand };
+// The band each lens draws.
+export const BANDS = { tax: taxBand, filings: filingsBand, accounting: accountingBand, whatIf: whatIfBand };
 
 // A width to lay out with before the track is measured (and on the server).
 const FALLBACK_WIDTH = 880;
 // Roughly the width of one character of a 12px label, for the overlap check.
 const CHAR_WIDTH = 6.8;
 const LABEL_ROW = 34;
+// Room under the spine for the what-if diamonds (sheet 10).
+const WHAT_IF_ROW = 26;
 
 function useTrackWidth() {
   const ref = useRef(null);
@@ -54,7 +57,14 @@ function placeLabels(marks, width) {
 
 const noop = () => {};
 
-export function Timeline({ view, shown, dimmed, ui, onSelect = noop, onFocusLens = noop, onPlanExercise = noop }) {
+// The chip a what-if diamond opens in Details: the event's own chip.
+const WHAT_IF_CHIP = { termination: 'termination', changeInControl: { participant: 'assumed', admin: 'assumedDeal' } };
+export const whatIfChipFor = (type, view) => {
+  const id = WHAT_IF_CHIP[type];
+  return typeof id === 'string' ? id : (id?.[view === 'admin' ? 'admin' : 'participant'] ?? null);
+};
+
+export function Timeline({ view, shown, dimmed, ui, onSelect = noop, onFocusLens = noop, onPlanExercise = noop, onWhatIfMark = noop, onAddEvent = noop }) {
   const { t } = forView(view);
   const [trackRef, width] = useTrackWidth();
   const model = shown ? timelineModel(shown.state, shown.results, view, ui?.lenses ?? []) : null;
@@ -92,14 +102,17 @@ export function Timeline({ view, shown, dimmed, ui, onSelect = noop, onFocusLens
 
         {model && (
           <>
-            <div className="row-label">{t('timeline.rows.events')}</div>
-            <div className="track events-row" style={{ height: spineTop + 22 }}>
+            <div className="row-label">
+              {t('timeline.rows.events')}
+              {model.whatIf.length > 0 && <span className="row-sub">{t('timeline.rows.whatIfBelow')}</span>}
+            </div>
+            <div className="track events-row" style={{ height: spineTop + 22 + (model.whatIf.length ? WHAT_IF_ROW : 0) }}>
               <div className="spine" style={{ top: spineTop - 1 }} aria-hidden="true" />
               <ol className="event-list">
                 {labels.map((mark) => (
                   <li
                     key={mark.id}
-                    className={`event-label${mark.past ? ' past' : ''}${mark.conflict ? ' conflict' : ''}`}
+                    className={`event-label${mark.past ? ' past' : ''}${mark.conflict ? ' conflict' : ''}${mark.cancelled ? ' cancelled' : ''}`}
                     style={{ left: mark.center - mark.w / 2, width: mark.w, top: (rowsUsed - 1 - mark.row) * LABEL_ROW + 4 }}
                   >
                     <button
@@ -122,18 +135,34 @@ export function Timeline({ view, shown, dimmed, ui, onSelect = noop, onFocusLens
                 .map((mark) => (
                   <span
                     key={mark.id}
-                    className={`dot${mark.kind === 'milestone' ? ' milestone' : ''}${mark.conflict ? ' conflict' : ''}`}
+                    className={`dot${mark.kind === 'milestone' ? ' milestone' : ''}${mark.conflict ? ' conflict' : ''}${mark.cancelled ? ' cancelled' : ''}`}
                     style={{ left: mark.x, top: spineTop }}
                     aria-hidden="true"
                   />
                 ))}
+              {model.whatIf.length > 0 && (
+                <ol className="what-if-list">
+                  {model.whatIf.map((mark) => {
+                    const chip = whatIfChipFor(mark.type, view);
+                    const selected = Boolean(chip) && ui?.selection === chipSelection('whatIf', chip);
+                    return (
+                      <li key={mark.id} className="what-if-mark" style={{ left: at(mark.date), top: spineTop + 14 }}>
+                        <button type="button" className="what-if-button" aria-pressed={selected} onClick={() => chip && onWhatIfMark(chip)}>
+                          <span className="diamond" aria-hidden="true" />
+                          <span className="what-if-name">{mark.name}</span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ol>
+              )}
             </div>
 
             <div className="row-label">
               {t('timeline.rows.vesting')}
               {model.vesting.summary && <span className="sr-only">{model.vesting.summary}</span>}
             </div>
-            <div className="track vesting-row" aria-hidden={model.vesting.status === 'ok' ? 'true' : undefined}>
+            <div className={`track vesting-row${model.vesting.stop ? ' stopped' : ''}`} aria-hidden={model.vesting.status === 'ok' && !model.vesting.stop ? 'true' : undefined}>
               <VestingRow vesting={model.vesting} at={at} selected={ui?.selection === spineSelection('vesting')} onSelect={onSelect} />
             </div>
 
@@ -150,6 +179,7 @@ export function Timeline({ view, shown, dimmed, ui, onSelect = noop, onFocusLens
                   onSelect={onSelect}
                   onFocusLens={onFocusLens}
                   onPlanExercise={onPlanExercise}
+                  onAddEvent={onAddEvent}
                 />
               </div>
             ))}
@@ -175,14 +205,32 @@ function VestingRow({ vesting, at, selected, onSelect }) {
   }
   const start = at(vesting.start);
   const first = at(vesting.firstVest);
-  const last = at(vesting.lastVest);
+  const { stop } = vesting;
+  // A what-if ends the solid bar on the last day; the dashed remainder is
+  // what's forfeited (walkthrough page 11). An acceleration adds a tick.
+  const end = stop ? Math.max(at(stop.date), first) : at(vesting.lastVest);
+  const vests = stop ? vesting.vests.filter((vest) => vest.date <= stop.date) : vesting.vests;
   return (
     <>
-      <span className="vest-bar unvested" style={{ left: start, width: Math.max(first - start, 0) }} />
-      <span className="vest-bar" style={{ left: first, width: Math.max(last - first, 0) }} />
-      {vesting.vests.map((vest) => (
+      <span className="vest-bar unvested" style={{ left: start, width: Math.max(Math.min(first, end) - start, 0) }} />
+      <span className="vest-bar" style={{ left: first, width: Math.max(end - first, 0) }} />
+      {vests.map((vest) => (
         <span key={vest.date} className={`vest-tick${vest.cliff ? ' cliff' : ''}`} style={{ left: at(vest.date) }} />
       ))}
+      {stop && (
+        <>
+          {stop.showBaseline && <span className="vest-bar cancelled" style={{ left: end, width: Math.max(at(stop.baselineEnd) - end, 0) }} />}
+          {stop.accelerated && <span className="vest-tick accelerated" style={{ left: end }} />}
+          <span className="vest-label kept" style={{ right: `calc(100% - ${end}px)` }}>
+            {stop.accelerated ?? stop.kept}
+          </span>
+          {stop.forfeited && (
+            <span className="vest-label forfeited" style={{ left: end }}>
+              {stop.forfeited}
+            </span>
+          )}
+        </>
+      )}
     </>
   );
 }

@@ -133,6 +133,12 @@ export function LensSettings({ view, ui, state, results, eventCount, onChange, o
       ))}
       {last && borrowedList}
       {lens === 'whatIf' && <LookbackRow view={view} />}
+      {/* Sending the notice is an admin task outside the model (CLAUDE.md 7.11.2). */}
+      {lens === 'whatIf' && view === 'admin' && (
+        <button type="button" className="button" aria-disabled="true" title={t('app.nextHelp')}>
+          {t('lensSettings.whatIf.admin.sendNotice')} <span className="badge-next">{t('app.next')}</span>
+        </button>
+      )}
       {lens === 'accounting' && <AccountingSummary summary={accountingSummary(state, results, view)} />}
       {entries.length > 0 && hasKey(note) && <p className="panel-note">{t(note)}</p>}
       {/* Accounting is the administrator's: participants get a way there (sheet 9, "Read-only state"). */}

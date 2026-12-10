@@ -67,7 +67,7 @@ export function BandLabel({ view, lens, inFocus, onFocusLens }) {
       <button type="button" className={`band-name ${lens}`} aria-pressed={inFocus} onClick={() => onFocusLens(lens)}>
         <span className="band-lens">
           <span className={`lens-dot ${lens}`} aria-hidden="true" />
-          {t(`lenses.${lens}.name`)}
+          {t(lens === 'whatIf' ? 'lenses.whatIf.short' : `lenses.${lens}.name`)}
         </span>
         <span className="band-side">{t(`lenses.${lens}.band`)}</span>
       </button>
@@ -297,7 +297,33 @@ function BarsTrack({ view, lens, bars, at, selection, pick }) {
   );
 }
 
-export function Band({ view, lens, band, at, width, selection, onSelect, onFocusLens, onPlanExercise }) {
+// With no events, the What-if band offers quick-add buttons (sheet 10).
+function QuickAdd({ view, band, onAddEvent }) {
+  const { t } = forView(view);
+  return (
+    <div className="track band quick-add">
+      <p className="band-empty">{band.text}</p>
+      <div className="quick-add-buttons">
+        {band.quickAdd.map((q) => (
+          <button
+            key={q.type}
+            type="button"
+            className="button small"
+            aria-disabled={q.next || undefined}
+            title={q.next ? t('app.nextHelp') : undefined}
+            onClick={() => (q.next ? null : onAddEvent(q.type))}
+          >
+            {q.label}
+            {q.next && <span className="badge-next">{t('app.next')}</span>}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function Band({ view, lens, band, at, width, selection, onSelect, onFocusLens, onPlanExercise, onAddEvent = () => {} }) {
+  if (band.quickAdd) return <QuickAdd view={view} band={band} onAddEvent={onAddEvent} />;
   if (band.status === 'modelError') {
     return (
       <div className="track band band-error-row">

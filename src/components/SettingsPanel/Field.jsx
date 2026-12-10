@@ -26,7 +26,8 @@ function TextInput({ entry, value, placeholder, invalid, describedBy, onChange }
   const [draft, setDraft] = useState(null);
   const [visit, setVisit] = useState(0);
   const coalesce = `${entry.path}#${visit}`;
-  const unit = entry.control === 'duration' ? lookup(`fields.duration.unit.${control.unitOf(value)}`) : lookup(`${entry.key}.unit`);
+  // An empty window (for cause: none) has no unit to show.
+  const unit = entry.control === 'duration' ? (value === null ? null : lookup(`fields.duration.unit.${control.unitOf(value)}`)) : lookup(`${entry.key}.unit`);
 
   function commit(text, leaving) {
     const read = control.parse(text);
