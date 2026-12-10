@@ -64,7 +64,8 @@
         "difference",
         "wages",
         "tax",
-        "addlMedicareTax"
+        "addlMedicareTax",
+        "amount"
       ]
     },
     "money2": {
@@ -3661,6 +3662,10 @@
         ],
         "sources": [
           {
+            "label": "Form W-2 (2026), Wage and Tax Statement: box titles",
+            "url": "https://www.irs.gov/pub/irs-pdf/fw2.pdf"
+          },
+          {
             "label": "2026 General Instructions for Forms W-2 and W-3: code V, boxes 3 and 6, and the due date",
             "url": "https://www.irs.gov/pub/irs-pdf/iw2w3.pdf"
           },
@@ -3962,6 +3967,56 @@
           }
         ],
         "checked": "2026-12-10"
+      }
+    },
+    "projected": "Withholding for {year} uses rates projected from {fromYear}.",
+    "exerciseNotModeled": "The tool doesn't model this exercise's withholding, so no amounts are shown here. Details says why.",
+    "exhibits": {
+      "w2": {
+        "heading": "Sample form",
+        "stamp": "Sample, not a filing",
+        "sample": "Sample",
+        "nothing": "Adds nothing",
+        "formName": "Form W-2 Wage and Tax Statement",
+        "formYear": "{year}",
+        "label": "Sample Form W-2 for {year}, filled from this scenario",
+        "edition": "Box titles follow the 2026 Form W-2. Only what the exercise adds is filled in: the rest of the year's wages and withholding aren't modeled, and the state and local boxes aren't shown.",
+        "calloutsHeading": "What the filled boxes show",
+        "boxes": {
+          "1": "Wages, tips, other compensation",
+          "2": "Federal income tax withheld",
+          "3": "Social security wages",
+          "4": "Social security tax withheld",
+          "5": "Medicare wages and tips",
+          "6": "Medicare tax withheld",
+          "a": "Employee's social security number",
+          "b": "Employer identification number (EIN)",
+          "c": "Employer's name, address, and ZIP code",
+          "d": "Control number",
+          "e": "Employee's first name and initial, last name",
+          "f": "Employee's address and ZIP code",
+          "12a": "See instructions for box 12",
+          "code": "Code"
+        },
+        "callouts": {
+          "1": "Box 1 adds the {spread} spread as wages.",
+          "2": "Box 2 adds the {federalWithheld} of federal income tax withheld on it.",
+          "3": "Box 3 adds the spread as Social Security wages, since the year's wages were under the wage base.",
+          "4": "Box 4 adds the {ssTax} of Social Security tax withheld.",
+          "5": "Box 5 adds the spread as Medicare wages. Medicare wages have no wage base.",
+          "6": "Box 6 adds the {medicareTax} of Medicare tax withheld.",
+          "3over": "Box 3 adds nothing: the year's wages had already passed the Social Security wage base.",
+          "4over": "Box 4 adds nothing, since no Social Security tax was withheld on the spread.",
+          "6addl": "Box 6 adds the {medicareTax} of Medicare tax withheld, which includes {addlMedicareTax} of Additional Medicare Tax.",
+          "12a": "Box 12 shows the spread again with code V, income from exercising a nonstatutory stock option, so it can be told apart from salary."
+        },
+        "none": {
+          "noExercise": "No exercise is planned, so there's no W-2 amount to show. Plan one in the Scenario tab to fill the sample.",
+          "nonEmployee": "The holder isn't an employee, so the exercise adds nothing to a W-2. The spread goes on Form 1099-NEC instead.",
+          "notModeled": "The tool doesn't model this exercise's withholding, so the sample isn't filled in. Details says why.",
+          "notShown": "The scenario has an error to fix first, so the sample isn't filled in."
+        },
+        "amount": "{amount}"
       }
     }
   }

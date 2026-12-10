@@ -56,7 +56,7 @@ describe('in this scenario (section 8 figures)', () => {
 
   it('W-2: the boxes and the withholding, furnished by Jan 31, 2029', () => {
     expect(scenario('W-2 Box 12 code V')).toBe(
-      "Your 2028 W-2 adds $30,000 for the exercise on Mar 2, 2028: in boxes 1, 3 and 5, and in box 12 with code V. It's due to you by Jan 31, 2029. Box 2 adds the $6,600 of federal income tax withheld, box 4 the $1,860 of Social Security and box 6 the $435 of Medicare.",
+      "Your 2028 W-2 adds $30,000 for the exercise on Mar 2, 2028: in boxes 1, 3 and 5, and in box 12 with code V. It's due to you by Jan 31, 2029. Box 2 adds the $6,600 of federal income tax withheld, box 4 the $1,860 of Social Security and box 6 the $435 of Medicare. Withholding for 2028 uses rates projected from 2026.",
     );
   });
 
@@ -174,7 +174,7 @@ describe('every article', () => {
         const article = read(term, {}, view);
         const page = renderToStaticMarkup(<ArticleDialog view={view} article={article} onClose={() => {}} onTerm={() => {}} onBack={() => {}} />);
         expect(page, term).not.toMatch(/\[\[|\]\]|\{\w+\}/);
-        expect(page.match(/<li>/g)?.length, term).toBe(article.sources.length);
+        expect(page.slice(page.indexOf('article-sources')).match(/<li>/g)?.length, term).toBe(article.sources.length);
       }
     }
   });

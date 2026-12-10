@@ -1,5 +1,16 @@
 # Changelog
 
+## Milestone 9, part 4: the W-2 exhibit (Dec 10, 2026)
+
+The Form W-2 article now ends with a sample W-2 filled from the scenario (CLAUDE.md 7.12.6). `npm test`: 1,011 passed.
+
+- **The form:** an HTML recreation with the 2026 Form W-2's box titles: identity boxes a to f reading "Sample", and boxes 1 to 6 and 12 (code V) with what the exercise adds. "Sample, not a filing" is on its face. The 2026 Form W-2 is added to the article's sources.
+- **Beside it,** each filled box's words in the form's order, then the notes: rates projected from 2026 when the exercise year has no file, and what the sample leaves out.
+- **Section 8 figures:** $30,000 in boxes 1, 3, 5 and 12; $6,600, $1,860 and $435 withheld. After a termination with an exercise on Dec 1, 2027: $24,990, and $5,498, $1,549 and $362. Past the wage base, boxes 3 and 4 add nothing; with Additional Medicare on, box 6 reads $705 and names the $270.
+- **No form to show:** with no exercise, for a director or consultant, with an input error, or when withholding isn't modeled, the exhibit says why instead.
+- **Articles fixed on the way:** the Spread and W-2 articles said "No exercise is planned" when the exercise's withholding wasn't modeled; they now say it isn't modeled and show no number. The W-2 article's withholding now says when its rates are projected (7.2.13).
+- **Checked in a browser** at 1,280 and 1,100px: the form and its words sit side by side, nothing scrolls sideways, nothing in the form takes focus, and there are no console errors or warnings.
+
 ## Milestone 9, part 3: articles, second batch (Dec 10, 2026)
 
 Three more articles, so eight of the ten are written. `npm test`: 997 passed.

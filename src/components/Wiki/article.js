@@ -7,9 +7,10 @@
 // SCENARIOS picks which paragraphs apply, in order, and the raw values they
 // name. With an input or model error, the part shows no numbers (section 4).
 
-import { yearOf } from '../../engine/reference.js';
 import { forView, lookup } from '../../lib/text.js';
 import { accountingValues } from '../DetailsPanel/accountingValues.js';
+import { exhibitFor } from './exhibits.js';
+import { exerciseValues } from './values.js';
 
 export const ARTICLE_SECTIONS = ['what', 'when', 'scenario', 'simplifies'];
 
@@ -21,27 +22,8 @@ export const hasArticle = (term) => Object.hasOwn(articles(), term);
 /** The terms with an article, in content.json order. */
 export const articleTerms = () => Object.keys(articles());
 
-// The exercise's tax facts, or null when there's no exercise to describe.
-function exerciseValues(state, results) {
-  const { tax, tx } = results;
-  if (!tx?.exercise || tax?.status !== 'ok' || !tax.exercise) return null;
-  const ex = tax.exercise;
-  return {
-    shares: tx.exercise.shares,
-    exerciseDate: tx.exercise.date,
-    fmvExercise: tx.exercise.fmv,
-    strike: state.grant.strike,
-    spread: ex.spread,
-    year: yearOf(tx.exercise.date),
-    exerciseCost: tax.exerciseCost,
-    costBasis: tax.costBasis,
-    federalWithheld: ex.withheld.federal,
-    ssTax: ex.withheld.socialSecurity,
-    // Box 6 includes any Additional Medicare Tax (W-2 instructions).
-    medicareTax: ex.withheld.medicare + ex.withheld.additionalMedicare,
-    w2Date: tax.forms?.income?.by,
-  };
-}
+// A paragraph shared by every article: a full content key, not one of its own.
+const SHARED = 'wiki.';
 
 const isEmployee = (state) => state.holder.type === 'employee';
 
@@ -50,14 +32,18 @@ const SCENARIOS = {
   Spread: (state, results) => {
     const values = exerciseValues(state, results);
     if (!values) return { keys: ['noExercise'], values: {} };
+    if (values.notModeled) return { keys: [`${SHARED}exerciseNotModeled`], values: {} };
     return { keys: [isEmployee(state) ? 'employee' : 'nonEmployee', 'basis'], values };
   },
 
   'W-2 Box 12 code V': (state, results) => {
     const values = exerciseValues(state, results);
     if (!values) return { keys: ['noExercise'], values: {} };
+    if (values.notModeled) return { keys: [`${SHARED}exerciseNotModeled`], values: {} };
     if (!isEmployee(state)) return { keys: ['nonEmployee'], values };
-    return { keys: [state.settings.tax.underSSWageBase ? 'employee' : 'employeeOverBase', 'withheld'], values };
+    const keys = [state.settings.tax.underSSWageBase ? 'employee' : 'employeeOverBase', 'withheld'];
+    if (values.fromYear) keys.push(`${SHARED}projected`);
+    return { keys, values };
   },
 
   'Section 16': (state, results) => {
@@ -181,7 +167,9 @@ function scenarioParagraphs(term, state, results, view) {
   if (results.status !== 'ok') return [t('wiki.notShown')];
   const picked = SCENARIOS[term]?.(state, results, view);
   if (!picked) return [];
-  return picked.keys.map((key) => tfUsing(`wiki.articles.${term}.scenario.${key}`, picked.values));
+  return picked.keys.map((key) =>
+    tfUsing(key.startsWith(SHARED) ? key : `wiki.articles.${term}.scenario.${key}`, picked.values),
+  );
 }
 
 /**
@@ -208,5 +196,6 @@ export function articleFor(term, state, results, view) {
     sections: ARTICLE_SECTIONS.map((id) => ({ id, heading: t(`wiki.sections.${id}`), paragraphs: paragraphs[id] })).filter((s) => s.paragraphs.length > 0),
     sources: article.sources.map((s) => ({ label: s.label, url: s.url ?? null })),
     checked: tf('wiki.checked', { date: article.checked }),
+    exhibit: exhibitFor(term, state, results, view),
   };
 }

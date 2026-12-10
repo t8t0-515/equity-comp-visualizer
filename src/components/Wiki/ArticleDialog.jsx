@@ -6,6 +6,7 @@
 import { useEffect, useRef } from 'react';
 import { forView } from '../../lib/text.js';
 import { LinkedText } from '../DetailsPanel/LinkedText.jsx';
+import { W2Exhibit } from './W2Exhibit.jsx';
 
 export function ArticleDialog({ view, article, back = null, onClose, onTerm, onBack }) {
   const { t } = forView(view);
@@ -61,6 +62,12 @@ export function ArticleDialog({ view, article, back = null, onClose, onTerm, onB
             ))}
           </section>
         ))}
+        {article.exhibit && (
+          <section className="article-section exhibit" aria-labelledby="article-exhibit">
+            <h3 id="article-exhibit">{article.exhibit.heading}</h3>
+            {article.exhibit.kind === 'w2' && <W2Exhibit exhibit={article.exhibit} />}
+          </section>
+        )}
         <section className="article-section sources" aria-labelledby="article-sources">
           <h3 id="article-sources">{t('wiki.sections.sources')}</h3>
           <ul>

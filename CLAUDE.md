@@ -235,6 +235,7 @@ This differs from the How It's Built doc in five places:
   - `Timeline/measure.js` (text widths for the timeline's layout, measured with a canvas), with the pure placement in `lib/layout.js`.
   - `tools/pdfpage.cjs`, which extracts a wireframe page as an image (section 11). Nothing in `src/` or `tests/` imports it.
   - The wiki's articles (7.12.4): `Wiki/article.js` (each article's parts and its "In this scenario" paragraphs from the results) and `Wiki/ArticleDialog.jsx`, tested in `tests/components/wikiArticles.test.jsx`.
+  - The wiki's form exhibits (7.12.6): `Wiki/exhibits.js` (each exhibit's boxes, values and words from the results), `Wiki/values.js` (the exercise values articles and exhibits share) and `Wiki/W2Exhibit.jsx`, tested in `tests/components/wikiExhibits.test.jsx`.
   - The wiki's glossary links (7.12): `lib/links.js` (reading `[[Term]]` markup) and `DetailsPanel/LinkedText.jsx` (drawing it as links). `tests/components/glossaryDetails.test.jsx` tests the entries, and `tests/components/readable.js` lets wording tests read Details text without its markup.
 
 ### Using content.json
@@ -687,6 +688,8 @@ Everything else open is listed in `docs/open-questions.md`, each with the milest
    - Every exhibit says "Sample, not a filing" on its face. Names, addresses and identifiers read "Sample" and never look like a real person, company or ticker.
    - Where the scenario has more than one form (three Form 4s by default), the reader picks which. Where it has none (no sale, or a sale under the Form 144 thresholds), the exhibit says why instead of showing an empty form.
    - The W-2 shows only what the exercise adds to each box. The rest of the year's wages aren't modeled, and the exhibit says so.
+     - It fills boxes 1 to 6 and box 12 with code V. A box the exercise adds nothing to (boxes 3 and 4 past the wage base) reads "Adds nothing". The control number is left empty, and the state and local boxes aren't shown.
+   - An exhibit follows section 4 and 7.2.13 like the article around it: with an input error, or withholding Not modeled, it shows the reason and no form, and figures from a projected year say so.
 
 ---
 
