@@ -113,10 +113,10 @@ export function LensSettings({ view, ui, state, results, eventCount, onChange, o
   return (
     <div>
       {ui.lenses.length > 1 && <LensTabs view={view} lenses={ui.lenses} focus={lens} onFocusLens={onFocusLens} />}
-      <h3 className="eyebrow lens-settings-title">
+      <h2 className="eyebrow lens-settings-title">
         <span className={`lens-dot ${lens}`} aria-hidden="true" />
         {title}
-      </h3>
+      </h2>
       {entries.length === 0 && borrowed.length === 0 && <p className="field-hint">{t(`lenses.${lens}.question`)}</p>}
       {groupForLens(lens).events && <EventCards view={view} state={state} results={results} onChange={onChange} />}
       {!last && borrowedList}

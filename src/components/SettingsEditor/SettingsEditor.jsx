@@ -508,7 +508,7 @@ export function SettingsEditor({ view, state, base, start, onApply, onClose, onS
               {blocks.map((block, i) => (
                 <div key={block.id}>
                   <Block block={block} view={view} moreOpen={moreOpen} onToggleMore={() => setMoreOpen(!moreOpen)} onEditAsAdmin={() => onSetView('admin')}>
-                    {block.kind === 'events' ? <EventCards view={view} state={current} results={draftResults} onChange={edit} scope={SCOPE} /> : renderRows(block)}
+                    {block.kind === 'events' ? <EventCards view={view} state={current} results={draftResults} onChange={edit} scope={SCOPE} headingLevel={4} /> : renderRows(block)}
                   </Block>
                   {summary && i === 0 && <p className="vesting-summary">{summary}</p>}
                 </div>

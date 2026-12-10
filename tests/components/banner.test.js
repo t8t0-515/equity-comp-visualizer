@@ -136,7 +136,7 @@ describe('the red count and red markers (7.5.4, 7.8.4)', () => {
     const b = lensButton('filings', defaults.ui, 0, 'participant', 1);
     expect(defaults.ui.lenses).not.toContain('filings');
     expect(b.conflicts).toBe('1 conflict');
-    expect(b.ariaLabel).toBe('Filings, 1 conflict');
+    expect(b.ariaLabel).toBe('Filings 1 conflict');
     expect(lensButton('tax', defaults.ui, 0, 'participant', 0).conflicts).toBeNull();
   });
 

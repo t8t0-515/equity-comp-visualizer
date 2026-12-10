@@ -73,9 +73,9 @@ export function ScenarioTab({ view, state, results, onChange }) {
       const open = Boolean(moreOpen[section.id]) || needsFix;
       return (
         <section key={section.id} className="scenario-group" aria-labelledby={headingId}>
-          <h3 className="eyebrow" id={headingId}>
+          <h2 className="eyebrow" id={headingId}>
             {section.heading}
-          </h3>
+          </h2>
           {section.main.map(renderField)}
           {section.more.length > 0 && (
             <MoreFields

@@ -40,7 +40,7 @@ export function BottomPanel({ panel, dimmed }) {
           {panel.columns && (
             <thead>
               <tr>
-                <th scope="col">{panel.columns[0]}</th>
+                <th scope="col">{panel.cornerHidden ? <span className="sr-only">{panel.columns[0]}</span> : panel.columns[0]}</th>
                 {panel.columns.slice(1).map((c) => (
                   <th key={c} scope="col" className="amount">
                     {c}

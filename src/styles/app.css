@@ -1787,8 +1787,9 @@ button.band-note[aria-pressed='true'] {
 }
 
 /* The lens button's red count, shown open or closed (CLAUDE.md 7.5.4). */
+/* A space in the text sits before it too, so its name reads as words. */
 .lens-conflicts {
-  margin-left: 8px;
+  margin-left: 4px;
   color: var(--conflict-red);
   font-weight: 600;
   font-size: 13px;
@@ -2780,4 +2781,15 @@ mark {
 .settings-editor .event-card > .event-card-head,
 .settings-editor .event-card > p {
   grid-column: 1 / -1;
+}
+
+/* ── Focus wins (milestone 8) ─────────────────────────────────────────
+   A selected or pressed control draws its own ring or shadow, which would
+   hide the focus ring (CLAUDE.md section 3: visible focus). Last in the file,
+   so these come after every rule they override. */
+.segment button:focus-visible,
+.chip.selected:focus-visible,
+.bar.selected:focus-visible,
+.window.selected:focus-visible {
+  box-shadow: var(--focus-ring);
 }

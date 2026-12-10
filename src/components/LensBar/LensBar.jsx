@@ -18,7 +18,10 @@ export function lensButton(lens, ui, eventCount, view = 'participant', conflicts
   const inFocus = open && ui.focus === lens;
   const blocked = !canOpenLens(ui, lens);
   const conflictText = conflicts > 0 ? tf('lensBar.conflictCount', { count: conflicts }) : null;
-  const named = inFocus ? t('lensBar.inFocus', { lens: shown }) : shown;
+  // The name starts with the words on the button, so a voice command that
+  // reads them reaches it (WCAG 2.5.3); what only the ring shows comes after.
+  const visible = conflictText ? `${shown} ${conflictText}` : shown;
+  const named = inFocus ? t('lensBar.inFocus', { lens: visible }) : visible;
   return {
     lens,
     open,
@@ -26,7 +29,7 @@ export function lensButton(lens, ui, eventCount, view = 'participant', conflicts
     blocked,
     label,
     // The ring and the color carry no words, so the name says it (CLAUDE.md section 3).
-    ariaLabel: [named, conflictText, changed && !open ? t('lensBar.changedDot') : null].filter(Boolean).join(', '),
+    ariaLabel: [named, changed && !open ? t('lensBar.changedDot') : null].filter(Boolean).join(', '),
     changed: changed && !open,
     conflicts: conflictText,
     tooltip: blocked ? t('lensBar.limitTooltip', { lens: name }) : null,
@@ -65,6 +68,7 @@ export function LensBar({ view, ui, eventCount, conflicts = {}, changed = [], on
             >
               {b.label}
               {b.changed && <span className="lens-changed-dot" aria-hidden="true" title={t('lensBar.changedDot')} />}
+              {b.conflicts && ' '}
               {b.conflicts && (
                 <span className="lens-conflicts" aria-hidden="true">
                   {b.conflicts}

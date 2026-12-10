@@ -24,7 +24,8 @@ describe('Baseline vs. with the event (participant)', () => {
   it('compares four numbers after a termination (page 11)', () => {
     const panel = participantWhatIfPanel(...scenario([termination()]));
     expect(panel.title).toBe('Baseline vs. with termination');
-    expect(panel.columns).toEqual(['', 'Baseline', 'With termination']);
+    expect(panel.columns).toEqual(['Figure', 'Baseline', 'With termination']);
+    expect(panel.cornerHidden).toBe(true);
     expect(rows(panel)).toEqual([
       ['Options that vest', '4,000', '1,666'],
       ['Forfeited', '0', '2,334'],

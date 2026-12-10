@@ -25,7 +25,7 @@ export const fieldId = (path, scope = null) => `${scope ? `${scope}-` : ''}field
 // Each focus starts a new visit, and so a new Undo step.
 let visits = 0;
 
-function TextInput({ id, entry, value, placeholder, invalid, describedBy, onChange }) {
+function TextInput({ id, entry, value, placeholder, invalid, labelId, describedBy, onChange }) {
   const control = controls[entry.control];
   const [draft, setDraft] = useState(null);
   const [visit, setVisit] = useState(0);
@@ -50,6 +50,7 @@ function TextInput({ id, entry, value, placeholder, invalid, describedBy, onChan
         autoComplete="off"
         value={draft ?? control.display(value)}
         placeholder={placeholder}
+        aria-labelledby={labelId}
         aria-invalid={invalid || undefined}
         aria-describedby={describedBy}
         onFocus={() => {
@@ -75,7 +76,7 @@ function TextInput({ id, entry, value, placeholder, invalid, describedBy, onChan
   );
 }
 
-function Select({ id, entry, value, view, state, invalid, describedBy, onChange }) {
+function Select({ id, entry, value, view, state, invalid, labelId, describedBy, onChange }) {
   // A select's value is text; store the option itself, which may be a number.
   const choose = (text) => entry.options.find((option) => String(option) === text);
   return (
@@ -83,6 +84,7 @@ function Select({ id, entry, value, view, state, invalid, describedBy, onChange 
       id={id}
       className="select"
       value={String(value)}
+      aria-labelledby={labelId}
       aria-invalid={invalid || undefined}
       aria-describedby={describedBy}
       onChange={(event) => onChange({ [entry.path]: choose(event.target.value) })}
@@ -172,13 +174,15 @@ export function FieldControl({ entry, view, state, results, onChange, id, labelI
     );
   }
   if (entry.control === 'select') {
-    return <Select id={id} entry={entry} value={value} view={view} state={state} invalid={invalid} describedBy={describedBy} onChange={onChange} />;
+    return <Select id={id} entry={entry} value={value} view={view} state={state} invalid={invalid} labelId={labelId} describedBy={describedBy} onChange={onChange} />;
   }
   if (entry.control === 'segment') {
     return <Segment id={id} entry={entry} value={value} view={view} state={state} labelId={labelId} describedBy={describedBy} onChange={onChange} />;
   }
   const placeholder = entry.nullable ? followsText(entry, state, results, view) : undefined;
-  return <TextInput id={id} entry={entry} value={value} placeholder={placeholder} invalid={invalid} describedBy={describedBy} onChange={onChange} />;
+  // Labeled by id as well as by <label>: the editor's labels are spans, so a
+  // search match can be highlighted inside them.
+  return <TextInput id={id} entry={entry} value={value} placeholder={placeholder} invalid={invalid} labelId={labelId} describedBy={describedBy} onChange={onChange} />;
 }
 
 export function Field({ entry, view, state, results, onChange, lastValidNote = false, scope = null }) {

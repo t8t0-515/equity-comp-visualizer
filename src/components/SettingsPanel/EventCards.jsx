@@ -49,7 +49,10 @@ function AddEvent({ view, state, onChange, scope }) {
 }
 
 /** scope keeps the editor's ids apart from the side panel's (Field.jsx). */
-export function EventCards({ view, state, results, onChange, scope = null }) {
+// headingLevel: each card's title is a heading one level under the panel's
+// (3 in the side panel, 4 in the editor's Events block).
+export function EventCards({ view, state, results, onChange, scope = null, headingLevel = 3 }) {
+  const Title = `h${headingLevel}`;
   const { t } = forView(view);
   const cards = eventCards(state, results, view);
   return (
@@ -57,10 +60,10 @@ export function EventCards({ view, state, results, onChange, scope = null }) {
       {cards.map((card) => (
         <section key={card.id} className="event-card" aria-label={card.title}>
           <div className="event-card-head">
-            <h4 className="event-card-title">
+            <Title className="event-card-title">
               <span className="diamond" aria-hidden="true" />
               {card.title}
-            </h4>
+            </Title>
             <button type="button" className="link-button" onClick={() => onChange(removeEvent(state, card.index))}>
               {t('lensSettings.whatIf.remove')}
               <span className="sr-only"> {card.title}</span>

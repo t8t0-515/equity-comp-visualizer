@@ -2292,6 +2292,7 @@
       "whatIf": {
         "title": "Baseline vs. with {event}",
         "columns": {
+          "figure": "Figure",
           "baseline": "Baseline",
           "withEvent": {
             "termination": "With termination",

@@ -43,7 +43,8 @@ export function participantWhatIfPanel(state, results) {
 
   const name = eventsName(outcome.events);
   const title = tf(`${P}.title`, { event: t(`${P}.eventName.${name}`) });
-  const columns = ['', t(`${P}.columns.baseline`), t(`${P}.columns.withEvent.${name}`)];
+  // The corner header is blank on screen (walkthrough page 11) and named for screen readers.
+  const columns = [t(`${P}.columns.figure`), t(`${P}.columns.baseline`), t(`${P}.columns.withEvent.${name}`)];
   const { options, strike } = state.grant;
   const lastVestYear = yearOf(results.schedule.tranches.at(-1).date);
   const lastDay = outcome.window?.closes ?? expiration;
@@ -63,7 +64,7 @@ export function participantWhatIfPanel(state, results) {
     rows.push(compareRow('cashToExercise', t(`${P}.rows.cashToExercise`), fmt('exerciseCost', dollars(options * strike)), fmt('exerciseCost', dollars(outcome.kept * strike))));
   }
 
-  return { ...base, title, columns, rows, notes: incomeNote(state, outcome, tf), notModeled };
+  return { ...base, title, columns, cornerHidden: true, rows, notes: incomeNote(state, outcome, tf), notModeled };
 }
 
 // What exercising every kept option would mean: at the deal price when
