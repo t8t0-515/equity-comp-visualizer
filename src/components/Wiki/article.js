@@ -9,6 +9,7 @@
 
 import { yearOf } from '../../engine/reference.js';
 import { forView, lookup } from '../../lib/text.js';
+import { accountingValues } from '../DetailsPanel/accountingValues.js';
 
 export const ARTICLE_SECTIONS = ['what', 'when', 'scenario', 'simplifies'];
 
@@ -120,11 +121,65 @@ const SCENARIOS = {
   },
 };
 
+Object.assign(SCENARIOS, {
+  Blackout: (state, results) => {
+    const f = state.settings.filings;
+    if (!f.showWindows) return { keys: ['windowsOff'], values: {} };
+    const keys = ['window'];
+    const values = { closeDay: f.windowCloseDay, reopenDay: f.windowClosedThroughDay };
+    const sale = results.tx?.sale;
+    const blocked = results.findings.find((finding) => finding.id === 'saleInBlackout');
+    if (blocked) {
+      keys.push('saleInBlackout');
+      const v = blocked.values;
+      Object.assign(values, { saleDate: v.saleDate, blackoutStart: v.blackoutStart, blackoutEnd: v.blackoutEnd, firstOpenDate: v.reopen });
+    } else if (sale) {
+      keys.push('saleOpen');
+      values.saleDate = sale.date;
+    }
+    return { keys, values };
+  },
+
+  'Fair value': (state, results) => {
+    if (results.accounting?.status !== 'ok' || results.accounting.fairValue?.status !== 'ok') return { keys: ['notModeled'], values: {} };
+    return { keys: ['value', 'term'], values: accountingValues(state, results, null) };
+  },
+
+  'ASC 718': (state, results, view) => {
+    const a = results.accounting;
+    if (a?.status !== 'ok' || a.fairValue?.status !== 'ok') return { keys: ['notModeled'], values: {} };
+    const { t } = forView(view);
+    const keys = ['cost'];
+    const values = {
+      options: state.grant.options,
+      totalExpense: a.fairValue.total,
+      grantDate: state.grant.date,
+      lastVestDate: a.serviceEnds,
+      attribution: t(`fields.attribution.options.${a.attribution}`).toLowerCase(),
+      standard: t(`fields.accountingStandard.options.${a.standard}`),
+    };
+    const ex = a.exercise;
+    const tax = results.tax;
+    if (ex && tax?.status === 'ok' && tax.exercise) {
+      const excess = ex.kind === 'excess';
+      keys.push(`${excess ? 'excess' : 'shortfall'}${ex.excessTo === 'equity' ? 'Equity' : 'Income'}`);
+      Object.assign(values, {
+        exerciseDate: ex.date,
+        deduction: tax.exercise.spread,
+        bookExpense: Math.round(ex.bookExpense),
+        excessTaxBenefit: Math.abs(ex.excessTaxBenefit),
+        shortfall: Math.abs(ex.excessTaxBenefit),
+      });
+    }
+    return { keys, values };
+  },
+});
+
 // The scenario part's paragraphs, or the note that numbers aren't shown.
 function scenarioParagraphs(term, state, results, view) {
   const { t, tfUsing } = forView(view);
   if (results.status !== 'ok') return [t('wiki.notShown')];
-  const picked = SCENARIOS[term]?.(state, results);
+  const picked = SCENARIOS[term]?.(state, results, view);
   if (!picked) return [];
   return picked.keys.map((key) => tfUsing(`wiki.articles.${term}.scenario.${key}`, picked.values));
 }

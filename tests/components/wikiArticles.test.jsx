@@ -23,11 +23,11 @@ const TERMINATION = { events: [{ id: 'e1', type: 'termination', date: '2027-10-0
 const NUMBERS = /\$[\d,.]+|\b[A-Z][a-z]{2} \d{1,2}, \d{4}\b|\b\d[\d,]*\b/g;
 
 describe('the first batch of articles', () => {
-  it('covers the five terms sourced from IRS and eCFR', () => {
-    expect(articleTerms()).toEqual(['Spread', 'W-2 Box 12 code V', 'Section 16', 'Rule 144', '10b5-1 plan']);
+  it('covers eight of the ten terms; Form 4 and Form 144 wait for the SEC texts', () => {
+    expect(articleTerms()).toEqual(['Spread', 'W-2 Box 12 code V', 'Section 16', 'Rule 144', '10b5-1 plan', 'Blackout', 'Fair value', 'ASC 718']);
     expect(hasArticle('Spread')).toBe(true);
-    expect(hasArticle('Blackout')).toBe(false);
-    expect(read('Blackout')).toBeNull();
+    expect(hasArticle('Cliff')).toBe(false);
+    expect(read('Cliff')).toBeNull();
   });
 
   it('has the five parts in order, each with a heading', () => {
@@ -94,6 +94,29 @@ describe('in this scenario (section 8 figures)', () => {
     expect(scenario('10b5-1 plan')).toMatch(/^You have no 10b5-1 plan set/);
   });
 
+  it('Blackout: the Apr 10, 2029 sale in Mar 15 – Apr 25, open from Apr 26', () => {
+    expect(scenario('Blackout')).toBe(
+      "Your company's blackout runs from the 15th of each quarter's last month through the 25th of the next. Your Apr 10, 2029 sale falls in the Mar 15 – Apr 25 blackout. The first open day is Apr 26, 2029.",
+    );
+    expect(scenario('Blackout', { 'plan.sale.date': '2029-04-26' })).toContain("Your Apr 26, 2029 sale isn't blocked by a blackout.");
+    expect(scenario('Blackout', { 'settings.filings.showWindows': false })).toMatch(/^Trading windows are turned off/);
+  });
+
+  it('Fair value: $4.55 an option over a 6.08-year term, $18,200 in all', () => {
+    const text = scenario('Fair value');
+    expect(text).toContain('each option is worth $4.55. Your 4,000 options cost the company $18,200.');
+    expect(text).toContain('The expected term is 6.08 years: the average of 2.16 years to vest and the 10-year term.');
+  });
+
+  it('ASC 718: the $9,100 booked and the $4,389 excess to income tax expense', () => {
+    expect(scenario('ASC 718')).toBe(
+      'The 4,000 options cost $18,200, expensed from Jan 15, 2026 to Jan 15, 2030, straight-line, under US GAAP. At the Mar 2, 2028 exercise, the $30,000 deduction beats the $9,100 of expense booked for those options. The tax effect, $4,389, lowers income tax expense.',
+    );
+    expect(scenario('ASC 718', { 'settings.accounting.standard': 'ifrs2' })).toContain('graded, under IFRS 2');
+    expect(scenario('ASC 718', { 'settings.accounting.standard': 'ifrs2' })).toContain('Under IFRS, the $4,389 tax effect goes to equity.');
+    expect(scenario('ASC 718', { 'plan.exercise.fmv': 11 })).toContain('The $1,491 shortfall raises income tax expense.');
+  });
+
   it('says nothing about a plan with no exercise', () => {
     expect(scenario('Spread', { 'plan.exercise.enabled': false })).toMatch(/^No exercise is planned/);
     expect(scenario('Rule 144', { 'plan.exercise.enabled': false })).toMatch(/^No sale is planned/);
@@ -121,7 +144,7 @@ describe('reading an article', () => {
   it('starts from "Read the full article" in a glossary entry that has one', () => {
     const results = compute(defaults);
     expect(detailsFor(glossarySelection('Spread'), defaults, results, 'participant', ['tax']).article).toBe('Spread');
-    expect(detailsFor(glossarySelection('Blackout'), defaults, results, 'participant', ['tax']).article).toBeNull();
+    expect(detailsFor(glossarySelection('Cliff'), defaults, results, 'participant', ['tax']).article).toBeNull();
   });
 
   const markup = renderToStaticMarkup(<ArticleDialog view="participant" article={read('Rule 144')} back={{ label: 'Back to Spread' }} onClose={() => {}} onTerm={() => {}} onBack={() => {}} />);
@@ -141,5 +164,18 @@ describe('reading an article', () => {
   it('names the dialog by its title', () => {
     expect(markup).toMatch(/<dialog class="article-dialog" aria-labelledby="article-title"/);
     expect(markup).toContain('id="article-title" tabindex="-1">Rule 144</h2>');
+  });
+});
+
+describe('every article', () => {
+  it('renders in both views with no markup showing and every source listed', () => {
+    for (const view of ['participant', 'admin']) {
+      for (const term of articleTerms()) {
+        const article = read(term, {}, view);
+        const page = renderToStaticMarkup(<ArticleDialog view={view} article={article} onClose={() => {}} onTerm={() => {}} onBack={() => {}} />);
+        expect(page, term).not.toMatch(/\[\[|\]\]|\{\w+\}/);
+        expect(page.match(/<li>/g)?.length, term).toBe(article.sources.length);
+      }
+    }
   });
 });

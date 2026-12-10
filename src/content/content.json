@@ -127,7 +127,8 @@
         "lastVestDate",
         "firstDue",
         "lastDue",
-        "reportFiled"
+        "reportFiled",
+        "firstOpenDate"
       ]
     },
     "dateShort": {
@@ -3832,6 +3833,132 @@
           {
             "label": "Rule 10b5-1(c)(1): the plan, good faith, cooling-off and the one-plan limit",
             "url": "https://www.ecfr.gov/current/title-17/section-240.10b5-1"
+          }
+        ],
+        "checked": "2026-12-10"
+      },
+      "Blackout": {
+        "what": [
+          "A blackout is a stretch when a company's insiders may not trade its stock, usually around the end of a quarter until its results are public. It comes from the company's insider trading policy, not from a federal rule.",
+          "Public companies must say whether they have adopted insider trading policies and procedures, and file them as an exhibit. A company that has none explains why."
+        ],
+        "when": [
+          "Each policy sets its own dates and whom they cover. A policy may also require [[Pre-clearance|pre-clearance]] before an insider trades.",
+          "Federal law has a different blackout. Under Regulation BTR, directors and executive officers can't trade company stock they got through their service while a pension-plan blackout stops most plan participants trading.",
+          "That blackout lasts more than three business days and covers at least half of the participants in the company's individual account plans."
+        ],
+        "scenario": {
+          "window": {
+            "participant": "Your company's blackout runs from the {closeDay} of each quarter's last month through the {reopenDay} of the next.",
+            "admin": "The company's blackout runs from the {closeDay} of each quarter's last month through the {reopenDay} of the next."
+          },
+          "saleInBlackout": {
+            "participant": "Your {saleDate} sale falls in the {blackoutStart} – {blackoutEnd} blackout. The first open day is {firstOpenDate}.",
+            "admin": "The {saleDate} sale falls in the {blackoutStart} – {blackoutEnd} blackout. The first open day is {firstOpenDate}."
+          },
+          "saleOpen": {
+            "participant": "Your {saleDate} sale isn't blocked by a blackout.",
+            "admin": "The {saleDate} sale isn't blocked by a blackout."
+          },
+          "windowsOff": "Trading windows are turned off in the Filings settings, so no blackouts are shown."
+        },
+        "simplifies": [
+          "Every quarter's blackout uses the same two days from the Filings settings. Real policies can add special blackouts.",
+          "Only a sale is checked against blackouts. An exercise for cash isn't.",
+          "A sale under a 10b5-1 plan, on or after its first permitted day, isn't flagged.",
+          "After leaving, blackouts stop once any blackout already under way ends.",
+          "Pension-plan blackouts under Regulation BTR aren't modeled."
+        ],
+        "sources": [
+          {
+            "label": "Regulation S-K Item 408(b): disclosing insider trading policies",
+            "url": "https://www.ecfr.gov/current/title-17/section-229.408"
+          },
+          {
+            "label": "Regulation BTR, Rule 100(b): what a pension-plan blackout is",
+            "url": "https://www.ecfr.gov/current/title-17/section-245.100"
+          },
+          {
+            "label": "Regulation BTR, Rule 101(a): no trading during one",
+            "url": "https://www.ecfr.gov/current/title-17/section-245.101"
+          }
+        ],
+        "checked": "2026-12-10"
+      },
+      "Fair value": {
+        "what": [
+          "Fair value is what an option is worth on its grant date, measured with an option-pricing model. Under [[ASC 718]] it sets the total cost the company expenses for the grant.",
+          "An option is worth more than zero even when the exercise price equals the stock price, because the stock could rise before the option expires."
+        ],
+        "when": [
+          "The tool uses the [[Black-Scholes]] model. Its inputs are the share price at grant, the exercise price, the [[Expected term|expected term]], expected volatility, the risk-free rate and the dividend yield.",
+          "The simplified method, described by the SEC staff in Staff Accounting Bulletin Topic 14.D.2, takes the expected term as the average of the average time to vest and the contractual term.",
+          "The value is fixed at grant. Later moves in the stock price don't change the expense, unless the award's terms change: a [[Modification|modification]]."
+        ],
+        "scenario": {
+          "value": {
+            "participant": "With the stock at {fmvGrant}, a {strike} exercise price, {volatility} volatility, a {riskFreeRate} risk-free rate and a {dividendYield} dividend yield, each option is worth {fairValue}. Your {options} options cost the company {totalExpense}.",
+            "admin": "With the stock at {fmvGrant}, a {strike} exercise price, {volatility} volatility, a {riskFreeRate} risk-free rate and a {dividendYield} dividend yield, each option is worth {fairValue}. The {options} options cost {totalExpense}."
+          },
+          "term": "The expected term is {expectedTerm} years: the average of {avgVesting} years to vest and the {termYears}-year term.",
+          "notModeled": "Fair value isn't modeled for this scenario."
+        },
+        "simplifies": [
+          "Only Black-Scholes is built. The lattice model is listed as Next.",
+          "The expected term is rounded to two decimals before valuing, and the value to the cent.",
+          "Under IFRS 2 every tranche uses this one value, though each tranche could be valued on its own expected term."
+        ],
+        "sources": [
+          {
+            "label": "ASC 718-10-55: measuring fair value (FASB Codification; not free to read, so not linked)"
+          },
+          {
+            "label": "SEC Staff Accounting Bulletin Topic 14.D.2: the simplified expected term (not linked)"
+          },
+          {
+            "label": "IFRS 2.B6 and IG11: one value per tranche (not linked)"
+          }
+        ],
+        "checked": "2026-12-10"
+      },
+      "ASC 718": {
+        "what": [
+          "ASC 718 is the US GAAP standard for share-based pay: how a company accounts for the stock options it grants. [[IFRS 2]] is the international standard."
+        ],
+        "when": [
+          "The grant is measured once, at its grant-date [[Fair value|fair value]], and that cost is expensed over the service period: from the grant date to the last vest.",
+          "Expense can be spread straight-line over the whole grant or [[Graded attribution|graded]], tranche by tranche. Under straight-line, the cost recognized can never be less than the grant-date value of the options vested so far.",
+          "[[Forfeiture|Forfeitures]] can be recorded as they occur, or estimated in advance and [[True-up|trued up]]. Expense already booked for options that never vest is reversed. Nothing reverses for vested options that later expire.",
+          "At exercise the company deducts the [[Spread|spread]] for tax. The tax effect of the difference from the expense booked is an [[Excess tax benefit|excess tax benefit]], or a shortfall."
+        ],
+        "scenario": {
+          "cost": {
+            "participant": "The {options} options cost {totalExpense}, expensed from {grantDate} to {lastVestDate}, {attribution}, under {standard}.",
+            "admin": "The {options} options cost {totalExpense}, expensed from {grantDate} to {lastVestDate}, {attribution}, under {standard}."
+          },
+          "excessIncome": "At the {exerciseDate} exercise, the {deduction} deduction beats the {bookExpense} of expense booked for those options. The tax effect, {excessTaxBenefit}, lowers income tax expense.",
+          "excessEquity": "At the {exerciseDate} exercise, the {deduction} deduction beats the {bookExpense} of expense booked for those options. Under IFRS, the {excessTaxBenefit} tax effect goes to equity.",
+          "shortfallIncome": "At the {exerciseDate} exercise, the {deduction} deduction falls short of the {bookExpense} of expense booked for those options. The {shortfall} shortfall raises income tax expense.",
+          "shortfallEquity": "At the {exerciseDate} exercise, the {deduction} deduction falls short of the {bookExpense} of expense booked for those options. Under IFRS, the {shortfall} shortfall goes to equity.",
+          "notModeled": "The accounting isn't modeled for this scenario."
+        },
+        "simplifies": [
+          "One exercise is modeled, and the deduction is the spread at that exercise.",
+          "After a change in control, the acquirer's cost for the assumed options isn't valued.",
+          "Under IFRS 2 the tool uses one fair value for every tranche."
+        ],
+        "sources": [
+          {
+            "label": "ASC 718-10-35-3 and 35-8: catch-up and the straight-line floor (not linked)"
+          },
+          {
+            "label": "ASC 718-20-35-3: modifications (not linked)"
+          },
+          {
+            "label": "ASC 718-740: excess tax benefits and shortfalls (not linked)"
+          },
+          {
+            "label": "IAS 12: the excess under IFRS goes to equity (not linked)"
           }
         ],
         "checked": "2026-12-10"
