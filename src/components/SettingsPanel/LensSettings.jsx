@@ -102,6 +102,10 @@ export function LensSettings({ view, ui, state, results, eventCount, onChange, o
   const title = lens === 'whatIf' ? tf('lenses.whatIf.panelTitle', { count: eventCount }) : t(`lenses.${lens}.panelTitle`);
   const entries = lensSettingsFields(lens, state, results, view);
   const borrowed = borrowedFields(lens, state, view);
+  const last = Boolean(groupForLens(lens).borrowsLast);
+  const borrowedList = borrowed.map((entry) => (
+    <BorrowedField key={entry.path} entry={entry} view={view} state={state} results={results} onGoToField={onGoToField} />
+  ));
   const firstError = erroredPaths(results).find((path) => entries.some((entry) => entry.path === path)) ?? null;
   const note = `lensSettings.${lens}.note`;
 
@@ -113,9 +117,7 @@ export function LensSettings({ view, ui, state, results, eventCount, onChange, o
         {title}
       </h3>
       {entries.length === 0 && borrowed.length === 0 && <p className="field-hint">{t(`lenses.${lens}.question`)}</p>}
-      {borrowed.map((entry) => (
-        <BorrowedField key={entry.path} entry={entry} view={view} state={state} results={results} onGoToField={onGoToField} />
-      ))}
+      {!last && borrowedList}
       {entries.map((entry) => (
         <Field
           key={entry.path}
@@ -127,6 +129,7 @@ export function LensSettings({ view, ui, state, results, eventCount, onChange, o
           lastValidNote={entry.path === firstError}
         />
       ))}
+      {last && borrowedList}
       {lens === 'accounting' && <AccountingSummary summary={accountingSummary(state, results, view)} />}
       {entries.length > 0 && hasKey(note) && <p className="panel-note">{t(note)}</p>}
       {/* Accounting is the administrator's: participants get a way there (sheet 9, "Read-only state"). */}

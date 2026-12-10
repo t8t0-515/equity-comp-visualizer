@@ -9,6 +9,7 @@
 // Filings band has its forms, a proxy row and a row of shaded windows
 // (sheets 8 and 22C).
 
+import { addCalendarDays } from '../../lib/dates.js';
 import { packRows } from '../../lib/layout.js';
 import { forView, tf as fill } from '../../lib/text.js';
 import { chipSelection } from './taxBand.js';
@@ -180,6 +181,122 @@ function ChipTrack({ lens, layout, selection, pick, onPlanExercise }) {
   );
 }
 
+// The notes under a band: what it leaves out, its locks, its projected years.
+// A note with a topic is a button that opens it in Details.
+function BandNotes({ band, lens, selection, pick }) {
+  if (band.notes.length === 0 && !band.projected) return null;
+  return (
+    <>
+      <div />
+      <div className="band-notes">
+        {band.notes.map((note) => {
+          const words = (
+            <>
+              <strong>{note.label}</strong>
+              {note.text && <span>{` ${note.text}`}</span>}
+            </>
+          );
+          const className = `band-note ${note.kind ?? 'not-modeled'}`;
+          if (!note.topic) {
+            return (
+              <p key={note.id} className={className}>
+                {words}
+              </p>
+            );
+          }
+          const selected = selection === chipSelection(lens, note.id);
+          return (
+            <button key={note.id} type="button" className={className} aria-pressed={selected} onClick={() => pick(note.id)}>
+              {words}
+            </button>
+          );
+        })}
+        {band.projected && <p className="band-note projected">{band.projected}</p>}
+      </div>
+    </>
+  );
+}
+
+const BAR_AREA = 110;
+const BAR_GAP = 2;
+
+/**
+ * Where each quarter's bar goes, in pixels: across the quarter's dates, and
+ * up from (or, for a reversal, down from) a shared baseline. The compare
+ * outline uses the same scale, above the baseline only: the other method's
+ * reversal can dwarf every bar, so its amount is in the bar's label and in
+ * Details instead. Returns { bars, baseline, height }.
+ */
+export function layoutBars(quarters, at, area = BAR_AREA) {
+  const up = Math.max(0, ...quarters.flatMap((q) => [q.expense, q.compare ?? 0]));
+  const down = Math.max(0, ...quarters.map((q) => -q.expense));
+  const scale = up + down > 0 ? area / (up + down) : 0;
+  const baseline = Math.round(up * scale);
+  const place = (value) => ({ top: value >= 0 ? baseline - value * scale : baseline, h: Math.max(Math.abs(value) * scale, value === 0 ? 0 : 1) });
+  const bars = quarters.map((q) => {
+    const left = at(q.start) + BAR_GAP;
+    const w = Math.max(at(addCalendarDays(q.end, 1)) - at(q.start) - 2 * BAR_GAP, 2);
+    return { ...q, left, w, bar: place(q.expense), outline: q.compare > 0 ? place(q.compare) : null };
+  });
+  return { bars, baseline, height: area };
+}
+
+// The quarters' bars (sheet 9): solid for the attribution in force, a dashed
+// outline for the other one. Each bar is a button that opens its quarter.
+function BarsTrack({ view, lens, bars, at, selection, pick }) {
+  const { tf } = forView(view);
+  const laid = layoutBars(bars.quarters, at);
+  return (
+    <div className={`track band bars-row ${lens}`}>
+      {(bars.caption || bars.legend) && (
+        <div className="bars-head">
+          {bars.caption && <span className="bars-caption">{bars.caption}</span>}
+          {bars.legend && (
+            <span className="bars-legend">
+              <span className="legend-key solid" aria-hidden="true" />
+              {bars.legend.selected}
+              <span className="legend-key dashed" aria-hidden="true" />
+              {bars.legend.compare}
+              <span className="sr-only">{bars.legend.text}</span>
+            </span>
+          )}
+        </div>
+      )}
+      <div className="bars-area" style={{ height: laid.height }}>
+        <span className="bars-baseline" style={{ top: laid.baseline }} aria-hidden="true" />
+        <ul className="chip-list">
+          {laid.bars.map((b) => {
+            const selected = selection === chipSelection(lens, b.id);
+            return (
+              <li key={b.id}>
+                {b.outline && (
+                  <span className="bar-outline" style={{ left: b.left, width: b.w, top: b.outline.top, height: b.outline.h }} aria-hidden="true" />
+                )}
+                <button
+                  type="button"
+                  className={`bar${b.expense < 0 ? ' negative' : ''}${selected ? ' selected' : ''}`}
+                  style={{ left: b.left, width: b.w, top: b.bar.top, height: Math.max(b.bar.h, 4) }}
+                  aria-pressed={selected}
+                  aria-label={b.compare === null ? b.title : tf('timeline.bars.barLabel', { label: b.title, method: bars.legend.compare, quarterGraded: b.compare })}
+                  onClick={() => pick(b.id)}
+                />
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+      <div className="bars-quarters" aria-hidden="true">
+        {laid.bars.map((b) => (
+          <span key={b.id} className="bar-quarter" style={{ left: b.left, width: b.w }}>
+            {b.w >= 16 ? tf('timeline.bars.quarter', { n: b.n }) : ''}
+          </span>
+        ))}
+      </div>
+      {bars.footnote && <p className="bars-footnote">{bars.footnote}</p>}
+    </div>
+  );
+}
+
 export function Band({ view, lens, band, at, width, selection, onSelect, onFocusLens, onPlanExercise }) {
   if (band.status === 'modelError') {
     return (
@@ -211,6 +328,22 @@ export function Band({ view, lens, band, at, width, selection, onSelect, onFocus
       />
     );
 
+  // A band of bars draws them first, with its chips on a row beneath (sheet 9).
+  if (band.bars) {
+    return (
+      <>
+        <BarsTrack view={view} lens={lens} bars={band.bars} at={at} selection={selection} pick={pick} />
+        {band.chips.length > 0 && (
+          <div className="band-subrow">
+            <div className="row-label sub-row-label" />
+            {trackFor('forms')}
+          </div>
+        )}
+        <BandNotes band={band} lens={lens} selection={selection} pick={pick} />
+      </>
+    );
+  }
+
   return (
     <>
       {trackFor(rows[0])}
@@ -220,35 +353,7 @@ export function Band({ view, lens, band, at, width, selection, onSelect, onFocus
           {trackFor(row)}
         </div>
       ))}
-      {(band.notes.length > 0 || band.projected) && (
-        <>
-          <div />
-          <div className="band-notes">
-            {band.notes.map((note) => {
-              const words = (
-                <>
-                  <strong>{note.label}</strong>
-                  {note.text && <span>{` ${note.text}`}</span>}
-                </>
-              );
-              if (!note.topic) {
-                return (
-                  <p key={note.id} className="band-note not-modeled">
-                    {words}
-                  </p>
-                );
-              }
-              const selected = selection === chipSelection(lens, note.id);
-              return (
-                <button key={note.id} type="button" className="band-note not-modeled" aria-pressed={selected} onClick={() => pick(note.id)}>
-                  {words}
-                </button>
-              );
-            })}
-            {band.projected && <p className="band-note projected">{band.projected}</p>}
-          </div>
-        </>
-      )}
+      <BandNotes band={band} lens={lens} selection={selection} pick={pick} />
     </>
   );
 }

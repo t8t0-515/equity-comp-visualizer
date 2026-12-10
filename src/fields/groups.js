@@ -83,12 +83,13 @@ export const groups = [
     ],
   },
   // Settings editor groups sheet 7. The corporate rate lives in Tax and shows
-  // here read-only with "Change in Tax" (borrows).
+  // here read-only with "Change in Tax" (borrows), after the group's own fields.
   {
     id: 'acct',
     key: 'editor.groups.acct',
     lens: 'accounting',
     borrows: ['settings.tax.corporateRate'],
+    borrowsLast: true,
     sections: [
       { id: 'standard', fields: ['settings.accounting.standard', 'settings.accounting.attribution', 'settings.accounting.forfeitures', 'settings.accounting.forfeitureRate'] },
       {

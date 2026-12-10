@@ -3,21 +3,23 @@
 // get forms and tasks. It sits left of Details and follows the lens in focus
 // (CLAUDE.md 7.8.6); a lens without a panel yet leaves Details on its own.
 
+import { adminAccountingPanel } from './admin/accounting.js';
 import { adminFilingsPanel } from './admin/filings.js';
 import { adminTaxPanel } from './admin/tax.js';
+import { participantAccountingPanel } from './participant/accounting.js';
 import { participantFilingsPanel } from './participant/filings.js';
 import { participantTaxPanel } from './participant/tax.js';
 
-// The panel each lens draws, by view. The other lenses join with their
-// milestones (5 and 6).
+// The panel each lens draws, by view. What-if joins with its milestone (6).
 const PANELS = {
   tax: { participant: participantTaxPanel, admin: adminTaxPanel },
   filings: { participant: participantFilingsPanel, admin: adminFilingsPanel },
+  accounting: { participant: participantAccountingPanel, admin: adminAccountingPanel },
 };
 
-/** The panel for the lens in focus, or null when it has none. */
-export function bottomPanel(state, results, view, focus) {
-  return focus && PANELS[focus] ? PANELS[focus][view](state, results) : null;
+/** The panel for the lens in focus, or null when it has none. The selection picks the journal's quarter. */
+export function bottomPanel(state, results, view, focus, selection = null) {
+  return focus && PANELS[focus] ? PANELS[focus][view](state, results, selection) : null;
 }
 
 export function BottomPanel({ panel, dimmed }) {
@@ -53,6 +55,46 @@ export function BottomPanel({ panel, dimmed }) {
               </tr>
             ))}
           </tbody>
+        </table>
+      )}
+      {panel.cards?.length > 0 && (
+        <div className="panel-cards">
+          {panel.cards.map((c) => (
+            <div key={c.id} className={`panel-card ${c.tone}`}>
+              <span className="panel-card-label">{c.label}</span>
+              <strong className="panel-card-amount">{c.amount}</strong>
+              <span className="panel-card-how">{c.how}</span>
+            </div>
+          ))}
+        </div>
+      )}
+      {panel.journal && (
+        <table className="panel-journal">
+          <thead>
+            <tr>
+              {panel.journal.columns.map((c, i) => (
+                <th key={c} scope="col" className={i > 1 ? 'amount' : undefined}>
+                  {c}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          {panel.journal.entries.map((entry) => (
+            <tbody key={entry.id} className="journal-entry">
+              {entry.lines.map((line, i) => (
+                <tr key={`${entry.id}-${i}`}>
+                  {i === 0 ? (
+                    <th scope="rowgroup" rowSpan={entry.lines.length}>
+                      {entry.when}
+                    </th>
+                  ) : null}
+                  <td className={line.credit ? 'credit-account' : undefined}>{line.account}</td>
+                  <td className="amount">{line.debit}</td>
+                  <td className="amount">{line.credit}</td>
+                </tr>
+              ))}
+            </tbody>
+          ))}
         </table>
       )}
       {panel.calendar?.length > 0 && (

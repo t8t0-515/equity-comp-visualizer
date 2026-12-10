@@ -1210,7 +1210,15 @@
       "partialNote": "Expense is spread by day from {grantDate} to {fullyVestedDate}, so the first and last quarters are partial.",
       "participantCaption": "About {quarterExpense} a full quarter, {startMonth} to {endMonth}",
       "participantNote": "Each bar is one quarter of company expense, spread by day, so the first and last are partial. It doesn't move with the stock price.",
-      "quarter": "Q{n}"
+      "quarter": "Q{n}",
+      "quarterName": "Q{n} {year}",
+      "barTitle": "{quarter}: {quarterExpense}",
+      "barSub": {
+        "participant": "The company's expense for this quarter",
+        "admin": "Compensation expense for the quarter"
+      },
+      "lockedNote": "Locked by IFRS 2: graded, with a forfeiture estimate",
+      "barLabel": "{label}. {method}: {quarterGraded}"
     },
     "clickHint": "Click a band label, chip or bar to move focus",
     "projected": {
@@ -1466,7 +1474,8 @@
       "admin": {
         "fairValue": {
           "title": "Fair value {fairValue}",
-          "sub": "Fixed at grant: about {quarterExpense} a quarter"
+          "sub": "Fixed at grant: about {quarterExpense} a quarter",
+          "subPlain": "Per option, fixed at grant"
         },
         "bookedToDate": {
           "title": "Straight-line expense",
@@ -1741,7 +1750,9 @@
             "credit": [
               "Deferred tax asset",
               "Income tax expense"
-            ]
+            ],
+            "creditEquity": "Equity (IAS 12)",
+            "debitShortfall": "Income tax expense"
           },
           "reversal": {
             "debit": "APIC: stock options",
@@ -1764,7 +1775,9 @@
         },
         "excessLine": "Deduction {deduction} − book expense {bookExpense} = {excessAmount} × {corporateRate} = {excessTaxBenefit}",
         "excessWhere": "US GAAP: to income tax expense. IFRS 2 with IAS 12: to equity.",
-        "expiredNote": "No entry reverses the {vestedValue} booked for vested options: expense stays when they expire. Only the tax asset is written off."
+        "expiredNote": "No entry reverses the {vestedValue} booked for vested options: expense stays when they expire. Only the tax asset is written off.",
+        "noEntries": "No entries for this quarter.",
+        "quarterHint": "Click a bar to see its quarter."
       },
       "whatIf": {
         "title": "Administrator tasks",
@@ -2063,7 +2076,8 @@
         "body": [
           "Straight-line spreads {totalExpense} evenly by day. Graded treats each vesting tranche as its own award, so expense lands earlier. In {quarter}: {quarterSL} straight-line, {quarterGraded} graded."
         ],
-        "rule": "ASC 718-10-35-8"
+        "rule": "ASC 718-10-35-8",
+        "ruleIfrs2": "IFRS 2.15 and IG11"
       },
       "gradedLocked": {
         "view": "admin",
