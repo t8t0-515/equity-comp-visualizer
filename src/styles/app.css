@@ -349,8 +349,19 @@ button {
   font-size: 12px;
 }
 
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  align-items: baseline;
+}
+
 .footer p {
   margin: 0;
+}
+
+.footer .link-button {
+  font-size: 12px;
 }
 
 /* The lens's own panel joins Details on the left as each lens is built. */
@@ -2938,6 +2949,40 @@ mark {
   margin-top: 10px;
   color: var(--ink-600);
   font-size: 13px;
+}
+
+/* The About dialog (7.13): the scope's three stages side by side. */
+.about-disclaimer {
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--ink-100);
+}
+
+.about-stages {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.about-stage h4 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.article-section .about-note {
+  margin: 0 0 6px;
+  color: var(--ink-600);
+  font-size: 13px;
+}
+
+.about-dialog ul {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--ink-700);
+}
+
+.about-dialog li + li {
+  margin-top: 4px;
 }
 
 /* Form exhibits (7.12.6): the form, then the filled boxes' words beside it. */

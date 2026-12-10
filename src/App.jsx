@@ -31,6 +31,8 @@ import { AppliedNote } from './components/SettingsEditor/AppliedNote.jsx';
 import { appliedNote } from './components/SettingsEditor/impact.js';
 import { ArticleDialog } from './components/Wiki/ArticleDialog.jsx';
 import { articleFor, hasArticle } from './components/Wiki/article.js';
+import { AboutDialog } from './components/About/AboutDialog.jsx';
+import { aboutFor } from './components/About/about.js';
 
 const FIRST_FIELD = 'grant.date';
 
@@ -263,6 +265,18 @@ export default function App() {
     actions.select(glossarySelection(term, state.ui.selection));
     setTimeout(() => document.getElementById('details-heading')?.focus(), 0);
   };
+  // About (CLAUDE.md 7.13): a dialog from the footer, not saved in the link.
+  const [aboutOpen, setAboutOpen] = useState(false);
+  const aboutOpener = useRef(null);
+  const openAbout = () => {
+    aboutOpener.current = document.activeElement;
+    setAboutOpen(true);
+  };
+  const closeAbout = () => {
+    setAboutOpen(false);
+    const back = aboutOpener.current;
+    if (back && document.contains(back)) setTimeout(() => back.focus(), 0);
+  };
   const onApplyDraft = (changes) => {
     const after = applyChanges(state, changes);
     setApplied({ ...appliedNote({ before: state, after, beforeResults: results, afterResults: compute(after), view }), firstPath: Object.keys(changes)[0] });
@@ -350,7 +364,11 @@ export default function App() {
       </div>
       <footer className="footer">
         <p>{t('app.disclaimer')}</p>
+        <button type="button" className="link-button" onClick={openAbout}>
+          {t('app.about.open')}
+        </button>
       </footer>
+      {aboutOpen && <AboutDialog about={aboutFor(view)} onClose={closeAbout} />}
       {reading && (
         <ArticleDialog
           view={view}

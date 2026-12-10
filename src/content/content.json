@@ -317,6 +317,18 @@
         "Connect to real accounts. There are no links to brokers, payroll or cap tables.",
         "File anything. Nothing is submitted to the SEC or IRS.",
         "Keep your data. Scenarios live in the link, not on a server."
+      ],
+      "open": "About this tool",
+      "close": "Close About",
+      "eyebrow": "About",
+      "rulesYear": "Rates, thresholds and deadlines come from the {year} rules, each with its source. A later year uses them too, and its figures say \"projected from {year}\".",
+      "scopeTitle": "What it covers",
+      "howBuiltTitle": "How it's built",
+      "howBuilt": [
+        "A static web app that runs entirely in the browser. It fetches nothing; links to official sources open in a new tab.",
+        "Rules are data with citations: each one says what it reads, what it produces, and where it comes from.",
+        "Every change reruns every rule, then checks for conflicts, so nothing goes stale.",
+        "The whole scenario lives in the link: share it and the other person sees the same screen."
       ]
     }
   },
@@ -3424,7 +3436,8 @@
           "Accounting: ASC 718 and IFRS 2 with Black-Scholes, journal entries",
           "Two what-if events: termination and change in control",
           "Conflict banners with fixes, and a shareable link"
-        ]
+        ],
+        "note": "In this release"
       },
       "next": {
         "title": "Next",
@@ -3436,7 +3449,8 @@
           "A few states' tax rules in full",
           "Proxy table previews",
           "A one-page summary to print or export"
-        ]
+        ],
+        "note": "Labeled \"Next\" where it shows"
       },
       "later": {
         "title": "Later",
@@ -3448,7 +3462,8 @@
           "Saved scenarios side by side",
           "A phone layout with the timeline turned vertical",
           "Non-US holders, starting with the UK and Canada"
-        ]
+        ],
+        "note": "Shown as disabled tabs and options"
       },
       "notPlanned": {
         "title": "Not planned",
