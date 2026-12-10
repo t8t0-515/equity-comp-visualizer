@@ -1,0 +1,157 @@
+// A wiki article (CLAUDE.md 7.12.4 and 7.12.5): a longer page on a glossary
+// term, in five parts. Its reference text is neutral; "In this scenario" uses
+// the view's voice, and every number in it comes from the results, never
+// typed. Pure: the term, the scenario and its results in, words out.
+//
+// Each article's scenario part is a set of keyed paragraphs in content.json.
+// SCENARIOS picks which paragraphs apply, in order, and the raw values they
+// name. With an input or model error, the part shows no numbers (section 4).
+
+import { yearOf } from '../../engine/reference.js';
+import { forView, lookup } from '../../lib/text.js';
+
+export const ARTICLE_SECTIONS = ['what', 'when', 'scenario', 'simplifies'];
+
+const articles = () => lookup('wiki.articles');
+
+/** True when a glossary term has a full article. */
+export const hasArticle = (term) => Object.hasOwn(articles(), term);
+
+/** The terms with an article, in content.json order. */
+export const articleTerms = () => Object.keys(articles());
+
+// The exercise's tax facts, or null when there's no exercise to describe.
+function exerciseValues(state, results) {
+  const { tax, tx } = results;
+  if (!tx?.exercise || tax?.status !== 'ok' || !tax.exercise) return null;
+  const ex = tax.exercise;
+  return {
+    shares: tx.exercise.shares,
+    exerciseDate: tx.exercise.date,
+    fmvExercise: tx.exercise.fmv,
+    strike: state.grant.strike,
+    spread: ex.spread,
+    year: yearOf(tx.exercise.date),
+    exerciseCost: tax.exerciseCost,
+    costBasis: tax.costBasis,
+    federalWithheld: ex.withheld.federal,
+    ssTax: ex.withheld.socialSecurity,
+    // Box 6 includes any Additional Medicare Tax (W-2 instructions).
+    medicareTax: ex.withheld.medicare + ex.withheld.additionalMedicare,
+    w2Date: tax.forms?.income?.by,
+  };
+}
+
+const isEmployee = (state) => state.holder.type === 'employee';
+
+// What each article's scenario part says: { keys, values }, or null for none.
+const SCENARIOS = {
+  Spread: (state, results) => {
+    const values = exerciseValues(state, results);
+    if (!values) return { keys: ['noExercise'], values: {} };
+    return { keys: [isEmployee(state) ? 'employee' : 'nonEmployee', 'basis'], values };
+  },
+
+  'W-2 Box 12 code V': (state, results) => {
+    const values = exerciseValues(state, results);
+    if (!values) return { keys: ['noExercise'], values: {} };
+    if (!isEmployee(state)) return { keys: ['nonEmployee'], values };
+    return { keys: [state.settings.tax.underSSWageBase ? 'employee' : 'employeeOverBase', 'withheld'], values };
+  },
+
+  'Section 16': (state, results) => {
+    if (!state.settings.filings.section16) return { keys: ['notInsider'], values: {} };
+    const form4s = (results.filings?.items ?? []).filter((item) => item.form === 'form4' && item.due);
+    if (form4s.length === 0) return { keys: ['notInsider'], values: {} };
+    const companyFiles = state.settings.filings.companyFilesForm4;
+    return {
+      keys: ['insider', companyFiles ? 'companyFiles' : 'holderFiles'],
+      values: { count: form4s.length, firstDue: form4s[0].due, lastDue: form4s.at(-1).due },
+    };
+  },
+
+  'Rule 144': (state, results) => {
+    if (!state.settings.filings.affiliate) return { keys: ['notAffiliate'], values: {} };
+    const f = results.filings?.form144;
+    const sale = results.tx?.sale;
+    const keys = [];
+    const values = {};
+    const lookbackEnds = results.filings?.affiliateUntil ?? null;
+    if (!f || !sale) keys.push('noSale');
+    else if (f.status === 'notAffiliate') {
+      // Affiliate status ended before the sale (7.2.10).
+      return { keys: ['endedBeforeSale'], values: { saleDate: sale.date, lookbackEnds } };
+    } else {
+      keys.push(f.status === 'required' ? 'required' : 'notRequired');
+      Object.assign(values, {
+        saleDate: sale.date,
+        shares: sale.shares,
+        saleValue: f.saleValue ?? sale.value,
+        form144Shares: f.thresholds.shares,
+        form144Dollars: f.thresholds.dollars,
+      });
+    }
+    if (lookbackEnds) {
+      keys.push('afterLeaving');
+      values.lookbackEnds = lookbackEnds;
+    }
+    return { keys, values };
+  },
+
+  '10b5-1 plan': (state, results) => {
+    const plan = state.settings.filings.tenb51;
+    if (!plan.enabled) return { keys: ['noPlan'], values: {} };
+    const c = results.filings?.coolingOff;
+    if (!plan.adoptionDate || !c) return { keys: ['noDate'], values: {} };
+    const keys = ['coolingOff'];
+    const values = {
+      adoptionDate: c.adoptionDate,
+      coolingOffEnds: c.through,
+      report: c.report.kind,
+      reportFiled: c.report.filed,
+      firstSaleDate: c.firstSaleDate,
+    };
+    const sale = results.tx?.sale;
+    if (sale && sale.date < c.firstSaleDate) {
+      keys.push('saleTooEarly');
+      values.saleDate = sale.date;
+    }
+    return { keys, values };
+  },
+};
+
+// The scenario part's paragraphs, or the note that numbers aren't shown.
+function scenarioParagraphs(term, state, results, view) {
+  const { t, tfUsing } = forView(view);
+  if (results.status !== 'ok') return [t('wiki.notShown')];
+  const picked = SCENARIOS[term]?.(state, results);
+  if (!picked) return [];
+  return picked.keys.map((key) => tfUsing(`wiki.articles.${term}.scenario.${key}`, picked.values));
+}
+
+/**
+ * The article on a glossary term, or null when it has none. Returns
+ * { term, lens, eyebrow, title, sections: [{ id, heading, paragraphs }],
+ * sources: [{ label, url }], checked }. Paragraphs keep their link markup.
+ */
+export function articleFor(term, state, results, view) {
+  if (!hasArticle(term)) return null;
+  const { t, tf } = forView(view);
+  const article = articles()[term];
+  const lens = lookup('glossary.terms')[term].lens;
+  const paragraphs = {
+    what: article.what,
+    when: article.when,
+    scenario: scenarioParagraphs(term, state, results, view),
+    simplifies: article.simplifies,
+  };
+  return {
+    term,
+    lens,
+    eyebrow: t('wiki.eyebrow', { lens: t(`editor.lensNames.${lens}`) }),
+    title: article.title ?? term,
+    sections: ARTICLE_SECTIONS.map((id) => ({ id, heading: t(`wiki.sections.${id}`), paragraphs: paragraphs[id] })).filter((s) => s.paragraphs.length > 0),
+    sources: article.sources.map((s) => ({ label: s.label, url: s.url ?? null })),
+    checked: tf('wiki.checked', { date: article.checked }),
+  };
+}

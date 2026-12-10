@@ -29,6 +29,8 @@ import { ADD_EVENT } from './components/SettingsPanel/EventCards.jsx';
 import { SettingsEditor } from './components/SettingsEditor/SettingsEditor.jsx';
 import { AppliedNote } from './components/SettingsEditor/AppliedNote.jsx';
 import { appliedNote } from './components/SettingsEditor/impact.js';
+import { ArticleDialog } from './components/Wiki/ArticleDialog.jsx';
+import { articleFor, hasArticle } from './components/Wiki/article.js';
 
 const FIRST_FIELD = 'grant.date';
 
@@ -44,7 +46,7 @@ function openedLink() {
 const isTextField = (el) => el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable);
 
 // The panel for the band in focus, left of Details (sheet 23).
-function BottomRow({ view, shown, ui, dimmed, actions }) {
+function BottomRow({ view, shown, ui, dimmed, actions, onReadArticle }) {
   const panel = shown ? bottomPanel(shown.state, shown.results, view, ui.focus, ui.selection) : null;
   const details = shown ? detailsFor(ui.selection, shown.state, shown.results, view, ui.lenses) : null;
   const suggestions = shown && !details ? suggestionsFor(shown.state, shown.results, view, ui.lenses) : [];
@@ -66,6 +68,7 @@ function BottomRow({ view, shown, ui, dimmed, actions }) {
         onSelect={actions.select}
         onFocusLens={actions.focusLens}
         onChange={actions.change}
+        onReadArticle={onReadArticle}
       />
     </div>
   );
@@ -83,6 +86,10 @@ export default function App() {
   // The Settings editor, while open: the group and field it opened at. Which
   // group is open and what's typed in it are the dialog's own (section 4).
   const [editor, setEditor] = useState(null);
+  // The article dialog, while open: the terms read, the last one shown. Like
+  // the selection, it isn't saved in the link (CLAUDE.md 7.12.4).
+  const [reading, setReading] = useState(null);
+  const reader = useRef(null);
   // The green note after Apply, and the bands the change moved (screen 4).
   const [applied, setApplied] = useState(null);
   const opener = useRef(null);
@@ -147,7 +154,7 @@ export default function App() {
   useEffect(() => {
     const onKeyDown = (event) => {
       // The Settings editor takes its own keys: Escape cancels it, and Undo waits.
-      if (document.querySelector('dialog.settings-editor[open]')) return;
+      if (document.querySelector('dialog.settings-editor[open], dialog.article-dialog[open]')) return;
       // Escape empties Details (sheet 24A), unless a field is being typed in.
       if (event.key === 'Escape' && !isTextField(document.activeElement)) {
         actions.select(null);
@@ -236,6 +243,26 @@ export default function App() {
     actions.select(glossarySelection(term, state.ui.selection));
     setTimeout(() => document.getElementById('details-heading')?.focus(), 0);
   };
+  // Articles (CLAUDE.md 7.12.4). Focus goes back to whatever opened the dialog.
+  const openArticle = (term) => {
+    reader.current = document.activeElement;
+    setReading([term]);
+  };
+  const closeArticle = () => {
+    setReading(null);
+    const back = reader.current;
+    if (back && document.contains(back)) setTimeout(() => back.focus(), 0);
+  };
+  // A link inside an article: the term's own article, or its entry in Details.
+  const followArticleLink = (term) => {
+    if (hasArticle(term)) {
+      setReading([...reading, term]);
+      return;
+    }
+    setReading(null);
+    actions.select(glossarySelection(term, state.ui.selection));
+    setTimeout(() => document.getElementById('details-heading')?.focus(), 0);
+  };
   const onApplyDraft = (changes) => {
     const after = applyChanges(state, changes);
     setApplied({ ...appliedNote({ before: state, after, beforeResults: results, afterResults: compute(after), view }), firstPath: Object.keys(changes)[0] });
@@ -318,12 +345,22 @@ export default function App() {
             onWhatIfMark={onWhatIfMark}
             onAddEvent={onAddEvent}
           />
-          <BottomRow view={view} shown={shown} ui={state.ui} dimmed={needsFix} actions={actions} />
+          <BottomRow view={view} shown={shown} ui={state.ui} dimmed={needsFix} actions={actions} onReadArticle={openArticle} />
         </main>
       </div>
       <footer className="footer">
         <p>{t('app.disclaimer')}</p>
       </footer>
+      {reading && (
+        <ArticleDialog
+          view={view}
+          article={articleFor(reading.at(-1), (shown ?? { state }).state, (shown ?? { results }).results, view)}
+          back={reading.length > 1 ? { label: t('wiki.back', { label: articleFor(reading.at(-2), state, results, view).title }) } : null}
+          onClose={closeArticle}
+          onTerm={followArticleLink}
+          onBack={() => setReading(reading.slice(0, -1))}
+        />
+      )}
       {editor && (
         <SettingsEditor
           view={view}

@@ -77,6 +77,7 @@ describe('content.json', () => {
       /^details\.topics\.\w+\.(body|commonMistake|notModeled|facts)(\.|\[|$)/,
       /^details\.spine\.topics\.\w+\.body(\.|\[|$)/,
       /^glossary\.terms\.[^.]+\.text$/,
+      /^wiki\.articles\.[^.]+\.(what|when|scenario|simplifies)(\.|\[|$)/,
     ];
     const { _placeholders, meta, ...rest } = content;
     const strings = collectStrings(rest, '', []);
@@ -102,6 +103,7 @@ describe('content.json', () => {
         ...Object.entries(content.details.topics).map(([id, topic]) => [`details.topics.${id}`, topic]),
         ...Object.entries(content.details.spine.topics).map(([id, topic]) => [`details.spine.topics.${id}`, topic]),
         ...Object.entries(content.glossary.terms).map(([term, entry]) => [`glossary.terms.${term}`, entry]),
+        ...Object.entries(content.wiki.articles).map(([term, article]) => [`wiki.articles.${term}`, article]),
       ];
       // A topic's two voices are two texts: each is read on its own.
       const inView = (node, view) => {
@@ -129,6 +131,48 @@ describe('content.json', () => {
     it("never links a glossary entry to itself", () => {
       const self = Object.entries(content.glossary.terms).filter(([term, entry]) => linkedTerms(entry.text).includes(term)).map(([term]) => term);
       expect(self).toEqual([]);
+    });
+  });
+
+  // Wiki articles (CLAUDE.md 7.12.4 and 7.12.5).
+  describe('wiki articles', () => {
+    const articles = Object.entries(content.wiki.articles);
+    const OFFICIAL = ['www.sec.gov', 'www.irs.gov', 'www.ecfr.gov'];
+
+    it('each belong to a glossary term, with a key t() can read', () => {
+      for (const [term] of articles) {
+        expect(content.glossary.terms, term).toHaveProperty([term]);
+        expect(term, 'a dot would split the content key').not.toContain('.');
+      }
+    });
+
+    it('each have every part, with words in each', () => {
+      for (const [term, a] of articles) {
+        for (const part of ['what', 'when', 'simplifies']) {
+          expect(Array.isArray(a[part]) && a[part].length > 0, `${term}.${part}`).toBe(true);
+        }
+        expect(Object.keys(a.scenario).length, `${term}.scenario`).toBeGreaterThan(0);
+      }
+    });
+
+    it('each cite their sources, linking only to official pages', () => {
+      for (const [term, a] of articles) {
+        expect(a.sources.length, term).toBeGreaterThan(0);
+        for (const source of a.sources) {
+          expect(source.label, term).toMatch(/\S/);
+          if (source.url) expect(OFFICIAL, `${term}: ${source.url}`).toContain(new URL(source.url).host);
+          if (source.url) expect(new URL(source.url).protocol, source.url).toBe('https:');
+        }
+      }
+    });
+
+    it('each name the date their sources were checked', () => {
+      for (const [term, a] of articles) expect(a.checked, term).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    });
+
+    it("never send readers to the brief, which they can't see", () => {
+      const internal = collectStrings(content.wiki, 'wiki', []).filter(({ text }) => /CLAUDE\.md|open question/i.test(text));
+      expect(internal.map(({ path }) => path)).toEqual([]);
     });
   });
 });

@@ -124,7 +124,10 @@
         "firstVest",
         "longTermDate",
         "cliffDate",
-        "lastVestDate"
+        "lastVestDate",
+        "firstDue",
+        "lastDue",
+        "reportFiled"
       ]
     },
     "dateShort": {
@@ -3559,6 +3562,279 @@
       "windowExtension": {
         "label": "Not modeled: extending the window",
         "text": "Extending the window is a modification, with new fair value math. The window and its expense are shown as the plan states them."
+      }
+    }
+  },
+  "wiki": {
+    "readArticle": "Read the full article",
+    "close": "Close the article",
+    "back": "Back to {label}",
+    "eyebrow": "Article · {lens}",
+    "sections": {
+      "what": "What it is",
+      "when": "When it applies",
+      "scenario": "In this scenario",
+      "simplifies": "What this tool simplifies",
+      "sources": "Sources"
+    },
+    "checked": "Sources checked {date}.",
+    "newTab": "(opens in a new tab)",
+    "notShown": "This scenario has a setting that needs a fix, so this part shows no numbers until it does.",
+    "articles": {
+      "Spread": {
+        "what": [
+          "The spread is what an option is worth at the moment it's exercised: the [[FMV]] of the shares minus the [[Exercise price|exercise price]], times the shares exercised.",
+          "An [[NSO]] that isn't traded on a market has no readily ascertainable value when it's granted. Nothing is taxed at grant or at [[Vesting|vesting]]; the spread is taxed when the option is exercised."
+        ],
+        "when": [
+          "For an employee the spread is wages for the year of the exercise. It goes on the [[W-2 Box 12 code V|W-2]] in boxes 1, 3 and 5, and again in box 12 with code V.",
+          "Because it's wages, the employer withholds income tax, Social Security and Medicare on it, like a bonus.",
+          "The spread becomes part of the shares' [[Cost basis|cost basis]]: what was paid plus what was taxed at exercise. That keeps it from being taxed again when the shares are sold."
+        ],
+        "scenario": {
+          "employee": {
+            "participant": "You exercise {shares} options on {exerciseDate}, with the stock at {fmvExercise} and an exercise price of {strike}. The spread is {spread}: wages on your {year} W-2.",
+            "admin": "The employee exercises {shares} options on {exerciseDate}, with the stock at {fmvExercise} and an exercise price of {strike}. The spread is {spread} of {year} wages, withheld on and reported on the W-2."
+          },
+          "nonEmployee": {
+            "participant": "You exercise {shares} options on {exerciseDate}, with the stock at {fmvExercise} and an exercise price of {strike}. As a non-employee, your {spread} spread goes on a {year} Form 1099-NEC, with nothing withheld.",
+            "admin": "The holder exercises {shares} options on {exerciseDate}, with the stock at {fmvExercise} and an exercise price of {strike}. As a non-employee, their {spread} spread goes on a {year} Form 1099-NEC, with nothing withheld."
+          },
+          "basis": {
+            "participant": "Your basis in the shares is {exerciseCost} paid plus the {spread} spread: {costBasis}.",
+            "admin": "The holder's basis in the shares is {exerciseCost} paid plus the {spread} spread: {costBasis}."
+          },
+          "noExercise": "No exercise is planned, so there is no spread yet. Plan one in the Scenario tab to see it."
+        },
+        "simplifies": [
+          "Options that do have a readily ascertainable value at grant, and are taxed at grant instead, aren't modeled.",
+          "A director's or consultant's spread is shown on Form 1099-NEC with no withholding.",
+          "A spread that itself crosses the $1 million or $200,000 withholding thresholds shows as Not modeled."
+        ],
+        "sources": [
+          {
+            "label": "Treas. Reg. §1.83-7(a) and (b): taxation of nonqualified stock options",
+            "url": "https://www.ecfr.gov/current/title-26/section-1.83-7"
+          },
+          {
+            "label": "IRS Publication 525 (2025), Nonstatutory Stock Options: income at exercise, the W-2, and basis",
+            "url": "https://www.irs.gov/pub/irs-pdf/p525.pdf"
+          },
+          {
+            "label": "IRS Publication 15-B (2026), Employee Stock Options: boxes 1, 3, 5 and code V",
+            "url": "https://www.irs.gov/pub/irs-pdf/p15b.pdf"
+          }
+        ],
+        "checked": "2026-12-10"
+      },
+      "W-2 Box 12 code V": {
+        "title": "Form W-2 and code V",
+        "what": [
+          "Form W-2 is the wage statement an employer gives each employee, and former employee, for the year. Income from exercising an [[NSO]] is wages, so it appears on the W-2 for the year of the exercise."
+        ],
+        "when": [
+          "The [[Spread|spread]] goes in box 1 (wages), box 3 (Social Security wages, up to the year's wage base) and box 5 (Medicare wages).",
+          "Box 12 shows the same amount again with code V, so it can be told apart from salary. Boxes 2, 4 and 6 include the tax withheld on it; box 6 includes any Additional Medicare Tax.",
+          "Employers furnish the W-2 by January 31 of the next year, or the next business day when that falls on a weekend or holiday. Forms for 2026 are due February 1, 2027."
+        ],
+        "scenario": {
+          "employee": {
+            "participant": "Your {year} W-2 adds {spread} for the exercise on {exerciseDate}: in boxes 1, 3 and 5, and in box 12 with code V. It's due to you by {w2Date}.",
+            "admin": "The employee's {year} W-2 adds {spread} for the exercise on {exerciseDate}: in boxes 1, 3 and 5, and in box 12 with code V. Furnish it by {w2Date}."
+          },
+          "employeeOverBase": {
+            "participant": "Your {year} W-2 adds {spread} for the exercise on {exerciseDate}: in boxes 1 and 5, and in box 12 with code V. Box 3 adds nothing, since your wages had already passed the Social Security wage base. It's due to you by {w2Date}.",
+            "admin": "The employee's {year} W-2 adds {spread} for the exercise on {exerciseDate}: in boxes 1 and 5, and in box 12 with code V. Box 3 adds nothing, since their wages had already passed the Social Security wage base. Furnish it by {w2Date}."
+          },
+          "withheld": "Box 2 adds the {federalWithheld} of federal income tax withheld, box 4 the {ssTax} of Social Security and box 6 the {medicareTax} of Medicare.",
+          "nonEmployee": {
+            "participant": "As a non-employee you get no W-2 for this. The {spread} spread goes on a {year} Form 1099-NEC, due to you by {w2Date}.",
+            "admin": "The holder isn't an employee, so there's no W-2 for this. The {spread} spread goes on a {year} Form 1099-NEC, furnished by {w2Date}."
+          },
+          "noExercise": "No exercise is planned, so nothing is added to a W-2 yet. Plan one in the Scenario tab to see it."
+        },
+        "simplifies": [
+          "The tool shows only what the exercise adds. The rest of the year's wages and withholding aren't modeled.",
+          "State and local boxes aren't shown, and the flat state rate is an estimate only.",
+          "A director's or consultant's spread is shown on Form 1099-NEC. The 1099-NEC instructions name directors' fees and other remuneration."
+        ],
+        "sources": [
+          {
+            "label": "2026 General Instructions for Forms W-2 and W-3: code V, boxes 3 and 6, and the due date",
+            "url": "https://www.irs.gov/pub/irs-pdf/iw2w3.pdf"
+          },
+          {
+            "label": "IRS Publication 15-B (2026), Employee Stock Options",
+            "url": "https://www.irs.gov/pub/irs-pdf/p15b.pdf"
+          },
+          {
+            "label": "Instructions for Forms 1099-MISC and 1099-NEC: directors' fees",
+            "url": "https://www.irs.gov/pub/irs-pdf/i1099mec.pdf"
+          }
+        ],
+        "checked": "2026-12-10"
+      },
+      "Section 16": {
+        "what": [
+          "Section 16 of the Securities Exchange Act covers a public company's directors, its officers, and anyone owning more than 10% of a class of its registered stock.",
+          "An officer is defined by role, not title: the president, the principal financial and accounting officers, any vice-president in charge of a principal business unit or function, and anyone else with a policy-making role."
+        ],
+        "when": [
+          "Insiders report changes in their holdings on [[Form 4]], before the end of the second business day after the trade. Option exercises are always reported, and so are exempt grants.",
+          "Section 16(b) makes an insider give the company any profit from a purchase and a sale within six months of each other. Rules exempt most plan transactions, such as a grant approved by the board or its committee, and exercising an option at a fixed price.",
+          "After a director or officer leaves, a trade is still covered if it's within six months of an opposite trade made while in office."
+        ],
+        "scenario": {
+          "insider": {
+            "participant": {
+              "one": "You're set as a Section 16 insider, so one Form 4 is due, on {firstDue}.",
+              "other": "You're set as a Section 16 insider, so {count} Form 4s are due, from {firstDue} to {lastDue}."
+            },
+            "admin": {
+              "one": "The holder is set as a Section 16 insider, so one Form 4 is due, on {firstDue}.",
+              "other": "The holder is set as a Section 16 insider, so {count} Form 4s are due, from {firstDue} to {lastDue}."
+            }
+          },
+          "companyFiles": {
+            "participant": "Your company prepares and files them for you, but the duty stays yours.",
+            "admin": "The company prepares and files them for the insider."
+          },
+          "holderFiles": {
+            "participant": "Your company doesn't file them, so you file each one yourself.",
+            "admin": "The company doesn't file them here, so the insider files each one."
+          },
+          "notInsider": {
+            "participant": "You're not set as a Section 16 insider, so no Form 4s are shown. Turn on Section 16 in the Scenario tab to see them.",
+            "admin": "The holder isn't set as a Section 16 insider, so no Form 4s are shown. Turn on Section 16 in the Scenario tab to see them."
+          }
+        },
+        "simplifies": [
+          "Insider status comes from the Section 16 setting; the tool doesn't decide who is an officer.",
+          "Ten percent owners, Forms 3 and 5, and the 16(b) profit match aren't modeled.",
+          "An exercise or sale within six months after leaving shows a Not modeled note instead of a Form 4."
+        ],
+        "sources": [
+          {
+            "label": "Rule 16a-1(f): who is an officer",
+            "url": "https://www.ecfr.gov/current/title-17/section-240.16a-1"
+          },
+          {
+            "label": "Rule 16a-2: persons subject to Section 16, and trades after leaving",
+            "url": "https://www.ecfr.gov/current/title-17/section-240.16a-2"
+          },
+          {
+            "label": "Rule 16a-3(g): what goes on Form 4, and when",
+            "url": "https://www.ecfr.gov/current/title-17/section-240.16a-3"
+          },
+          {
+            "label": "Rule 16b-3(d): exempt grants from the company",
+            "url": "https://www.ecfr.gov/current/title-17/section-240.16b-3"
+          },
+          {
+            "label": "Rule 16b-6(b): exempt option exercises",
+            "url": "https://www.ecfr.gov/current/title-17/section-240.16b-6"
+          },
+          {
+            "label": "Securities Exchange Act §16(b): short-swing profits (statute, not linked)"
+          }
+        ],
+        "checked": "2026-12-10"
+      },
+      "Rule 144": {
+        "what": [
+          "Rule 144 lets an [[Affiliate|affiliate]] of a company sell its stock in the market without registering the sale, if the sale meets the rule's conditions.",
+          "An affiliate is a person who controls the company, is controlled by it, or is under common control with it. For an affiliate, the conditions apply to every share sold, not only to restricted shares."
+        ],
+        "when": [
+          "The company must have current public information available.",
+          "Sales in any three months can't exceed the greatest of 1% of the shares outstanding or the average weekly trading volume over the four calendar weeks before.",
+          "Shares are sold through a broker, directly with a market maker, or in a riskless principal trade.",
+          "A notice on [[Form 144]] is filed when sales in three months exceed 5,000 shares or $50,000, no later than placing the sale order.",
+          "Someone who was an affiliate at any time in the 90 days before a sale is still treated as one."
+        ],
+        "scenario": {
+          "required": {
+            "participant": "You're set as an affiliate, so your {saleDate} sale of {shares} shares must meet Rule 144. At {saleValue}, it's over {form144Dollars}, so a Form 144 is filed.",
+            "admin": "The holder is set as an affiliate, so the {saleDate} sale of {shares} shares must meet Rule 144. At {saleValue}, it's over {form144Dollars}, so a Form 144 is filed."
+          },
+          "notRequired": {
+            "participant": "You're set as an affiliate, so your {saleDate} sale of {shares} shares must meet Rule 144. At {saleValue}, it's within {form144Shares} shares and {form144Dollars}, so no Form 144 is needed.",
+            "admin": "The holder is set as an affiliate, so the {saleDate} sale of {shares} shares must meet Rule 144. At {saleValue}, it's within {form144Shares} shares and {form144Dollars}, so no Form 144 is needed."
+          },
+          "endedBeforeSale": {
+            "participant": "Your affiliate status ends {lookbackEnds}, 3 months after your last day. Your {saleDate} sale comes after that, so Rule 144 no longer limits it.",
+            "admin": "The holder's affiliate status ends {lookbackEnds}, 3 months after the last day. The {saleDate} sale comes after that, so Rule 144 no longer limits it."
+          },
+          "afterLeaving": "After the last day, affiliate status carries on until {lookbackEnds}.",
+          "noSale": "No sale is planned, so Rule 144 has nothing to check yet.",
+          "notAffiliate": {
+            "participant": "You're not set as an affiliate, so Rule 144 doesn't limit this sale.",
+            "admin": "The holder isn't set as an affiliate, so Rule 144 doesn't limit this sale."
+          }
+        },
+        "simplifies": [
+          "The tool checks only the Form 144 thresholds. Current public information, the volume limit and the manner of sale aren't modeled.",
+          "It keeps affiliate status for 3 months after the last day, counted by calendar month. The rule says 90 days, which can differ by a day or two.",
+          "Restricted shares and their holding periods aren't modeled."
+        ],
+        "sources": [
+          {
+            "label": "Rule 144(a)(1): who is an affiliate",
+            "url": "https://www.ecfr.gov/current/title-17/section-230.144"
+          },
+          {
+            "label": "Rule 144(b)(2): affiliates and the 90 days before a sale",
+            "url": "https://www.ecfr.gov/current/title-17/section-230.144"
+          },
+          {
+            "label": "Rule 144(c), (e) and (f): public information, volume and manner of sale",
+            "url": "https://www.ecfr.gov/current/title-17/section-230.144"
+          },
+          {
+            "label": "Rule 144(h): the Form 144 thresholds and when it's filed",
+            "url": "https://www.ecfr.gov/current/title-17/section-230.144"
+          }
+        ],
+        "checked": "2026-12-10"
+      },
+      "10b5-1 plan": {
+        "title": "10b5-1 plans",
+        "what": [
+          "Rule 10b5-1 gives a defense against insider trading charges for trades made under a plan adopted before the trader knew [[MNPI|inside information]].",
+          "The plan must set the amount, price and date of its trades, give a formula for them, or leave the decisions to someone else. Trades must follow it as written."
+        ],
+        "when": [
+          "The plan must be adopted, and run, in good faith. A director or officer also certifies in the plan that they know no material nonpublic information when they adopt it.",
+          "No trade can happen during a [[Cooling-off period|cooling-off period]]. For a director or officer it lasts until the later of 90 days after adoption or 2 business days after the 10-Q or 10-K for the quarter of adoption, but never more than 120 days. For anyone else it's 30 days.",
+          "A person can generally have only one plan at a time, with limited exceptions."
+        ],
+        "scenario": {
+          "coolingOff": {
+            "participant": "Your plan is adopted {adoptionDate}. Cooling-off runs through {coolingOffEnds}: 2 business days after the {report} for that quarter, filed {reportFiled}, or day 90 if later. Your first sale can be {firstSaleDate}.",
+            "admin": "The insider's plan is adopted {adoptionDate}. Cooling-off runs through {coolingOffEnds}: 2 business days after the {report} for that quarter, filed {reportFiled}, or day 90 if later. The first sale can be {firstSaleDate}."
+          },
+          "saleTooEarly": "The planned sale on {saleDate} is before that, so it can't rely on the plan.",
+          "noDate": {
+            "participant": "A plan is turned on but has no adoption date yet. Add one in the Filings settings.",
+            "admin": "A plan is turned on but has no adoption date yet. Add one in the Filings settings."
+          },
+          "noPlan": {
+            "participant": "You have no 10b5-1 plan set. Turn one on in the Filings settings to see its cooling-off.",
+            "admin": "The holder has no 10b5-1 plan set. Turn one on in the Filings settings to see its cooling-off."
+          }
+        },
+        "simplifies": [
+          "The tool always uses the cooling-off for directors and officers. The 30 days for anyone else isn't modeled.",
+          "It takes each 10-Q as filed 40 days, and each 10-K 60 days, after the period ends.",
+          "Good faith, the certification and the one-plan limit aren't checked."
+        ],
+        "sources": [
+          {
+            "label": "Rule 10b5-1(c)(1): the plan, good faith, cooling-off and the one-plan limit",
+            "url": "https://www.ecfr.gov/current/title-17/section-240.10b5-1"
+          }
+        ],
+        "checked": "2026-12-10"
       }
     }
   }

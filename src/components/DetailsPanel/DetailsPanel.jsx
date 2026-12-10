@@ -58,7 +58,7 @@ function TopicLinks({ label, links = [], onPick }) {
 // The math is open only while its button says so; a new selection starts closed.
 // A glossary link or "Back to" replaces the topic, and the button that was
 // pressed goes with it, so the heading takes focus instead (focusHeading).
-function TopicDetails({ view, details, focusHeading, onChange, onPick, onTerm, onBack }) {
+function TopicDetails({ view, details, focusHeading, onChange, onPick, onTerm, onBack, onReadArticle }) {
   const { t } = forView(view);
   const [showMath, setShowMath] = useState(false);
   const heading = useRef(null);
@@ -92,6 +92,13 @@ function TopicDetails({ view, details, focusHeading, onChange, onPick, onTerm, o
       {details.notModeled && (
         <p className="details-not-modeled">
           <strong>{t('details.notModeledPrefix')}</strong> <LinkedText text={details.notModeled} onTerm={onTerm} />
+        </p>
+      )}
+      {details.article && (
+        <p className="details-read">
+          <button type="button" className="button" onClick={() => onReadArticle(details.article)}>
+            {t('wiki.readArticle')}
+          </button>
         </p>
       )}
       {details.back && (
@@ -162,6 +169,7 @@ export function DetailsPanel({
   onFocusLens = noop,
   onChange = noop,
   onShowAgain = noop,
+  onReadArticle = noop,
 }) {
   const pick = (s) => {
     onSelect(s.selection);
@@ -191,6 +199,7 @@ export function DetailsPanel({
           onPick={pick}
           onTerm={openTerm}
           onBack={goTo}
+          onReadArticle={onReadArticle}
         />
       ) : (
         <EmptyDetails view={view} suggestions={suggestions} onPick={pick} />

@@ -20,6 +20,7 @@ import { chipSelection, taxBand } from '../Timeline/taxBand.js';
 import { whatIfBand, windowLength } from '../Timeline/whatIfBand.js';
 import { tryWindowChange } from '../ConflictBanner/banner.js';
 import { TRY_WINDOW_MONTHS } from '../../rules/conflictRules.js';
+import { hasArticle } from '../Wiki/article.js';
 
 // The band each lens draws.
 const BANDS = { tax: taxBand, filings: filingsBand, accounting: accountingBand, whatIf: whatIfBand };
@@ -281,7 +282,8 @@ export function glossarySelection(term, from = null) {
 /**
  * Details for a glossary entry: the term, its lens, its short definition,
  * and a link back to the topic it was opened from while that topic is still
- * there. Returns detailsFor's shape plus back: { selection, label } or null.
+ * there. Returns detailsFor's shape plus back: { selection, label } or null,
+ * and article: the term, when it has a full article.
  */
 function glossaryDetails(id, state, results, view, lenses) {
   const { term, from } = parseGlossary(id);
@@ -304,6 +306,8 @@ function glossaryDetails(id, state, results, view, lenses) {
     actions: [],
     related: [],
     back: origin?.heading ? { selection: from, label: t('details.glossary.back', { label: origin.heading }) } : null,
+    // The term whose full article "Read the full article" opens (7.12.4).
+    article: hasArticle(term) ? term : null,
   };
 }
 
