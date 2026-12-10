@@ -15,6 +15,7 @@ import {
   expiryWriteOff,
   fiscalQuarters,
   forfeitureReversal,
+  REVERSAL_CITES,
 } from './accounting.js';
 import { checkConflicts } from './conflicts.js';
 import {
@@ -319,6 +320,7 @@ function computeAccounting({ working, schedule, outcome, tx, tax, findings }) {
     return { status: 'notModeled', reasons: [fv.reason] };
   }
   const estimate = a.forfeitures === 'estimate' ? a.forfeitureRate : null;
+  const reversalCite = estimate == null ? REVERSAL_CITES.asOccur : REVERSAL_CITES.estimate[a.standard];
 
   const grantDate = working.grant.date;
   const perOption = fv.perOption;
@@ -357,7 +359,7 @@ function computeAccounting({ working, schedule, outcome, tx, tax, findings }) {
     const curve = shape(curves[name]);
     const r =
       !cic && outcome.lastDay
-        ? forfeitureReversal({ curve: curves[name], terminationDate: outcome.lastDay, keptOptions: outcome.kept, perOption, corporateRate })
+        ? forfeitureReversal({ curve: curves[name], terminationDate: outcome.lastDay, keptOptions: outcome.kept, perOption, corporateRate, cite: reversalCite })
         : null;
     const jumps = r ? [{ date: r.date, amount: -r.reversal }] : [];
     byAttribution[name] = { quarters: expenseByQuarter({ curve, quarters, corporateRate, jumps }), reversal: r };

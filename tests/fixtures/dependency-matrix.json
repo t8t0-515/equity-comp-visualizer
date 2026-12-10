@@ -46,6 +46,16 @@
     { "setting": "Trading windows and days", "source": "sheet 11", "paths": ["settings.filings.showWindows", "settings.filings.windowCloseDay", "settings.filings.windowClosedThroughDay"], "lenses": ["filings"] },
     { "setting": "10b5-1 plan", "source": "sheet 11", "paths": ["settings.filings.tenb51.enabled", "settings.filings.tenb51.adoptionDate"], "lenses": ["filings"] },
     { "setting": "Company duties", "source": "sheet 11", "paths": ["settings.filings.companyFilesForm4", "settings.filings.preClearance", "settings.filings.proxy"], "lenses": ["filings"] },
-    { "setting": "Fiscal year end", "source": "sheet 11", "paths": ["company.fiscalYearEnd"], "lenses": ["filings", "accounting"] }
+    { "setting": "Fiscal year end", "source": "sheet 11", "paths": ["company.fiscalYearEnd"], "lenses": ["filings", "accounting"] },
+    { "setting": "Standard", "source": "sheet 11", "paths": ["settings.accounting.standard"], "lenses": ["accounting"] },
+    { "setting": "Attribution", "source": "sheet 11", "paths": ["settings.accounting.attribution"], "lenses": ["accounting"] },
+    { "setting": "Forfeitures and rate", "source": "sheet 11", "paths": ["settings.accounting.forfeitures", "settings.accounting.forfeitureRate"], "lenses": ["accounting", "whatIf"] },
+    {
+      "setting": "Model and inputs",
+      "source": "sheet 11",
+      "paths": ["settings.accounting.model", "settings.accounting.expectedTerm.method", "settings.accounting.volatility", "settings.accounting.riskFreeRate", "settings.accounting.dividendYield"],
+      "lenses": ["filings", "accounting"]
+    },
+    { "setting": "Explain in plain language", "source": "Settings editor groups, sheet 7", "paths": ["settings.accounting.plainLanguage"], "lenses": ["accounting"] }
   ]
 }

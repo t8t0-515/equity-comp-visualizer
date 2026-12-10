@@ -9,15 +9,17 @@
 
 import { rulesForYear, yearOf } from '../../engine/reference.js';
 import { longTermFrom } from '../../engine/tax.js';
+import { accountingValues } from './accountingValues.js';
 import { addCalendarDays } from '../../lib/dates.js';
 import { forView, lookup, tf } from '../../lib/text.js';
 import { LENSES } from '../../state/ui.js';
+import { accountingBand } from '../Timeline/accountingBand.js';
 import { filingsBand } from '../Timeline/filingsBand.js';
 import { timelineModel } from '../Timeline/model.js';
 import { chipSelection, taxBand } from '../Timeline/taxBand.js';
 
-// The band each lens draws. The other lenses join with their milestones (5 and 6).
-const BANDS = { tax: taxBand, filings: filingsBand };
+// The band each lens draws. What-if joins with its milestone (6).
+const BANDS = { tax: taxBand, filings: filingsBand, accounting: accountingBand };
 
 // Topics whose numbers come from a year file, and the date that picks the
 // file. Their rule line names the file, or the year it's projected from
@@ -29,7 +31,14 @@ const FACTS = { '162m': (state) => state.settings.tax.covered162m };
 
 // What each of a topic's buttons changes, in the order of its actions. A
 // button is always a change to state (CLAUDE.md section 4).
-const ACTIONS = { stateFlat: [{ 'settings.tax.participant.stateRate': null }] };
+const ACTIONS = {
+  stateFlat: [{ 'settings.tax.participant.stateRate': null }],
+  gradedLocked: [{ 'settings.accounting.standard': 'usgaap' }],
+};
+
+// A topic whose rule depends on the standard: the IFRS 2 rule replaces the
+// US GAAP one under IFRS 2.
+const RULE_BY_STANDARD = { attributionCompare: { ifrs2: 'ruleIfrs2' } };
 
 /** 'tax:income' → { lens: 'tax', id: 'income' }, or null. */
 export function parseSelection(selection) {
@@ -51,6 +60,8 @@ function findItem(selection, state, results, view, lenses) {
   if (note) return { lens: sel.lens, item: note, date: note.date, heading: note.label, text: note.text };
   const shaded = (band.windows ?? []).find((w) => w.id === sel.id);
   if (shaded) return { lens: sel.lens, item: shaded, date: shaded.start, heading: null, text: null };
+  const bar = (band.bars?.quarters ?? []).find((q) => q.id === sel.id);
+  if (bar) return { lens: sel.lens, item: bar, date: bar.end, heading: bar.title, text: bar.sub };
   return null;
 }
 
@@ -170,15 +181,16 @@ export function detailsFor(selection, state, results, view, lenses) {
 
   const key = `details.topics.${item.topic}`;
   const topic = lookup(key);
-  const values = { ...taxValues(state, results), ...filingsValues(state, results, item) };
+  const values = { ...taxValues(state, results), ...filingsValues(state, results, item), ...accountingValues(state, results, item) };
   const heading = tfUsing(`${key}.title`, values);
+  const ruleKey = RULE_BY_STANDARD[item.topic]?.[state.settings.accounting.standard] ?? 'rule';
   return {
     ...empty,
     heading,
     body: topic.body.map((_, i) => tfUsing(`${key}.body.${i}`, values)),
     math: mathLines(key, topic, values, tfUsing),
     mathTitle: topic.math ? tf('details.mathTitle', { label: heading }) : null,
-    rule: topic.rule ? tfUsing(`${key}.rule`, values) : (item.cite ?? null),
+    rule: topic[ruleKey] ? tfUsing(`${key}.${ruleKey}`, values) : (item.cite ?? null),
     source: ratesSource(item.topic, results, tf),
     commonMistake: topic.commonMistake ? tfUsing(`${key}.commonMistake`, values) : null,
     facts: Object.keys(topic.facts ?? {})

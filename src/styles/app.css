@@ -454,6 +454,54 @@ button {
   padding: 6px 8px;
 }
 
+/* A setting a rule forces (IFRS 2), and the accounting summary (screens 3 and 7). */
+.read-only.locked {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.lock-tag {
+  color: var(--ink-600);
+  font-size: 12px;
+}
+
+.summary-rows {
+  margin: 0 0 12px;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+  font-size: 13px;
+}
+
+.summary-row dt {
+  color: var(--ink-600);
+}
+
+.summary-row dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.fair-value-box {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 4px 0 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--ink-100);
+}
+
+.fair-value {
+  font-size: 24px;
+  font-weight: 700;
+}
+
 .read-only {
   padding: 9px 12px;
   border: 1px dashed var(--ink-300);
@@ -1088,6 +1136,147 @@ button {
   box-shadow: 0 0 0 1px var(--filings-line);
 }
 
+/* The Accounting band (sheet 9): bars, not chips. Solid = the attribution in
+   force; dashed = the other one, for comparison. */
+.band-name.accounting[aria-pressed='true'] .band-lens {
+  text-decoration-color: var(--accounting-line);
+}
+
+.chip.accounting.event {
+  border-color: var(--accounting-line);
+  background: var(--accounting-fill);
+}
+
+.chip.accounting.event .chip-title {
+  color: var(--accounting-text);
+}
+
+.chip.accounting.selected {
+  border-color: var(--accounting-line);
+  box-shadow: 0 0 0 1px var(--accounting-line);
+}
+
+.bars-row {
+  padding-bottom: 4px;
+}
+
+.bars-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+  font-size: 12px;
+}
+
+.bars-caption {
+  padding: 2px 8px;
+  border: 1px solid var(--ink-300);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  color: var(--ink-900);
+  font-weight: 600;
+}
+
+.bars-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  color: var(--ink-700);
+}
+
+.legend-key {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-left: 6px;
+  border-radius: 2px;
+}
+
+.legend-key.solid {
+  background: var(--accounting-line);
+}
+
+.legend-key.dashed {
+  border: 1.5px dashed var(--tax-line);
+}
+
+.bars-area {
+  position: relative;
+}
+
+.bars-baseline {
+  position: absolute;
+  right: 0;
+  left: 0;
+  border-top: 1px solid var(--ink-400);
+}
+
+.bar {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: 2px 2px 0 0;
+  background: var(--accounting-line);
+}
+
+.bar.negative {
+  border-radius: 0 0 2px 2px;
+  background: repeating-linear-gradient(135deg, var(--accounting-line) 0 3px, var(--ink-400) 3px 6px);
+}
+
+.bar:hover {
+  background: var(--ink-900);
+}
+
+.bar.selected {
+  box-shadow: 0 0 0 2px var(--white), 0 0 0 4px var(--tax-line);
+}
+
+/* The compare outline sits over its bar and never takes a click. */
+.bar-outline {
+  position: absolute;
+  z-index: 1;
+  border: 1.5px dashed var(--tax-line);
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.bars-quarters {
+  position: relative;
+  height: 18px;
+}
+
+.bar-quarter {
+  position: absolute;
+  top: 3px;
+  color: var(--ink-600);
+  font-size: 11px;
+  text-align: center;
+}
+
+.bars-footnote {
+  margin: 4px 0 0;
+  color: var(--ink-600);
+  font-size: 12px;
+}
+
+/* Under IFRS 2: the locks and the one-fair-value notice, each opening its topic. */
+.band-note.locked,
+.band-note.notice {
+  padding: 6px 10px;
+  border: 1px solid var(--ink-300);
+  border-radius: var(--radius-sm);
+  background: var(--ink-100);
+  color: var(--ink-700);
+  text-align: left;
+}
+
+/* A band's chips under its bars. */
+.band-subrow .sub-row-label:empty {
+  padding: 0;
+}
+
 /* A row under a band's own (sheets 8 and 22C): the proxy, the windows. */
 .band-subrow {
   display: grid;
@@ -1279,6 +1468,83 @@ button {
   margin: 12px 0 0;
   color: var(--ink-600);
   font-size: 12px;
+}
+
+/* The participant's two numbers side by side (sheet 9, screen 3). */
+.panel-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.panel-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--ink-100);
+}
+
+.panel-card.tax {
+  background: var(--tax-fill);
+  color: var(--tax-text);
+}
+
+.panel-card-label {
+  font-size: 13px;
+}
+
+.panel-card-amount {
+  font-size: 26px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.panel-card-how {
+  font-size: 12px;
+}
+
+/* Journal entries (sheet 9, screen 7): debits first, credits indented. */
+.panel-journal {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.panel-journal th,
+.panel-journal td {
+  padding: 3px 0;
+  text-align: left;
+  font-weight: 400;
+  vertical-align: top;
+}
+
+.panel-journal thead th {
+  color: var(--ink-600);
+  font-size: 12px;
+  border-bottom: 1px solid var(--ink-300);
+}
+
+.panel-journal .journal-entry {
+  border-bottom: 1px solid var(--ink-200);
+}
+
+.panel-journal .journal-entry th {
+  padding-right: 16px;
+  color: var(--ink-700);
+  white-space: nowrap;
+}
+
+.panel-journal .credit-account {
+  padding-left: 22px;
+}
+
+.panel-journal .amount {
+  padding-left: 16px;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 /* ── Details (sheet 24) ─────────────────────────────────────────────── */

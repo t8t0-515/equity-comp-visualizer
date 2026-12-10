@@ -8,6 +8,7 @@ import { formatValue, money, money2, ordinal, percent, shares, date as formatDat
 import { controls, limitFormat } from '../../fields/controls.js';
 import { helpers } from '../../fields/registry.js';
 import { latestRules, rulesForExercise } from '../../engine/reference.js';
+import { activeLock } from '../../engine/locks.js';
 import { getPath } from '../../state/changes.js';
 
 const isNumber = (x) => typeof x === 'number' && Number.isFinite(x);
@@ -54,6 +55,14 @@ const HINT_VALUES = {
     return isNumber(held) ? { held: shares(held) } : null;
   },
   'settings.tax.corporateRate': (entry) => rangeValues(entry),
+  'settings.accounting.forfeitureRate': (entry) => rangeValues(entry),
+  'settings.accounting.volatility': (entry) => rangeValues(entry),
+  'settings.accounting.riskFreeRate': (entry) => rangeValues(entry),
+  'settings.accounting.dividendYield': (entry) => rangeValues(entry),
+  'settings.accounting.expectedTerm.method': (entry, state, results) => {
+    const fv = results?.status === 'ok' && results.accounting?.status === 'ok' ? results.accounting.fairValue : null;
+    return fv ? { expectedTerm: formatValue('expectedTerm', fv.expectedTermYears.toFixed(2)) } : null;
+  },
   'settings.filings.affiliate': (entry, state) => {
     const { shares: n, dollars } = rulesForExercise(state).form144;
     return { form144Shares: shares(n), form144Dollars: money(dollars) };
@@ -113,6 +122,25 @@ export function fieldHint(entry, state, results, view) {
   if (own === null) return null;
   const values = { ...ruleValues(state), ...own };
   return needed.every((name) => values[name] !== undefined) ? translate(key, values, view) : null;
+}
+
+/**
+ * A setting a lock rule forces in this state (pipeline stage 3): the value it
+ * takes, the reason and the tag, or null. The reader's own value stays in
+ * state and comes back when the lock lifts (CLAUDE.md section 4).
+ */
+export function fieldLock(entry, state, view) {
+  if (!entry.lock || !state) return null;
+  const rule = activeLock(state, entry.lock);
+  if (!rule) return null;
+  return {
+    value: rule.value,
+    text: displayValue(entry, rule.value, view, state),
+    reason: translate(`${entry.key}.lockReason`, {}, view),
+    tag: translate('lensSettings.accounting.lockedTag', {}, view),
+    cite: rule.cite,
+    topic: rule.topic,
+  };
 }
 
 /**

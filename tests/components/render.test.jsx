@@ -236,11 +236,11 @@ describe('Lens settings (sheets 13 and 18)', () => {
   });
 
   it('adds a tab for each open band, in band order, and names a lens with no settings yet', () => {
-    const two = applyChanges(defaults, { 'ui.lenses': ['accounting', 'tax'], 'ui.focus': 'accounting' });
+    const two = applyChanges(defaults, { 'ui.lenses': ['whatIf', 'tax'], 'ui.focus': 'whatIf' });
     const markup = html(<LensSettings view="participant" ui={two.ui} state={two} results={compute(two)} eventCount={0} onChange={noop} onFocusLens={noop} />);
-    expect(text(markup)).toMatch(/Tax .*Accounting/);
-    expect(markup).toMatch(/aria-pressed="true"[^>]*>.*?Accounting/);
-    expect(text(markup)).toContain(t('lenses.accounting.question', {}, 'participant'));
+    expect(text(markup)).toMatch(/Tax .*What-if/);
+    expect(markup).toMatch(/aria-pressed="true"[^>]*>.*?What-if/);
+    expect(text(markup)).toContain(t('lenses.whatIf.question', {}, 'participant'));
     expect(lensPanel(defaults)).not.toContain('Accounting');
   });
 });
@@ -263,6 +263,19 @@ describe('timeline (sheet 22) and Details (sheet 24)', () => {
       expect(plain).toContain(label);
     }
     expect(markup).toContain('aria-label="Blackout · Mar 15 – Apr 25, 2029. Pre-clearance request lands here"');
+  });
+
+  it('draws the Accounting band as bars with chips beneath, in both views (sheet 9, screens 3 and 7)', () => {
+    const admin = applyChanges(defaults, { 'ui.view': 'admin', 'ui.lenses': ['accounting'], 'ui.focus': 'accounting' });
+    const markup = html(<Timeline view="admin" shown={shownFor(admin)} dimmed={false} ui={admin.ui} />);
+    expect(markup.match(/class="bar[ "]/g)).toHaveLength(17);
+    expect(markup.match(/class="bar-outline"/g)).toHaveLength(17);
+    expect(markup).toContain('aria-label="Q2 2027: $1,133. Graded: $1,258"');
+    expect(text(markup)).toContain('Excess tax benefit $4,389');
+    const participant = applyChanges(admin, { 'ui.view': 'participant' });
+    const plain = text(html(<Timeline view="participant" shown={shownFor(participant)} dimmed={false} ui={participant.ui} />));
+    expect(plain).toContain('About $1,138 a full quarter, Jan 2026 to Jan 2030');
+    expect(plain).toContain('Fair value $4.55');
   });
 
   it('shows only its title before there is a valid scenario', () => {
@@ -346,8 +359,16 @@ describe('timeline (sheet 22) and Details (sheet 24)', () => {
     const admin = html(<BottomPanel panel={bottomPanel(defaults, compute(defaults), 'admin', 'tax')} dimmed />);
     expect(admin).toContain('<th scope="col">W-2 box</th>');
     expect(admin).toContain('dimmed');
-    expect(bottomPanel(defaults, compute(defaults), 'participant', 'accounting')).toBeNull();
+    expect(bottomPanel(defaults, compute(defaults), 'participant', 'whatIf')).toBeNull();
     expect(bottomPanel(defaults, compute(defaults), 'participant', null)).toBeNull();
+  });
+
+  it('draws the Accounting panels: two cards, or the journal with debits and credits (screens 3 and 7)', () => {
+    const cards = html(<BottomPanel panel={bottomPanel(defaults, compute(defaults), 'participant', 'accounting')} dimmed={false} />);
+    expect(text(cards)).toContain("Company's expense $18,200 4,000 × $4.55, fixed at grant");
+    const journal = html(<BottomPanel panel={bottomPanel(defaults, compute(defaults), 'admin', 'accounting', 'accounting:q2027Q2')} dimmed={false} />);
+    expect(journal).toContain('<th scope="rowgroup" rowSpan="2">Q2 2027</th><td>Compensation expense</td><td class="amount">1,133</td>');
+    expect(journal).toContain('<td class="credit-account">APIC: stock options</td><td class="amount"></td><td class="amount">1,133</td>');
   });
 
   it('shows a topic with its eyebrow, math button, common mistake and rule (sheet 24B)', () => {

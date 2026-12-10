@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { defaults } from '../../src/state/defaults.js';
+import { compute } from '../../src/engine/compute.js';
+import { applyChanges } from '../../src/state/changes.js';
 import { vestedOn, vestingSchedule } from '../../src/engine/vesting.js';
 import {
   baselineCurve,
@@ -106,6 +108,20 @@ describe('termination Oct 1, 2027, forfeitures as they occur (CLAUDE.md 7.6.7)',
 
   it('writes off $1,592 if the vested options expire, with no expense reversal', () => {
     expect(expiryWriteOff({ date: '2027-12-30', dtaBalance: r.dtaAfter })).toMatchObject({ dtaWriteOff: 1592, expenseReversal: 0 });
+  });
+});
+
+describe('the rule a reversal cites, by forfeiture policy (CLAUDE.md 7.6.12 and 7.6.13)', () => {
+  const terminated = (changes) =>
+    compute(applyChanges(defaults, { events: [{ id: 'e1', type: 'termination', date: '2027-10-01', reason: 'withoutCause' }], ...changes })).accounting.reversal;
+
+  it('cites forfeitures as they occur by default', () => {
+    expect(terminated({}).cite).toBe('ASC 718-10 (forfeitures as they occur)');
+  });
+
+  it("cites the true-up under an estimate, US GAAP's or IFRS 2's", () => {
+    expect(terminated({ 'settings.accounting.forfeitures': 'estimate' }).cite).toBe('ASC 718-10-35-3 (estimated forfeitures, trued up to actual)');
+    expect(terminated({ 'settings.accounting.standard': 'ifrs2' }).cite).toBe('IFRS 2.20 (estimated forfeitures, trued up to actual)');
   });
 });
 

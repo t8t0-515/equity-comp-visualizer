@@ -22,3 +22,12 @@ export function applyLocks(state) {
   }
   return { working, findings };
 }
+
+/** The lock rule forcing a setting in this state, or null (stage 3's own test). */
+export const activeLock = (state, id) => lockRules.find((rule) => rule.id === id && rule.when(state)) ?? null;
+
+/** A setting's value after stage 3: the forced value while a lock holds it, else the reader's own. */
+export function effectiveValue(state, path) {
+  const rule = lockRules.find((r) => r.path === path && r.when(state));
+  return rule ? rule.value : getPath(state, path);
+}

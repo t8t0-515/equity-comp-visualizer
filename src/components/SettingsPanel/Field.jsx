@@ -13,7 +13,7 @@ import { lookup, t as translate } from '../../lib/text.js';
 import { controls } from '../../fields/controls.js';
 import { isEditable } from '../../fields/registry.js';
 import { getPath } from '../../state/changes.js';
-import { displayValue, fieldErrors, fieldHint, fieldLabel, fieldOptions, followsText } from './fieldText.js';
+import { displayValue, fieldErrors, fieldHint, fieldLabel, fieldLock, fieldOptions, followsText } from './fieldText.js';
 
 /** The DOM id of a field's control, so other parts of the screen can focus it. */
 export const fieldId = (path) => `field-${path.replace(/\./g, '-')}`;
@@ -117,7 +117,9 @@ function Segment({ entry, value, view, state, labelId, describedBy, onChange }) 
 export function Field({ entry, view, state, results, onChange, lastValidNote = false }) {
   const value = getPath(state, entry.path);
   const label = fieldLabel(entry, view, state);
-  const hint = fieldHint(entry, state, results, view);
+  // A locked setting shows the value the rule forces and why (stage 3).
+  const lock = fieldLock(entry, state, view);
+  const hint = lock ? lock.reason : fieldHint(entry, state, results, view);
   const errors = fieldErrors(entry, results, view);
   const editable = isEditable(entry, view);
   const id = fieldId(entry.path);
@@ -158,7 +160,14 @@ export function Field({ entry, view, state, results, onChange, lastValidNote = f
   }
 
   let control;
-  if (!editable) {
+  if (lock) {
+    control = (
+      <div className="read-only locked" id={id} tabIndex={-1} aria-labelledby={labelId} aria-describedby={describedBy}>
+        {lock.text}
+        <span className="lock-tag">{lock.tag}</span>
+      </div>
+    );
+  } else if (!editable) {
     control = (
       <div className="read-only" id={id} tabIndex={-1} aria-labelledby={labelId}>
         {displayValue(entry, value, view, state, results)}

@@ -10,11 +10,12 @@ import { LENSES } from '../../state/ui.js';
 import { spineSelection } from '../DetailsPanel/details.js';
 import { Band, BandLabel } from './Band.jsx';
 import { makeScale, stackLabels, timelineModel, toUtc } from './model.js';
+import { accountingBand } from './accountingBand.js';
 import { filingsBand } from './filingsBand.js';
 import { taxBand } from './taxBand.js';
 
-// The band each lens draws. The other lenses join with their milestones (5 and 6).
-export const BANDS = { tax: taxBand, filings: filingsBand };
+// The band each lens draws. What-if joins with its milestone (6).
+export const BANDS = { tax: taxBand, filings: filingsBand, accounting: accountingBand };
 
 // A width to lay out with before the track is measured (and on the server).
 const FALLBACK_WIDTH = 880;

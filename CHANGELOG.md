@@ -1,5 +1,32 @@
 # Changelog
 
+## Milestone 5: Accounting lens (Dec 10, 2026)
+
+The Accounting lens in both views: its settings with the IFRS 2 locks, the quarterly bars with the compare outline, its chips, its bottom panels with the journal, and its Details topics. Built from How It Works sheets 6, 9, 11, 23 and 24, Participant vs Admin screens 3 and 7, and the Walkthrough. `npm test`: 822 passed.
+
+- **Brief:** 7.8.13 records the even-quarter caption, the journal's default quarter, the compare outline and what "Explain in plain language" changes. Section 5 lists the new helper files. Open questions 54 (a typed expected term) and 55 (plain language for administrators) are new.
+- **Settings:** the ten Accounting settings join the field registry (group `acct`), with lens tags checked against sheet 11 and Settings editor groups sheet 7. The Lattice model and a typed expected term show dimmed with "Next". The corporate rate is borrowed from Tax, read-only, with "Change in Tax". Participants see the standard and model read-only, the plain-language switch, a summary ("Spread over 4 years, evenly") and the fair value box, with "Switch to Administrator".
+- **Locks** (stage 3): under IFRS 2, attribution and forfeitures show as locked fields ("Graded", "Estimate") with "Locked by IFRS 2" and the reason, and the 5% rate appears. `engine/locks.js` adds `activeLock` and `effectiveValue`, so a field reads the forced value without it being saved. Switching back to US GAAP brings back the reader's own choices.
+- **Engine:** a reversal under estimated forfeitures now cites the true-up rule (ASC 718-10-35-3, or IFRS 2.20) instead of "forfeitures as they occur".
+- **Band** (`Timeline/accountingBand.js`): one bar per fiscal quarter, as keyboard buttons that open the quarter's straight-line vs. graded topic. Administrators see the other attribution as a dashed outline and a legend; participants see the even-quarter caption. Chips: fair value, the true-up at the first vest under an estimate, cost booked to date and the reversal on a termination or closing, the excess tax benefit (or shortfall, or the IAS 12 equity effect under IFRS), no reversal on expiry, and replacement awards (Not modeled). Under IFRS 2 the band notes the lock and the one fair value (7.6.14).
+- **Bottom panels:** for the participant, "Your value vs. the company's cost": $18,200 of expense (4,000 × $4.55, fixed at grant) against $30,000 of income (2,000 × $15.00). For the administrator, journal entries: the selected quarter's expense and deferred tax, then the reversal, the exercise and any expiry write-off.
+- **Details:** topics for every Accounting chip and bar, with values from `DetailsPanel/accountingValues.js`. Under IFRS 2, "Why graded is locked" offers "Switch the standard to US GAAP", one Undo step.
+- **Section 8 figures on screen:** Q1 2026 $947; Q2 2027 $1,133 (graded $1,258); Q4 2027 $1,146 with deferred tax $241; the exercise entries (Cash $20,000 + APIC $9,100 / $29,100; Taxes payable $6,300 / DTA $1,911 + income tax expense $4,389); on a termination Oct 1, 2027, the $193 reversal, $40 deferred tax reversal and the $1,592 write-off if the 1,666 expire.
+- **Fixed in passing:** a borrowed field's element id replaced every character with a dash (`/./g` for `/\./g`), so two borrowed fields could share one id. Day counts in the forfeiture math read "1,461", not "1461".
+
+### Differences from the wireframes
+
+- **Figures:** Q2 2027 is $1,133 and the termination's deferred tax reversal is $40, not $1,134 and $41 (CLAUDE.md 7.9).
+- **Chips** (fair value, excess tax benefit, and the termination's reversal) sit on their own row under the bars, so a label never covers a bar. Screen 7 draws the band without chips. The design pass (milestone 8) may revisit this with `lib/layout.js`.
+- **The journal** follows the selected bar. Screen 7 keeps Q4 2027 in the journal while Q2 2027 is selected. With no bar selected, the build shows Q4 2027, the last quarter before the exercise (7.8.13).
+- **The bars** have no y-axis maximum label (screen 7's "$2,700"). Each bar's amount is in its accessible name and in Details.
+- **"Export CSV"** (screen 7) isn't built: sheet 16 lists it as Next (open question 22).
+- **Percent settings** show without trailing zeros: the risk-free rate reads "4%", not "4.00%".
+- **Expected term** is a select (Simplified, or Typed with "Next"), with "6.08 years, by the simplified method" as its hint. Screen 7 draws a text field reading "6.08 yrs". A typed term waits on open question 54.
+- **Participant side panel:** the registry fields come first (Standard, Valuation model, Explain in plain language), then Spread over and the fair value box. Screen 3 puts the switch last, after the fair value. Each field also shows its hint, and the fair value box adds "× 4,000 = $18,200 to expense".
+- **The corporate rate** shows at the end of the Accounting side panel, read-only with "Change in Tax", because Settings editor groups sheet 7 lists it in the Accounting group. It belongs to Tax (section 6). Screen 7 leaves it out.
+
+
 ## Milestone 4: Filings lens (Dec 9, 2026)
 
 The Filings lens in both views: its settings, its band with the proxy and trading-window rows, the conflict banner with fixes and Undo, its bottom panels, and Details topics for Filings chips and the spine markers. From How It Works sheets 5, 8, 11, 12, 21 to 24 and Participant vs Admin screens 2 and 6. `npm test`: 770 passed.

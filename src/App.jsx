@@ -39,7 +39,7 @@ const isTextField = (el) => el && (el.tagName === 'INPUT' || el.tagName === 'TEX
 
 // The panel for the band in focus, left of Details (sheet 23).
 function BottomRow({ view, shown, ui, dimmed, actions }) {
-  const panel = shown ? bottomPanel(shown.state, shown.results, view, ui.focus) : null;
+  const panel = shown ? bottomPanel(shown.state, shown.results, view, ui.focus, ui.selection) : null;
   const details = shown ? detailsFor(ui.selection, shown.state, shown.results, view, ui.lenses) : null;
   const suggestions = shown && !details ? suggestionsFor(shown.state, shown.results, view, ui.lenses) : [];
   const dismissed = shown
@@ -201,6 +201,7 @@ export default function App() {
           onChange={onFieldChange}
           onFocusLens={actions.focusLens}
           onGoToField={goToField}
+          onSetView={actions.setView}
         />
         <main className="main">
           <GrantStrip

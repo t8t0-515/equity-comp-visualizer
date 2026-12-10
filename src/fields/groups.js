@@ -82,8 +82,30 @@ export const groups = [
       },
     ],
   },
-  // Their fields join the registry with each lens (milestones 5 and 6).
-  { id: 'acct', key: 'editor.groups.acct', lens: 'accounting', sections: [] },
+  // Settings editor groups sheet 7. The corporate rate lives in Tax and shows
+  // here read-only with "Change in Tax" (borrows), after the group's own fields.
+  {
+    id: 'acct',
+    key: 'editor.groups.acct',
+    lens: 'accounting',
+    borrows: ['settings.tax.corporateRate'],
+    borrowsLast: true,
+    sections: [
+      { id: 'standard', fields: ['settings.accounting.standard', 'settings.accounting.attribution', 'settings.accounting.forfeitures', 'settings.accounting.forfeitureRate'] },
+      {
+        id: 'valuation',
+        fields: [
+          'settings.accounting.model',
+          'settings.accounting.expectedTerm.method',
+          'settings.accounting.volatility',
+          'settings.accounting.riskFreeRate',
+          'settings.accounting.dividendYield',
+        ],
+      },
+      { id: 'display', fields: ['settings.accounting.plainLanguage'] },
+    ],
+  },
+  // Its fields join the registry with the lens (milestone 6).
   { id: 'wi', key: 'editor.groups.wi', lens: 'whatIf', sections: [] },
 ];
 

@@ -151,7 +151,7 @@ describe('showing and editing', () => {
     expect(sale({ 'plan.exercise.method': 'sameDaySale', 'plan.sale.allExercised': false })).toEqual(['plan.sale.enabled']);
   });
 
-  it('makes vesting start, rounding, company payroll and company filing duties read-only for participants (CLAUDE.md 7.11.4)', () => {
+  it('makes vesting start, rounding, company payroll, company filing duties and accounting policy read-only for participants (CLAUDE.md 7.11.4, sheet 6)', () => {
     const readOnly = registry.filter((f) => !isEditable(f, 'participant')).map((f) => f.path);
     expect(readOnly).toEqual([
       'vesting.start',
@@ -168,6 +168,15 @@ describe('showing and editing', () => {
       'settings.filings.proxy',
       'settings.filings.windowCloseDay',
       'settings.filings.windowClosedThroughDay',
+      'settings.accounting.standard',
+      'settings.accounting.attribution',
+      'settings.accounting.forfeitures',
+      'settings.accounting.forfeitureRate',
+      'settings.accounting.model',
+      'settings.accounting.expectedTerm.method',
+      'settings.accounting.volatility',
+      'settings.accounting.riskFreeRate',
+      'settings.accounting.dividendYield',
     ]);
     expect(registry.every((f) => isEditable(f, 'admin'))).toBe(true);
   });
@@ -177,6 +186,30 @@ describe('showing and editing', () => {
     const panel = (view) => tax.filter((f) => inPanel(f, view)).map((f) => f.path.split('.').at(-1));
     expect(panel('participant')).toEqual(['withholdingMethod', 'underSSWageBase', 'additionalMedicare', 'bracket', 'ltRate', 'stateRate', 'niit']);
     expect(panel('admin')).toEqual(['withholdingMethod', 'over1M', 'underSSWageBase', 'additionalMedicare', 'covered162m', 'corporateRate']);
+  });
+
+  it("shows each view's own Accounting settings in the side panel (How It Works sheet 6, screens 3 and 7)", () => {
+    const acct = registry.filter((f) => f.group === 'acct');
+    const panel = (view) => acct.filter((f) => inPanel(f, view)).map((f) => f.path.split('.').slice(2).join('.'));
+    expect(panel('participant')).toEqual(['standard', 'model', 'plainLanguage']);
+    expect(panel('admin')).toEqual(['standard', 'attribution', 'forfeitures', 'forfeitureRate', 'model', 'expectedTerm.method', 'volatility', 'riskFreeRate', 'dividendYield']);
+  });
+
+  it('names the IFRS 2 locks on attribution and forfeitures, and shows the rate only with an estimate', () => {
+    expect(fieldAt('settings.accounting.attribution').lock).toBe('ifrs2Graded');
+    expect(fieldAt('settings.accounting.forfeitures').lock).toBe('ifrs2Estimate');
+    const rate = fieldAt('settings.accounting.forfeitureRate');
+    expect(isShown(rate, defaults)).toBe(false);
+    expect(isShown(rate, applyChanges(defaults, { 'settings.accounting.forfeitures': 'estimate' }))).toBe(true);
+    // IFRS 2 forces an estimate without changing the reader's own choice.
+    const ifrs = applyChanges(defaults, { 'settings.accounting.standard': 'ifrs2' });
+    expect(ifrs.settings.accounting.forfeitures).toBe('asOccur');
+    expect(isShown(rate, ifrs)).toBe(true);
+  });
+
+  it('shows the lattice model and a typed expected term as Next, never chosen', () => {
+    expect(acceptsValue(fieldAt('settings.accounting.model'), 'lattice')).toBe(false);
+    expect(acceptsValue(fieldAt('settings.accounting.expectedTerm.method'), 'typed')).toBe(false);
   });
 
   it('offers the rates from the rules file, with aggregate withholding as Next (open question 10)', () => {
