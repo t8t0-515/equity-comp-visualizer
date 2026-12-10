@@ -5,12 +5,13 @@
 // an arrow says it's later.
 
 import { useLayoutEffect, useRef, useState } from 'react';
-import { packRows } from '../../lib/layout.js';
+import { packRows, placeCentered } from '../../lib/layout.js';
 import { forView } from '../../lib/text.js';
 import { LENSES } from '../../state/ui.js';
 import { spineSelection } from '../DetailsPanel/details.js';
 import { Band, BandLabel } from './Band.jsx';
-import { makeScale, stackLabels, timelineModel, toUtc } from './model.js';
+import { makeScale, timelineModel, toUtc } from './model.js';
+import { clearWidths, textWidth } from './measure.js';
 import { accountingBand } from './accountingBand.js';
 import { filingsBand } from './filingsBand.js';
 import { chipSelection, taxBand } from './taxBand.js';
@@ -21,9 +22,13 @@ export const BANDS = { tax: taxBand, filings: filingsBand, accounting: accountin
 
 // A width to lay out with before the track is measured (and on the server).
 const FALLBACK_WIDTH = 880;
-// Roughly the width of one character of a 12px label, for the overlap check.
-const CHAR_WIDTH = 6.8;
 const LABEL_ROW = 34;
+// Space between two labels on the same line.
+const LABEL_GAP = 12;
+// A what-if label starts this far left of its date (the diamond's half) and
+// adds the diamond and its gap to the text.
+const WHAT_IF_INSET = 5;
+const WHAT_IF_MARK = 20;
 // Room under the spine for the what-if diamonds (sheet 10).
 const WHAT_IF_ROW = 26;
 // Each further line of what-if labels, when two would collide.
@@ -44,18 +49,50 @@ function useTrackWidth() {
   return [ref, width];
 }
 
-const labelWidth = (mark) => Math.max(mark.name.length, mark.dateText.length) * CHAR_WIDTH + 8;
+// A spine label's width: its name (semibold) or its date, whichever is wider.
+const labelWidth = (mark) => Math.max(textWidth(mark.past ? `${mark.name} →` : mark.name, 12, 600), textWidth(mark.dateText, 12)) + 4;
 
-// Where each label goes: centered on its date, kept inside the track, and
-// lifted to a second line when it would run into the one before.
-function placeLabels(marks, width) {
-  const placed = marks.map((mark) => {
-    const w = labelWidth(mark);
-    const center = Math.min(Math.max(mark.x, w / 2), width - w / 2);
-    return { ...mark, w, center };
-  });
-  const rows = stackLabels(placed.map((m) => ({ x: m.center, width: m.w })));
-  return placed.map((m, i) => ({ ...m, row: rows[i] }));
+/**
+ * Where each spine label goes: centered on its date, kept inside the track,
+ * and lifted a line for each label it would run into (open question 43).
+ * Returns the labels with left, w and row, and how many rows they use.
+ */
+export function placeLabels(marks, width) {
+  const items = marks.map((mark) => ({ x: mark.x, w: Math.min(labelWidth(mark), width) }));
+  const { placed, rows } = placeCentered(items, width, LABEL_GAP);
+  return { labels: marks.map((m, i) => ({ ...m, w: items[i].w, left: placed[i].left, row: placed[i].row })), rows: Math.max(rows, 1) };
+}
+
+/** The spine's labels, the expiration's included, laid out (placeLabels). */
+export function spineLabels(model, at, width) {
+  const marks = model.events.map((e) => ({ ...e, x: at(e.date) }));
+  if (model.expiry) {
+    const { expiry } = model;
+    marks.push({ id: 'expires', kind: 'event', name: expiry.name, dateText: expiry.dateText, x: expiry.past ? width : at(expiry.date), past: expiry.past });
+  }
+  return placeLabels(marks, width);
+}
+
+/** Rows for the what-if labels, which run right from their diamonds. */
+export function placeWhatIf(marks, at) {
+  return packRows(marks.map((m) => ({ left: at(m.date) - WHAT_IF_INSET, right: at(m.date) - WHAT_IF_INSET + WHAT_IF_MARK + textWidth(m.name, 12, 600) })));
+}
+
+// Measured widths change once the page's fonts have loaded: lay out again.
+function useFontsLoaded() {
+  const [, setLoaded] = useState(0);
+  useLayoutEffect(() => {
+    if (typeof document === 'undefined' || !document.fonts?.ready) return undefined;
+    let live = true;
+    document.fonts.ready.then(() => {
+      if (!live) return;
+      clearWidths();
+      setLoaded((n) => n + 1);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
 }
 
 const noop = () => {};
@@ -70,25 +107,16 @@ export const whatIfChipFor = (type, view) => {
 export function Timeline({ view, shown, dimmed, ui, updated = [], onSelect = noop, onFocusLens = noop, onPlanExercise = noop, onWhatIfMark = noop, onAddEvent = noop }) {
   const { t } = forView(view);
   const [trackRef, width] = useTrackWidth();
+  useFontsLoaded();
   const model = shown ? timelineModel(shown.state, shown.results, view, ui?.lenses ?? []) : null;
   const x = model ? makeScale(model.domain, width) : null;
   const at = (date) => Math.round(x(toUtc(date)));
 
-  let labels = [];
-  let rowsUsed = 1;
-  if (model) {
-    const marks = model.events.map((e) => ({ ...e, x: at(e.date) }));
-    if (model.expiry) {
-      const { expiry } = model;
-      marks.push({ id: 'expires', kind: 'event', name: expiry.name, dateText: expiry.dateText, x: expiry.past ? width : at(expiry.date), past: expiry.past });
-    }
-    labels = placeLabels(marks, width);
-    rowsUsed = Math.max(...labels.map((l) => l.row)) + 1;
-  }
+  const { labels, rows: rowsUsed } = model ? spineLabels(model, at, width) : { labels: [], rows: 1 };
   const spineTop = rowsUsed * LABEL_ROW + 14;
   // What-if labels run right from their diamond; one that would run into
   // another drops a line.
-  const whatIfRows = model ? packRows(model.whatIf.map((m) => ({ left: at(m.date) - 5, right: at(m.date) + 10 + m.name.length * CHAR_WIDTH }))) : [];
+  const whatIfRows = model ? placeWhatIf(model.whatIf, at) : [];
   const whatIfHeight = whatIfRows.length ? WHAT_IF_ROW + Math.max(...whatIfRows) * WHAT_IF_LINE : 0;
 
   return (
@@ -121,7 +149,7 @@ export function Timeline({ view, shown, dimmed, ui, updated = [], onSelect = noo
                   <li
                     key={mark.id}
                     className={`event-label${mark.past ? ' past' : ''}${mark.conflict ? ' conflict' : ''}${mark.cancelled ? ' cancelled' : ''}`}
-                    style={{ left: mark.center - mark.w / 2, width: mark.w, top: (rowsUsed - 1 - mark.row) * LABEL_ROW + 4 }}
+                    style={{ left: mark.left, width: mark.w, top: (rowsUsed - 1 - mark.row) * LABEL_ROW + 4 }}
                   >
                     <button
                       type="button"

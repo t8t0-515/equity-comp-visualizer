@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { makeScale, stackLabels, timelineModel, toUtc } from '../../src/components/Timeline/model.js';
+import { makeScale, timelineModel, toUtc } from '../../src/components/Timeline/model.js';
 import { compute } from '../../src/engine/compute.js';
 import { applyChanges } from '../../src/state/changes.js';
 import { defaults } from '../../src/state/defaults.js';
@@ -94,15 +94,5 @@ describe('timeline model (How It Works sheet 22)', () => {
     expect(x(toUtc('2026-01-01'))).toBe(0);
     expect(x(toUtc('2030-07-01'))).toBe(1000);
     expect(toUtc('2028-03-02').toISOString()).toBe('2028-03-02T00:00:00.000Z');
-  });
-});
-
-describe('label stacking', () => {
-  it('keeps labels on one line when they fit', () => {
-    expect(stackLabels([{ x: 50, width: 80 }, { x: 200, width: 80 }, { x: 350, width: 80 }])).toEqual([0, 0, 0]);
-  });
-
-  it('lifts a label that would run into the one before onto a second line', () => {
-    expect(stackLabels([{ x: 50, width: 80 }, { x: 100, width: 80 }, { x: 250, width: 80 }])).toEqual([0, 1, 0]);
   });
 });

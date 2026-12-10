@@ -10,21 +10,21 @@
 // (sheets 8 and 22C).
 
 import { addCalendarDays } from '../../lib/dates.js';
-import { packRows } from '../../lib/layout.js';
+import { centeredLeft, packRows } from '../../lib/layout.js';
 import { forView, tf as fill } from '../../lib/text.js';
+import { textWidth } from './measure.js';
 import { chipSelection } from './taxBand.js';
 
-// Rough widths of a character in a chip's title (12px, semibold) and sub
-// line (11px), for laying out before anything is measured.
-const TITLE_CHAR = 6.9;
-const SUB_CHAR = 6.1;
+// A chip's padding and border, left and right; its title is 12px semibold
+// and its sub line 11px (app.css).
 const CHIP_PADDING = 22;
 const CHIP_ROW = 46;
 const SPAN_ROW = 30;
-const PROMPT_CHAR = 6.6;
 const GAP = 8;
 
-const chipWidth = (chip) => Math.ceil(Math.max(chip.title.length * TITLE_CHAR, (chip.sub ?? '').length * SUB_CHAR) + CHIP_PADDING);
+const chipWidth = (chip) => Math.max(textWidth(chip.title, 12, 600), textWidth(chip.sub ?? '', 11)) + CHIP_PADDING;
+// The prompt's words and its link, 13px, with the space between.
+const promptWidth = (prompt) => textWidth(`${prompt.text} ${prompt.action}`, 13) + 4;
 
 /**
  * Where each chip, span and the prompt go, in pixels. Chips are centered on
@@ -34,13 +34,13 @@ const chipWidth = (chip) => Math.ceil(Math.max(chip.title.length * TITLE_CHAR, (
 export function layoutBand(band, at, width) {
   const chips = band.chips.map((chip) => {
     const w = Math.min(chipWidth(chip), width);
-    const left = Math.min(Math.max(at(chip.date) - w / 2, 0), width - w);
+    const left = centeredLeft(at(chip.date), w, width);
     return { ...chip, left, w };
   });
   const items = chips.map((c) => ({ left: c.left, right: c.left + c.w }));
   let prompt = null;
   if (band.prompt) {
-    const w = Math.ceil((band.prompt.text.length + band.prompt.action.length + 2) * PROMPT_CHAR);
+    const w = Math.min(promptWidth(band.prompt), width);
     const after = Math.max(0, ...items.map((i) => i.right)) + 16;
     const left = Math.min(after, Math.max(width - w, 0));
     prompt = { ...band.prompt, left, w };
@@ -81,14 +81,18 @@ const WINDOW_ROW = 34;
 const WINDOW_CAPTION = 18;
 const MIN_WINDOW = 6;
 
-/** The shaded windows that fall on the axis, in pixels: [{ ...window, left, w }]. */
+/**
+ * The shaded windows that fall on the axis, in pixels: [{ ...window, left, w }].
+ * A window that runs past either end of the track is cut at the end.
+ */
 export function layoutWindows(windows, at, width) {
   return windows
+    .filter((w) => at(w.end) > 0 && at(w.start) < width)
     .map((w) => {
-      const left = at(w.start);
-      return { ...w, left, w: Math.max(at(w.end) - left, MIN_WINDOW) };
-    })
-    .filter((w) => w.left + w.w > 0 && w.left < width);
+      const right = Math.min(at(w.end), width);
+      const w0 = Math.max(right - Math.max(at(w.start), 0), MIN_WINDOW);
+      return { ...w, left: Math.max(Math.min(at(w.start), width - w0), 0), w: w0 };
+    });
 }
 
 // The label of a row under the band's own: what it shows and how to read it.

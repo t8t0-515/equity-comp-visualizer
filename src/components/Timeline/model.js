@@ -239,19 +239,3 @@ export function timelineModel(state, results, view = 'participant', lenses = [])
 
   return { domain, range, years, events: marks, whatIf, expiry, vesting };
 }
-
-/**
- * Lifts event labels that would overlap onto a second line (sheet 22 shows
- * one line; the full label layout is the design pass, milestone 8). widths
- * are the labels' widths in pixels; x their centers. Returns a row (0 or 1)
- * for each label, in the order given, which must be by date.
- */
-export function stackLabels(labels, gap = 12) {
-  const rightEdge = [-Infinity, -Infinity];
-  return labels.map(({ x, width }) => {
-    const left = x - width / 2;
-    const row = left >= rightEdge[0] + gap ? 0 : left >= rightEdge[1] + gap ? 1 : 0;
-    rightEdge[row] = Math.max(rightEdge[row], x + width / 2);
-    return row;
-  });
-}
