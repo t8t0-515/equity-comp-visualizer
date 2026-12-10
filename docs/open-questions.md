@@ -9,12 +9,6 @@ These questions came from comparing CLAUDE.md with the docs. Each one is settled
     - Are shares rounded up to whole shares?
     - Where does leftover cash go?
 
-## Before milestone 6 (What-if)
-
-18. **Exercise after the window: input error or conflict?** content.json has both `scenarioTab.errors.afterWindow` and `banner.messages.exerciseAfterWindow`. *Recommended:* stage 2 checks only the baseline vesting schedule, and anything a what-if causes is a stage-7 conflict. That includes exercising 2,000 shares when only 1,666 are kept.
-19. **Fix date.** Which date does "Exercise 1,666 by Dec 30" write? The walkthrough and section 8 use Dec 1, 2027.
-20. **Change in control.** "Cash-out" and "Cancel" appear on the event card, but there are rules only for "Assumed". Build them, or show them as Not modeled?
-
 ## Raised in milestone 1 (vesting)
 
 23. **Typed cliff percent.** When a cliff percent is typed, how do the remaining options vest after the cliff? The engine shows it as Not modeled for now.
@@ -24,7 +18,6 @@ These questions came from comparing CLAUDE.md with the docs. Each one is settled
 
 ## Raised in milestone 1 (engine)
 
-28. **Which terminations trigger double-trigger acceleration.** The engine accelerates only on "without cause". Should "good reason" (if added) or death and disability also qualify? CLAUDE.md 7.3.4 says "a qualifying termination" without listing them.
 29. **Form 144 due date.** The engine dates the Form 144 on the sale date (filed no later than placing the order, Rule 144(h)). Confirm the timeline should show it there.
 30. **Gain tax rounding.** The engine rounds the income-tax part and the NIIT part separately, then adds them (7.1.3: round each component). Every section 8 figure is the same either way. Confirm.
 32. **Blackouts and a 10b5-1 plan.** The engine doesn't raise the blackout conflict for a sale on or after the plan's first permitted sale date. The banner text implies this ("or set up a 10b5-1 plan well before"), but the brief doesn't say it. Confirm.
@@ -44,6 +37,10 @@ These questions came from comparing CLAUDE.md with the docs. Each one is settled
 
 ## Settled
 
+- **18. Exercise after the window:** a stage-7 conflict, as is exercising more than the events leave; stage 2 checks only the baseline schedule (CLAUDE.md 7.11.7). Settled Dec 10, 2026.
+- **19. Fix date:** the window's close date, with every kept option (CLAUDE.md 7.11.7). The walkthrough's Dec 1 is in 7.9. Settled Dec 10, 2026.
+- **20. Cash-out and cancel:** Not modeled in version 1 (CLAUDE.md 7.7.5). Settled Dec 10, 2026.
+- **28. Qualifying terminations:** only without cause triggers double-trigger acceleration (CLAUDE.md 7.3.4). Settled Dec 10, 2026.
 - **12. Earnings dates:** 10-Q 40 days and 10-K 60 days after period end, fixed in `rules/filingRules.js`; MNPI 8-Ks aren't modeled (CLAUDE.md 7.5.5). Settled Dec 9, 2026, with 31.
 - **13. Proxy date:** 120 days after the fiscal year end, one row per proxy from the grant through the exercise (CLAUDE.md 7.5.6). Settled Dec 9, 2026.
 - **14. Pre-clearance banner:** the same conflict and fix in the admin voice (CLAUDE.md 7.5.7). Settled Dec 9, 2026.

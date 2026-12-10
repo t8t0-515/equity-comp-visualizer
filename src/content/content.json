@@ -1119,6 +1119,25 @@
           "lead": "Not modeled yet:",
           "text": "the {year} rules aren't loaded, so {piece} for this date isn't shown."
         }
+      },
+      "exerciseMoreThanVested": {
+        "participant": {
+          "lead": "Plan conflict:",
+          "text": {
+            "one": "you plan to exercise {shares} options on {exerciseDate}, but only {count} is yours to exercise then.",
+            "other": "you plan to exercise {shares} options on {exerciseDate}, but only {count} are yours to exercise then."
+          },
+          "fixes": {
+            "useVested": "Exercise {vested}"
+          }
+        },
+        "admin": {
+          "lead": "Plan conflict:",
+          "text": "{holderPossessive} planned exercise of {shares} options on {exerciseDate} is more than the {vested} they hold then.",
+          "fixes": {
+            "useVested": "Set it to {vested}"
+          }
+        }
       }
     },
     "fixed": {
@@ -1128,7 +1147,10 @@
       "priceSet": "exercise price set to {price}. The Section 409A warning is cleared.",
       "windowExtended": "window extended to {windowClose}. The Accounting band now shows the modification.",
       "saleMovedNoForm144": "sale moved to {newDate}. The blackout conflict is cleared, and the Form 4 due date moved with it.",
-      "coolingOffSaleMoved": "sale moved to {newDate}. The cooling-off conflict is cleared, and the filings moved with it."
+      "coolingOffSaleMoved": "sale moved to {newDate}. The cooling-off conflict is cleared, and the filings moved with it.",
+      "exerciseShares": "exercise set to {shares} options. The plan conflict is cleared, and tax and the sale now use {shares} shares.",
+      "exercisePlanned": "exercise of {shares} options planned for {newDate}, the day the window closes.",
+      "windowLonger": "window set to {months} months, so it closes {windowClose}. The plan conflict is cleared."
     },
     "holderPossessive": {
       "officer": "the officer's",
@@ -1140,7 +1162,8 @@
       "label": "Dismissed",
       "showAgain": "Show again"
     },
-    "region": "Conflicts and warnings"
+    "region": "Conflicts and warnings",
+    "windowLength": "{months}-month"
   },
   "timeline": {
     "title": "Timeline",

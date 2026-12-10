@@ -104,6 +104,11 @@ export function validateFields(state) {
   return errors;
 }
 
+// A change in control on or before the exercise can accelerate vesting, so
+// the baseline schedule no longer limits the exercise: stage 7 checks it
+// against what the events leave exercisable (CLAUDE.md 7.11.7).
+const accelerationPossible = (state, date) => state.events.some((e) => e.type === 'changeInControl' && e.date <= date);
+
 /** Dates and share counts against the baseline schedule. */
 export function validatePlan(state, { schedule, expiration }) {
   const errors = [];
@@ -115,7 +120,7 @@ export function validatePlan(state, { schedule, expiration }) {
   const ex = plan.exercise;
   if (ex.enabled) {
     if (!inLife(ex.date)) errors.push(err('outsideGrantLife', 'plan.exercise.date', lifeValues));
-    else {
+    else if (!accelerationPossible(state, ex.date)) {
       const vested = vestedOn(schedule, ex.date);
       if (vested === 0) {
         const firstVest = schedule.tranches[0].date;

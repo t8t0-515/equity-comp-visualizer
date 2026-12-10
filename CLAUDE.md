@@ -367,7 +367,7 @@ These are the judgment calls. Each one is decided here so the engine, the tests 
    - The cliff vests floor(options × cliff months ÷ length) unless a percent is typed.
    - The last vest brings the total to the grant.
 3. **Termination:** vests dated on or before the last day count. Everything later is forfeited.
-4. **Change in control, double trigger:** a qualifying termination within the window, counted with `addMonths` from closing, accelerates every unvested option on the termination date.
+4. **Change in control, double trigger:** a qualifying termination within the window, counted with `addMonths` from closing, accelerates every unvested option on the termination date. Only a termination without cause qualifies (open question 28, settled Dec 10, 2026).
 
 ### 7.4 Tax
 
@@ -483,6 +483,7 @@ These are the judgment calls. Each one is decided here so the engine, the tests 
    - All three are settings.
 3. Extending a window is a modification (ASC 718-20-35-3). The window can't run past the original expiration.
 4. Assumed options are shown in the original share terms.
+5. **Cash-out and cancel** (open question 20, settled Dec 10, 2026): a change in control's treatment can be picked as either, but only Assumed has rules in version 1. The other two show as Not modeled, with no numbers, and change no outcome.
 
 ### 7.8 Display
 
@@ -550,6 +551,8 @@ Three figures differ by $1. The wireframes still show the old values, and the an
 
 With $40, the deferred tax account closes to exactly zero: $1,632 booked, then $40 reversed and $1,592 written off. With $41 it would be off by $1.
 
+One fix also differs. The walkthrough (page 12) applies "Exercise 1,666 by Dec 30" as an exercise on Dec 1, 2027. The fix writes Dec 30, 2027, the date its button names (7.11.7). Every tax figure is the same: the same FMV, and wages on the 2027 W-2. Section 8's "exercise Dec 1, 2027" rows stay as their own scenario.
+
 One severity also differs. The rules doc lists "withholding below the estimated tax" as a warning, but the screens show it only in Details, as the withholding gap. Treat it as a notice, so the default screen has no amber banner.
 
 ### 7.10 Open decisions (settle before building the affected part)
@@ -591,6 +594,12 @@ Everything else open is listed in `docs/open-questions.md`, each with the milest
    - Switching the view, opening or closing lenses, moving the focus and selecting aren't steps. Undo leaves them as they are, unless the step it undoes changed them (Reset changes the lenses). Everything else returns exactly to the state before the step.
    - A typed field updates state on every keystroke that reads as a value. On leaving the field, text that doesn't is stored as typed, so it stays in the field, shows its input error and travels in the link. A field that can follow another value stores null when left empty.
    - A link opened in the tab starts a fresh history.
+7. **What a what-if breaks** (open questions 18 and 19, settled Dec 10, 2026).
+   - Stage 2 checks the exercise against the baseline schedule only. A plan that a what-if breaks is a stage-7 conflict: an exercise after the window (`exerciseAfterWindow`), or more options exercised than the events leave (`exerciseMoreThanVested`, checked only when the exercise is inside any window).
+   - A change in control on or before the exercise date can accelerate vesting, so stage 2 skips its vested checks then, and `exerciseMoreThanVested` does the checking. What can be exercised on a date: vested on the schedule; every option from an acceleration on; and from the last day on, only what was kept.
+   - The participant's fix for an exercise after the window writes the window's close date and every kept option: "Exercise 1,666 by Dec 30" writes Dec 30, 2027 and 1,666. The walkthrough's Dec 1, 2027 is listed in 7.9.
+   - The lapse warning's fix: with no exercise planned, it plans one for every kept option on the close date. With an exercise in the window for fewer, it raises the shares to every kept option and keeps the date. With the exercise before the last day it offers none, since version 1 has one exercise.
+   - The administrator's words offer no exercise fix. They offer "Add to the notice" (Next), "Extend the window" (opens the setting) and "Try a 12-month window", which sets the voluntary or without-cause window to 12 months. It shows only when that window would reach the exercise date and the original expiration, and not for cause. The 12 months is a suggestion to try, not a rule; it lives in `rules/conflictRules.js`. The participant's Details topic on the window offers the same button.
 
 ---
 

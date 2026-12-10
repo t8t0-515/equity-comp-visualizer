@@ -4,7 +4,36 @@
 // details.topics for notices. Adding a check means adding one entry here.
 // Rules import nothing.
 //
-// ctx: { state, r (results so far), blackoutOn(date), blackoutAppliesOn(date) }
+// ctx: { state, r (results so far), blackoutOn(date), blackoutAppliesOn(date),
+//        addMonths(date, n) (CLAUDE.md 7.2.3) }
+
+const WINDOW_CITE = 'Plan terms: post-termination exercise window';
+
+// The window the admin's "Try a {window} window" suggests (CLAUDE.md 7.11.7).
+// A suggestion to try, not a rule: the plan sets the real window.
+export const TRY_WINDOW_MONTHS = 12;
+
+// Whether a 12-month voluntary or without-cause window would reach the
+// exercise. For cause has no window to lengthen, and no window runs past
+// the original expiration (7.7.3).
+function tryWindowReaches({ state, r, addMonths }, exerciseDate) {
+  if (r.outcome.terminationReason === 'forCause') return false;
+  const current = state.settings.whatIf.windows.voluntaryOrWithoutCause;
+  if (current && current.months != null && current.months >= TRY_WINDOW_MONTHS) return false;
+  const closes = addMonths(r.outcome.lastDay, TRY_WINDOW_MONTHS);
+  return exerciseDate <= closes && exerciseDate <= r.expiration;
+}
+
+// The lapse warning's fix (CLAUDE.md 7.11.7): with no exercise planned, plan
+// one for every kept option on the day the window closes; with one in the
+// window for fewer, exercise every kept option on its date. An exercise
+// before the last day can't take more: version 1 has one exercise.
+function lapseFix(r, ex, w) {
+  const kept = r.outcome.kept;
+  if (!ex) return { label: 'exercise', change: { 'plan.exercise.enabled': true, 'plan.exercise.date': w.closes, 'plan.exercise.shares': kept } };
+  if (ex.date >= r.outcome.lastDay) return { label: 'exercise', change: { 'plan.exercise.shares': kept } };
+  return null;
+}
 
 export const conflictRules = [
   {
@@ -57,15 +86,25 @@ export const conflictRules = [
   {
     id: 'exerciseAfterWindow',
     level: 'conflict',
-    check: ({ r }) => {
+    check: (ctx) => {
+      const { r } = ctx;
       const w = r.outcome.window;
       const ex = r.tx.exercise;
       if (!w || !ex || ex.date <= w.closes) return null;
+      const kept = r.outcome.kept;
       return {
         items: ['exercise', 'window'],
-        values: { exerciseDate: ex.date, windowClose: w.closes, count: r.outcome.kept, shares: r.outcome.kept },
-        cite: 'Plan terms: post-termination exercise window',
-        fix: null, // which date the fix writes is open question 19
+        values: {
+          exerciseDate: ex.date,
+          windowClose: w.closes,
+          count: kept,
+          shares: kept,
+          // The admin's "Try a 12-month window", when that would reach the exercise.
+          tryWindowMonths: tryWindowReaches(ctx, ex.date) ? TRY_WINDOW_MONTHS : null,
+        },
+        cite: WINDOW_CITE,
+        // Exercise every kept option on the day the window closes (7.11.7).
+        fix: kept > 0 ? { label: 'moveExercise', change: { 'plan.exercise.date': w.closes, 'plan.exercise.shares': kept } } : null,
       };
     },
   },
@@ -82,8 +121,26 @@ export const conflictRules = [
       return {
         items: ['window'],
         values: { count, windowClose: w.closes, shares: count },
-        cite: 'Plan terms: post-termination exercise window',
-        fix: null, // open question 19
+        cite: WINDOW_CITE,
+        fix: lapseFix(r, ex, w),
+      };
+    },
+  },
+  {
+    // More options exercised than the events leave the holder (open question
+    // 18, CLAUDE.md 7.11.7). An exercise after the window is the conflict above.
+    id: 'exerciseMoreThanVested',
+    level: 'conflict',
+    check: ({ r }) => {
+      const ex = r.tx.exercise;
+      const available = r.outcome.exercisable;
+      if (!ex || available == null || ex.shares <= available) return null;
+      if (r.outcome.window && ex.date > r.outcome.window.closes) return null;
+      return {
+        items: ['exercise'],
+        values: { exerciseDate: ex.date, shares: ex.shares, vested: available, count: available },
+        cite: r.outcome.lastDay && ex.date >= r.outcome.lastDay ? WINDOW_CITE : 'Plan terms: vesting schedule',
+        fix: available > 0 ? { label: 'useVested', change: { 'plan.exercise.shares': available } } : null,
       };
     },
   },

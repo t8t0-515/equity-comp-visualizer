@@ -16,7 +16,15 @@ export const FINDING_LENS = {
   coolingOff: 'filings',
   exerciseAfterWindow: 'whatIf',
   unexercisedWillLapse: 'whatIf',
+  exerciseMoreThanVested: 'whatIf',
 };
+
+// Fixes the participant's words offer but the administrator's don't: the
+// admin voice asks for a notice or a longer window instead (sheet 21).
+const PARTICIPANT_FIXES = ['exerciseAfterWindow', 'unexercisedWillLapse'];
+
+/** The change "Try a {window} window" makes: the plan's voluntary or without-cause window (7.11.7). */
+export const tryWindowChange = (months) => ({ 'settings.whatIf.windows.voluntaryOrWithoutCause': { months } });
 
 const BANNER_LEVELS = ['conflict', 'warning'];
 
@@ -46,13 +54,14 @@ export function holderPossessive(state, view) {
 }
 
 // The finding's raw values, under the names the banner's words use.
-function messageValues(finding, state) {
+function messageValues(finding, state, view) {
   const v = finding.values;
   return {
     ...v,
     reopenShort: v.reopen,
     firstSaleShort: v.firstSaleDate,
     closeShort: v.windowClose,
+    window: v.tryWindowMonths ? forView(view).tf('banner.windowLength', { months: v.tryWindowMonths }) : undefined,
   };
 }
 
@@ -64,15 +73,19 @@ function messageKey(finding, state, view) {
   return `${base}.${view === 'admin' ? 'admin' : 'participant'}`;
 }
 
-// The buttons a finding offers, in order. Fixes whose rule isn't settled
-// (open question 19) offer none.
+// The buttons a finding offers, in order.
 function buttons(finding, state, view) {
   const list = [];
-  if (finding.fix) list.push({ id: finding.fix.label, kind: 'change', change: finding.fix.change });
+  const fixShown = finding.fix && !(view === 'admin' && PARTICIPANT_FIXES.includes(finding.id));
+  if (fixShown) list.push({ id: finding.fix.label, kind: 'change', change: finding.fix.change });
   if (view !== 'admin' && finding.id === 'saleInBlackout') list.push({ id: 'tryPlan', kind: 'open', field: 'settings.filings.tenb51.enabled' });
   if (view !== 'admin' && finding.id === 'coolingOff') list.push({ id: 'adoptEarlier', kind: 'open', field: 'settings.filings.tenb51.adoptionDate' });
   if (finding.level === 'warning' && finding.id === 'discountedOption') list.push({ id: 'keep', kind: 'dismiss', key: dismissKey(finding) });
-  if (view === 'admin' && ['exerciseAfterWindow', 'unexercisedWillLapse'].includes(finding.id)) list.push({ id: 'addToNotice', kind: 'next' });
+  if (view === 'admin' && PARTICIPANT_FIXES.includes(finding.id)) list.push({ id: 'addToNotice', kind: 'next' });
+  if (view === 'admin' && finding.id === 'exerciseAfterWindow') {
+    list.push({ id: 'extend', kind: 'open', field: 'settings.whatIf.extendWindow' });
+    if (finding.values.tryWindowMonths) list.push({ id: 'tryLonger', kind: 'change', change: tryWindowChange(finding.values.tryWindowMonths) });
+  }
   return list;
 }
 
@@ -83,7 +96,7 @@ function buttons(finding, state, view) {
 export function bannerMessage(finding, state, view = 'participant') {
   const { tfUsing, t } = forView(view);
   const key = messageKey(finding, state, view);
-  const values = { ...messageValues(finding, state), holderPossessive: holderPossessive(state, view) };
+  const values = { ...messageValues(finding, state, view), holderPossessive: holderPossessive(state, view) };
   const text = tfUsing(`${key}.text`, values);
   const short = hasKey(`${key}.short`) ? tfUsing(`${key}.short`, values) : text;
   return {
@@ -111,6 +124,16 @@ export function fixedMessage(finding, button, after, view = 'participant') {
     const form144 = after.status === 'ok' && after.filings.items.some((i) => i.id === 'form144');
     const key = finding.id === 'coolingOff' ? 'coolingOffSaleMoved' : form144 ? 'saleMoved' : 'saleMovedNoForm144';
     text = tf(`banner.fixed.${key}`, { newDate: change['plan.sale.date'] });
+  } else if ('plan.exercise.date' in change && 'plan.exercise.enabled' in change) {
+    text = tf('banner.fixed.exercisePlanned', { shares: change['plan.exercise.shares'], newDate: change['plan.exercise.date'] });
+  } else if ('plan.exercise.date' in change) {
+    text = tf('banner.fixed.exerciseMoved', { shares: change['plan.exercise.shares'], newDate: change['plan.exercise.date'] });
+  } else if ('plan.exercise.shares' in change) {
+    text = tf('banner.fixed.exerciseShares', { shares: change['plan.exercise.shares'] });
+  } else if ('settings.whatIf.windows.voluntaryOrWithoutCause' in change) {
+    const closes = after.status === 'ok' ? after.outcome.window?.closes : null;
+    if (!closes) return null;
+    text = tf('banner.fixed.windowLonger', { months: change['settings.whatIf.windows.voluntaryOrWithoutCause'].months, windowClose: closes });
   } else if ('grant.strike' in change) {
     text = tf('banner.fixed.priceSet', { price: change['grant.strike'] });
   } else {
