@@ -213,7 +213,7 @@ equity-comp-visualizer/
 └── tests/
     ├── engine/ · rules/ · fields/ · state/ · lib/ · components/
     ├── answer-key.test.js · content.test.js · invariants.test.js
-    └── fixtures/      answer-key.json · dependency-matrix.json
+    └── fixtures/      answer-key.json · dependency-matrix.json · share-links-v1.json
 ```
 
 This differs from the How It's Built doc in five places:
@@ -311,7 +311,8 @@ export const defaults = {
 - A link with an older `version` runs through `migrations.js`.
 - An unknown version resets to the defaults with a notice.
 - Any change to the shape of state bumps `STATE_VERSION` and adds a migration.
-- Version 1 is fixed at the first deploy, not before. No share link exists until the site is published, so changes to the shape before then edit version 1 directly, with no migration. `plan.sale.allExercised` and `ui.dismissed` were added this way.
+- Version 1 was fixed at the first deploy with Share, Dec 9, 2026 (70401d6). Before then, changes to the shape edited version 1 directly; `plan.sale.allExercised` and `ui.dismissed` were added this way. The shape didn't change after that deploy, and every link it could write still opens (checked in milestone 9).
+- `tests/fixtures/share-links-v1.json` freezes version 1: the state's key tree and a set of links. `tests/state/shareLinkV1.test.js` fails on a change to the shape until `STATE_VERSION` is bumped and a migration added, and the frozen links must still open after it. Never edit the fixture's entries.
 
 ---
 

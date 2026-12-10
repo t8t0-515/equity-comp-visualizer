@@ -1,0 +1,1453 @@
+{
+  "_about": "Share links as version 1 writes them, frozen when version 1 was fixed (CLAUDE.md section 6). Never edit an entry: a change to the state shape bumps STATE_VERSION and adds a migration, and these links must still open. tests/state/shareLinkV1.test.js reads this file.",
+  "shape": {
+    "version": "number",
+    "vehicle": "string",
+    "grant": {
+      "date": "string",
+      "options": "number",
+      "strike": "number",
+      "fmvAtGrant": "number",
+      "termYears": "number"
+    },
+    "vesting": {
+      "schedule": "string",
+      "start": "null",
+      "lengthMonths": "number",
+      "cliffMonths": "number",
+      "cliffPercent": "null",
+      "frequency": "string",
+      "rounding": "string"
+    },
+    "plan": {
+      "exercise": {
+        "enabled": "boolean",
+        "date": "string",
+        "shares": "number",
+        "fmv": "number",
+        "method": "string"
+      },
+      "sale": {
+        "enabled": "boolean",
+        "date": "string",
+        "allExercised": "boolean",
+        "shares": "number",
+        "price": "number"
+      }
+    },
+    "holder": {
+      "type": "string",
+      "country": "string"
+    },
+    "company": {
+      "type": "string",
+      "fiscalYearEnd": "string"
+    },
+    "settings": {
+      "tax": {
+        "withholdingMethod": "string",
+        "over1M": "boolean",
+        "underSSWageBase": "boolean",
+        "additionalMedicare": "boolean",
+        "covered162m": "boolean",
+        "corporateRate": "number",
+        "participant": {
+          "bracket": "number",
+          "ltRate": "number",
+          "niit": "boolean",
+          "stateRate": "null"
+        }
+      },
+      "filings": {
+        "section16": "boolean",
+        "affiliate": "boolean",
+        "showWindows": "boolean",
+        "windowCloseDay": "number",
+        "windowClosedThroughDay": "number",
+        "tenb51": {
+          "enabled": "boolean",
+          "adoptionDate": "null"
+        },
+        "companyFilesForm4": "boolean",
+        "preClearance": "boolean",
+        "proxy": "boolean"
+      },
+      "accounting": {
+        "standard": "string",
+        "attribution": "string",
+        "forfeitures": "string",
+        "forfeitureRate": "number",
+        "model": "string",
+        "expectedTerm": {
+          "method": "string",
+          "years": "null"
+        },
+        "volatility": "number",
+        "riskFreeRate": "number",
+        "dividendYield": "number",
+        "plainLanguage": "boolean"
+      },
+      "whatIf": {
+        "windows": {
+          "voluntaryOrWithoutCause": {
+            "days": "number"
+          },
+          "deathOrDisability": {
+            "months": "number"
+          },
+          "forCause": "null"
+        },
+        "extendWindow": "null",
+        "acceleration": {
+          "type": "string",
+          "windowMonths": "number"
+        },
+        "showBaseline": "boolean"
+      }
+    },
+    "events": "array",
+    "ui": {
+      "view": "string",
+      "lenses": "array",
+      "focus": "string",
+      "selection": "null",
+      "dismissed": "array"
+    }
+  },
+  "links": [
+    {
+      "label": "Administrator view, Filings and Accounting open",
+      "hash": "#s=eyJ2ZXJzaW9uIjoxLCJ2ZWhpY2xlIjoibnNvIiwiZ3JhbnQiOnsiZGF0ZSI6IjIwMjYtMDEtMTUiLCJvcHRpb25zIjo0MDAwLCJzdHJpa2UiOjEwLCJmbXZBdEdyYW50IjoxMCwidGVybVllYXJzIjoxMH0sInZlc3RpbmciOnsic2NoZWR1bGUiOiJjbGlmZlRoZW5QZXJpb2RpYyIsInN0YXJ0IjpudWxsLCJsZW5ndGhNb250aHMiOjQ4LCJjbGlmZk1vbnRocyI6MTIsImNsaWZmUGVyY2VudCI6bnVsbCwiZnJlcXVlbmN5IjoibW9udGgiLCJyb3VuZGluZyI6ImN1bXVsYXRpdmVGbG9vciJ9LCJwbGFuIjp7ImV4ZXJjaXNlIjp7ImVuYWJsZWQiOnRydWUsImRhdGUiOiIyMDI4LTAzLTAyIiwic2hhcmVzIjoyMDAwLCJmbXYiOjI1LCJtZXRob2QiOiJjYXNoIn0sInNhbGUiOnsiZW5hYmxlZCI6dHJ1ZSwiZGF0ZSI6IjIwMjktMDQtMTAiLCJhbGxFeGVyY2lzZWQiOnRydWUsInNoYXJlcyI6MjAwMCwicHJpY2UiOjMyfX0sImhvbGRlciI6eyJ0eXBlIjoiZW1wbG95ZWUiLCJjb3VudHJ5IjoiVVMifSwiY29tcGFueSI6eyJ0eXBlIjoicHVibGljIiwiZmlzY2FsWWVhckVuZCI6IjEyLTMxIn0sInNldHRpbmdzIjp7InRheCI6eyJ3aXRoaG9sZGluZ01ldGhvZCI6ImZsYXQiLCJvdmVyMU0iOmZhbHNlLCJ1bmRlclNTV2FnZUJhc2UiOnRydWUsImFkZGl0aW9uYWxNZWRpY2FyZSI6ZmFsc2UsImNvdmVyZWQxNjJtIjp0cnVlLCJjb3Jwb3JhdGVSYXRlIjowLjIxLCJwYXJ0aWNpcGFudCI6eyJicmFja2V0IjowLjMyLCJsdFJhdGUiOjAuMTUsIm5paXQiOnRydWUsInN0YXRlUmF0ZSI6bnVsbH19LCJmaWxpbmdzIjp7InNlY3Rpb24xNiI6dHJ1ZSwiYWZmaWxpYXRlIjp0cnVlLCJzaG93V2luZG93cyI6dHJ1ZSwid2luZG93Q2xvc2VEYXkiOjE1LCJ3aW5kb3dDbG9zZWRUaHJvdWdoRGF5IjoyNSwidGVuYjUxIjp7ImVuYWJsZWQiOmZhbHNlLCJhZG9wdGlvbkRhdGUiOm51bGx9LCJjb21wYW55RmlsZXNGb3JtNCI6dHJ1ZSwicHJlQ2xlYXJhbmNlIjp0cnVlLCJwcm94eSI6dHJ1ZX0sImFjY291bnRpbmciOnsic3RhbmRhcmQiOiJ1c2dhYXAiLCJhdHRyaWJ1dGlvbiI6InN0cmFpZ2h0IiwiZm9yZmVpdHVyZXMiOiJhc09jY3VyIiwiZm9yZmVpdHVyZVJhdGUiOjAuMDUsIm1vZGVsIjoiYmxhY2tTY2hvbGVzIiwiZXhwZWN0ZWRUZXJtIjp7Im1ldGhvZCI6InNpbXBsaWZpZWQiLCJ5ZWFycyI6bnVsbH0sInZvbGF0aWxpdHkiOjAuNCwicmlza0ZyZWVSYXRlIjowLjA0LCJkaXZpZGVuZFlpZWxkIjowLCJwbGFpbkxhbmd1YWdlIjp0cnVlfSwid2hhdElmIjp7IndpbmRvd3MiOnsidm9sdW50YXJ5T3JXaXRob3V0Q2F1c2UiOnsiZGF5cyI6OTB9LCJkZWF0aE9yRGlzYWJpbGl0eSI6eyJtb250aHMiOjEyfSwiZm9yQ2F1c2UiOm51bGx9LCJleHRlbmRXaW5kb3ciOm51bGwsImFjY2VsZXJhdGlvbiI6eyJ0eXBlIjoiZG91YmxlIiwid2luZG93TW9udGhzIjoxMn0sInNob3dCYXNlbGluZSI6dHJ1ZX19LCJldmVudHMiOltdLCJ1aSI6eyJ2aWV3IjoiYWRtaW4iLCJsZW5zZXMiOlsiZmlsaW5ncyIsImFjY291bnRpbmciXSwiZm9jdXMiOiJhY2NvdW50aW5nIiwiZGlzbWlzc2VkIjpbXX19",
+      "state": {
+        "version": 1,
+        "vehicle": "nso",
+        "grant": {
+          "date": "2026-01-15",
+          "options": 4000,
+          "strike": 10,
+          "fmvAtGrant": 10,
+          "termYears": 10
+        },
+        "vesting": {
+          "schedule": "cliffThenPeriodic",
+          "start": null,
+          "lengthMonths": 48,
+          "cliffMonths": 12,
+          "cliffPercent": null,
+          "frequency": "month",
+          "rounding": "cumulativeFloor"
+        },
+        "plan": {
+          "exercise": {
+            "enabled": true,
+            "date": "2028-03-02",
+            "shares": 2000,
+            "fmv": 25,
+            "method": "cash"
+          },
+          "sale": {
+            "enabled": true,
+            "date": "2029-04-10",
+            "allExercised": true,
+            "shares": 2000,
+            "price": 32
+          }
+        },
+        "holder": {
+          "type": "employee",
+          "country": "US"
+        },
+        "company": {
+          "type": "public",
+          "fiscalYearEnd": "12-31"
+        },
+        "settings": {
+          "tax": {
+            "withholdingMethod": "flat",
+            "over1M": false,
+            "underSSWageBase": true,
+            "additionalMedicare": false,
+            "covered162m": true,
+            "corporateRate": 0.21,
+            "participant": {
+              "bracket": 0.32,
+              "ltRate": 0.15,
+              "niit": true,
+              "stateRate": null
+            }
+          },
+          "filings": {
+            "section16": true,
+            "affiliate": true,
+            "showWindows": true,
+            "windowCloseDay": 15,
+            "windowClosedThroughDay": 25,
+            "tenb51": {
+              "enabled": false,
+              "adoptionDate": null
+            },
+            "companyFilesForm4": true,
+            "preClearance": true,
+            "proxy": true
+          },
+          "accounting": {
+            "standard": "usgaap",
+            "attribution": "straight",
+            "forfeitures": "asOccur",
+            "forfeitureRate": 0.05,
+            "model": "blackScholes",
+            "expectedTerm": {
+              "method": "simplified",
+              "years": null
+            },
+            "volatility": 0.4,
+            "riskFreeRate": 0.04,
+            "dividendYield": 0,
+            "plainLanguage": true
+          },
+          "whatIf": {
+            "windows": {
+              "voluntaryOrWithoutCause": {
+                "days": 90
+              },
+              "deathOrDisability": {
+                "months": 12
+              },
+              "forCause": null
+            },
+            "extendWindow": null,
+            "acceleration": {
+              "type": "double",
+              "windowMonths": 12
+            },
+            "showBaseline": true
+          }
+        },
+        "events": [],
+        "ui": {
+          "view": "admin",
+          "lenses": [
+            "filings",
+            "accounting"
+          ],
+          "focus": "accounting",
+          "dismissed": []
+        }
+      }
+    },
+    {
+      "label": "Blackout fix applied: sale Apr 26, 2029",
+      "hash": "#s=eyJ2ZXJzaW9uIjoxLCJ2ZWhpY2xlIjoibnNvIiwiZ3JhbnQiOnsiZGF0ZSI6IjIwMjYtMDEtMTUiLCJvcHRpb25zIjo0MDAwLCJzdHJpa2UiOjEwLCJmbXZBdEdyYW50IjoxMCwidGVybVllYXJzIjoxMH0sInZlc3RpbmciOnsic2NoZWR1bGUiOiJjbGlmZlRoZW5QZXJpb2RpYyIsInN0YXJ0IjpudWxsLCJsZW5ndGhNb250aHMiOjQ4LCJjbGlmZk1vbnRocyI6MTIsImNsaWZmUGVyY2VudCI6bnVsbCwiZnJlcXVlbmN5IjoibW9udGgiLCJyb3VuZGluZyI6ImN1bXVsYXRpdmVGbG9vciJ9LCJwbGFuIjp7ImV4ZXJjaXNlIjp7ImVuYWJsZWQiOnRydWUsImRhdGUiOiIyMDI4LTAzLTAyIiwic2hhcmVzIjoyMDAwLCJmbXYiOjI1LCJtZXRob2QiOiJjYXNoIn0sInNhbGUiOnsiZW5hYmxlZCI6dHJ1ZSwiZGF0ZSI6IjIwMjktMDQtMjYiLCJhbGxFeGVyY2lzZWQiOnRydWUsInNoYXJlcyI6MjAwMCwicHJpY2UiOjMyfX0sImhvbGRlciI6eyJ0eXBlIjoiZW1wbG95ZWUiLCJjb3VudHJ5IjoiVVMifSwiY29tcGFueSI6eyJ0eXBlIjoicHVibGljIiwiZmlzY2FsWWVhckVuZCI6IjEyLTMxIn0sInNldHRpbmdzIjp7InRheCI6eyJ3aXRoaG9sZGluZ01ldGhvZCI6ImZsYXQiLCJvdmVyMU0iOmZhbHNlLCJ1bmRlclNTV2FnZUJhc2UiOnRydWUsImFkZGl0aW9uYWxNZWRpY2FyZSI6ZmFsc2UsImNvdmVyZWQxNjJtIjp0cnVlLCJjb3Jwb3JhdGVSYXRlIjowLjIxLCJwYXJ0aWNpcGFudCI6eyJicmFja2V0IjowLjMyLCJsdFJhdGUiOjAuMTUsIm5paXQiOnRydWUsInN0YXRlUmF0ZSI6bnVsbH19LCJmaWxpbmdzIjp7InNlY3Rpb24xNiI6dHJ1ZSwiYWZmaWxpYXRlIjp0cnVlLCJzaG93V2luZG93cyI6dHJ1ZSwid2luZG93Q2xvc2VEYXkiOjE1LCJ3aW5kb3dDbG9zZWRUaHJvdWdoRGF5IjoyNSwidGVuYjUxIjp7ImVuYWJsZWQiOmZhbHNlLCJhZG9wdGlvbkRhdGUiOm51bGx9LCJjb21wYW55RmlsZXNGb3JtNCI6dHJ1ZSwicHJlQ2xlYXJhbmNlIjp0cnVlLCJwcm94eSI6dHJ1ZX0sImFjY291bnRpbmciOnsic3RhbmRhcmQiOiJ1c2dhYXAiLCJhdHRyaWJ1dGlvbiI6InN0cmFpZ2h0IiwiZm9yZmVpdHVyZXMiOiJhc09jY3VyIiwiZm9yZmVpdHVyZVJhdGUiOjAuMDUsIm1vZGVsIjoiYmxhY2tTY2hvbGVzIiwiZXhwZWN0ZWRUZXJtIjp7Im1ldGhvZCI6InNpbXBsaWZpZWQiLCJ5ZWFycyI6bnVsbH0sInZvbGF0aWxpdHkiOjAuNCwicmlza0ZyZWVSYXRlIjowLjA0LCJkaXZpZGVuZFlpZWxkIjowLCJwbGFpbkxhbmd1YWdlIjp0cnVlfSwid2hhdElmIjp7IndpbmRvd3MiOnsidm9sdW50YXJ5T3JXaXRob3V0Q2F1c2UiOnsiZGF5cyI6OTB9LCJkZWF0aE9yRGlzYWJpbGl0eSI6eyJtb250aHMiOjEyfSwiZm9yQ2F1c2UiOm51bGx9LCJleHRlbmRXaW5kb3ciOm51bGwsImFjY2VsZXJhdGlvbiI6eyJ0eXBlIjoiZG91YmxlIiwid2luZG93TW9udGhzIjoxMn0sInNob3dCYXNlbGluZSI6dHJ1ZX19LCJldmVudHMiOltdLCJ1aSI6eyJ2aWV3IjoicGFydGljaXBhbnQiLCJsZW5zZXMiOlsidGF4Il0sImZvY3VzIjoidGF4IiwiZGlzbWlzc2VkIjpbXX19",
+      "state": {
+        "version": 1,
+        "vehicle": "nso",
+        "grant": {
+          "date": "2026-01-15",
+          "options": 4000,
+          "strike": 10,
+          "fmvAtGrant": 10,
+          "termYears": 10
+        },
+        "vesting": {
+          "schedule": "cliffThenPeriodic",
+          "start": null,
+          "lengthMonths": 48,
+          "cliffMonths": 12,
+          "cliffPercent": null,
+          "frequency": "month",
+          "rounding": "cumulativeFloor"
+        },
+        "plan": {
+          "exercise": {
+            "enabled": true,
+            "date": "2028-03-02",
+            "shares": 2000,
+            "fmv": 25,
+            "method": "cash"
+          },
+          "sale": {
+            "enabled": true,
+            "date": "2029-04-26",
+            "allExercised": true,
+            "shares": 2000,
+            "price": 32
+          }
+        },
+        "holder": {
+          "type": "employee",
+          "country": "US"
+        },
+        "company": {
+          "type": "public",
+          "fiscalYearEnd": "12-31"
+        },
+        "settings": {
+          "tax": {
+            "withholdingMethod": "flat",
+            "over1M": false,
+            "underSSWageBase": true,
+            "additionalMedicare": false,
+            "covered162m": true,
+            "corporateRate": 0.21,
+            "participant": {
+              "bracket": 0.32,
+              "ltRate": 0.15,
+              "niit": true,
+              "stateRate": null
+            }
+          },
+          "filings": {
+            "section16": true,
+            "affiliate": true,
+            "showWindows": true,
+            "windowCloseDay": 15,
+            "windowClosedThroughDay": 25,
+            "tenb51": {
+              "enabled": false,
+              "adoptionDate": null
+            },
+            "companyFilesForm4": true,
+            "preClearance": true,
+            "proxy": true
+          },
+          "accounting": {
+            "standard": "usgaap",
+            "attribution": "straight",
+            "forfeitures": "asOccur",
+            "forfeitureRate": 0.05,
+            "model": "blackScholes",
+            "expectedTerm": {
+              "method": "simplified",
+              "years": null
+            },
+            "volatility": 0.4,
+            "riskFreeRate": 0.04,
+            "dividendYield": 0,
+            "plainLanguage": true
+          },
+          "whatIf": {
+            "windows": {
+              "voluntaryOrWithoutCause": {
+                "days": 90
+              },
+              "deathOrDisability": {
+                "months": 12
+              },
+              "forCause": null
+            },
+            "extendWindow": null,
+            "acceleration": {
+              "type": "double",
+              "windowMonths": 12
+            },
+            "showBaseline": true
+          }
+        },
+        "events": [],
+        "ui": {
+          "view": "participant",
+          "lenses": [
+            "tax"
+          ],
+          "focus": "tax",
+          "dismissed": []
+        }
+      }
+    },
+    {
+      "label": "Termination Oct 1, 2027 without cause",
+      "hash": "#s=eyJ2ZXJzaW9uIjoxLCJ2ZWhpY2xlIjoibnNvIiwiZ3JhbnQiOnsiZGF0ZSI6IjIwMjYtMDEtMTUiLCJvcHRpb25zIjo0MDAwLCJzdHJpa2UiOjEwLCJmbXZBdEdyYW50IjoxMCwidGVybVllYXJzIjoxMH0sInZlc3RpbmciOnsic2NoZWR1bGUiOiJjbGlmZlRoZW5QZXJpb2RpYyIsInN0YXJ0IjpudWxsLCJsZW5ndGhNb250aHMiOjQ4LCJjbGlmZk1vbnRocyI6MTIsImNsaWZmUGVyY2VudCI6bnVsbCwiZnJlcXVlbmN5IjoibW9udGgiLCJyb3VuZGluZyI6ImN1bXVsYXRpdmVGbG9vciJ9LCJwbGFuIjp7ImV4ZXJjaXNlIjp7ImVuYWJsZWQiOnRydWUsImRhdGUiOiIyMDI4LTAzLTAyIiwic2hhcmVzIjoyMDAwLCJmbXYiOjI1LCJtZXRob2QiOiJjYXNoIn0sInNhbGUiOnsiZW5hYmxlZCI6dHJ1ZSwiZGF0ZSI6IjIwMjktMDQtMTAiLCJhbGxFeGVyY2lzZWQiOnRydWUsInNoYXJlcyI6MjAwMCwicHJpY2UiOjMyfX0sImhvbGRlciI6eyJ0eXBlIjoiZW1wbG95ZWUiLCJjb3VudHJ5IjoiVVMifSwiY29tcGFueSI6eyJ0eXBlIjoicHVibGljIiwiZmlzY2FsWWVhckVuZCI6IjEyLTMxIn0sInNldHRpbmdzIjp7InRheCI6eyJ3aXRoaG9sZGluZ01ldGhvZCI6ImZsYXQiLCJvdmVyMU0iOmZhbHNlLCJ1bmRlclNTV2FnZUJhc2UiOnRydWUsImFkZGl0aW9uYWxNZWRpY2FyZSI6ZmFsc2UsImNvdmVyZWQxNjJtIjp0cnVlLCJjb3Jwb3JhdGVSYXRlIjowLjIxLCJwYXJ0aWNpcGFudCI6eyJicmFja2V0IjowLjMyLCJsdFJhdGUiOjAuMTUsIm5paXQiOnRydWUsInN0YXRlUmF0ZSI6bnVsbH19LCJmaWxpbmdzIjp7InNlY3Rpb24xNiI6dHJ1ZSwiYWZmaWxpYXRlIjp0cnVlLCJzaG93V2luZG93cyI6dHJ1ZSwid2luZG93Q2xvc2VEYXkiOjE1LCJ3aW5kb3dDbG9zZWRUaHJvdWdoRGF5IjoyNSwidGVuYjUxIjp7ImVuYWJsZWQiOmZhbHNlLCJhZG9wdGlvbkRhdGUiOm51bGx9LCJjb21wYW55RmlsZXNGb3JtNCI6dHJ1ZSwicHJlQ2xlYXJhbmNlIjp0cnVlLCJwcm94eSI6dHJ1ZX0sImFjY291bnRpbmciOnsic3RhbmRhcmQiOiJ1c2dhYXAiLCJhdHRyaWJ1dGlvbiI6InN0cmFpZ2h0IiwiZm9yZmVpdHVyZXMiOiJhc09jY3VyIiwiZm9yZmVpdHVyZVJhdGUiOjAuMDUsIm1vZGVsIjoiYmxhY2tTY2hvbGVzIiwiZXhwZWN0ZWRUZXJtIjp7Im1ldGhvZCI6InNpbXBsaWZpZWQiLCJ5ZWFycyI6bnVsbH0sInZvbGF0aWxpdHkiOjAuNCwicmlza0ZyZWVSYXRlIjowLjA0LCJkaXZpZGVuZFlpZWxkIjowLCJwbGFpbkxhbmd1YWdlIjp0cnVlfSwid2hhdElmIjp7IndpbmRvd3MiOnsidm9sdW50YXJ5T3JXaXRob3V0Q2F1c2UiOnsiZGF5cyI6OTB9LCJkZWF0aE9yRGlzYWJpbGl0eSI6eyJtb250aHMiOjEyfSwiZm9yQ2F1c2UiOm51bGx9LCJleHRlbmRXaW5kb3ciOm51bGwsImFjY2VsZXJhdGlvbiI6eyJ0eXBlIjoiZG91YmxlIiwid2luZG93TW9udGhzIjoxMn0sInNob3dCYXNlbGluZSI6dHJ1ZX19LCJldmVudHMiOlt7ImlkIjoiZTEiLCJ0eXBlIjoidGVybWluYXRpb24iLCJkYXRlIjoiMjAyNy0xMC0wMSIsInJlYXNvbiI6IndpdGhvdXRDYXVzZSJ9XSwidWkiOnsidmlldyI6InBhcnRpY2lwYW50IiwibGVuc2VzIjpbInRheCIsIndoYXRJZiJdLCJmb2N1cyI6IndoYXRJZiIsImRpc21pc3NlZCI6W119fQ",
+      "state": {
+        "version": 1,
+        "vehicle": "nso",
+        "grant": {
+          "date": "2026-01-15",
+          "options": 4000,
+          "strike": 10,
+          "fmvAtGrant": 10,
+          "termYears": 10
+        },
+        "vesting": {
+          "schedule": "cliffThenPeriodic",
+          "start": null,
+          "lengthMonths": 48,
+          "cliffMonths": 12,
+          "cliffPercent": null,
+          "frequency": "month",
+          "rounding": "cumulativeFloor"
+        },
+        "plan": {
+          "exercise": {
+            "enabled": true,
+            "date": "2028-03-02",
+            "shares": 2000,
+            "fmv": 25,
+            "method": "cash"
+          },
+          "sale": {
+            "enabled": true,
+            "date": "2029-04-10",
+            "allExercised": true,
+            "shares": 2000,
+            "price": 32
+          }
+        },
+        "holder": {
+          "type": "employee",
+          "country": "US"
+        },
+        "company": {
+          "type": "public",
+          "fiscalYearEnd": "12-31"
+        },
+        "settings": {
+          "tax": {
+            "withholdingMethod": "flat",
+            "over1M": false,
+            "underSSWageBase": true,
+            "additionalMedicare": false,
+            "covered162m": true,
+            "corporateRate": 0.21,
+            "participant": {
+              "bracket": 0.32,
+              "ltRate": 0.15,
+              "niit": true,
+              "stateRate": null
+            }
+          },
+          "filings": {
+            "section16": true,
+            "affiliate": true,
+            "showWindows": true,
+            "windowCloseDay": 15,
+            "windowClosedThroughDay": 25,
+            "tenb51": {
+              "enabled": false,
+              "adoptionDate": null
+            },
+            "companyFilesForm4": true,
+            "preClearance": true,
+            "proxy": true
+          },
+          "accounting": {
+            "standard": "usgaap",
+            "attribution": "straight",
+            "forfeitures": "asOccur",
+            "forfeitureRate": 0.05,
+            "model": "blackScholes",
+            "expectedTerm": {
+              "method": "simplified",
+              "years": null
+            },
+            "volatility": 0.4,
+            "riskFreeRate": 0.04,
+            "dividendYield": 0,
+            "plainLanguage": true
+          },
+          "whatIf": {
+            "windows": {
+              "voluntaryOrWithoutCause": {
+                "days": 90
+              },
+              "deathOrDisability": {
+                "months": 12
+              },
+              "forCause": null
+            },
+            "extendWindow": null,
+            "acceleration": {
+              "type": "double",
+              "windowMonths": 12
+            },
+            "showBaseline": true
+          }
+        },
+        "events": [
+          {
+            "id": "e1",
+            "type": "termination",
+            "date": "2027-10-01",
+            "reason": "withoutCause"
+          }
+        ],
+        "ui": {
+          "view": "participant",
+          "lenses": [
+            "tax",
+            "whatIf"
+          ],
+          "focus": "whatIf",
+          "dismissed": []
+        }
+      }
+    },
+    {
+      "label": "Change in control Jun 1, 2027, then let go Sep 1, 2027",
+      "hash": "#s=eyJ2ZXJzaW9uIjoxLCJ2ZWhpY2xlIjoibnNvIiwiZ3JhbnQiOnsiZGF0ZSI6IjIwMjYtMDEtMTUiLCJvcHRpb25zIjo0MDAwLCJzdHJpa2UiOjEwLCJmbXZBdEdyYW50IjoxMCwidGVybVllYXJzIjoxMH0sInZlc3RpbmciOnsic2NoZWR1bGUiOiJjbGlmZlRoZW5QZXJpb2RpYyIsInN0YXJ0IjpudWxsLCJsZW5ndGhNb250aHMiOjQ4LCJjbGlmZk1vbnRocyI6MTIsImNsaWZmUGVyY2VudCI6bnVsbCwiZnJlcXVlbmN5IjoibW9udGgiLCJyb3VuZGluZyI6ImN1bXVsYXRpdmVGbG9vciJ9LCJwbGFuIjp7ImV4ZXJjaXNlIjp7ImVuYWJsZWQiOnRydWUsImRhdGUiOiIyMDI4LTAzLTAyIiwic2hhcmVzIjoyMDAwLCJmbXYiOjI1LCJtZXRob2QiOiJjYXNoIn0sInNhbGUiOnsiZW5hYmxlZCI6dHJ1ZSwiZGF0ZSI6IjIwMjktMDQtMTAiLCJhbGxFeGVyY2lzZWQiOnRydWUsInNoYXJlcyI6MjAwMCwicHJpY2UiOjMyfX0sImhvbGRlciI6eyJ0eXBlIjoiZW1wbG95ZWUiLCJjb3VudHJ5IjoiVVMifSwiY29tcGFueSI6eyJ0eXBlIjoicHVibGljIiwiZmlzY2FsWWVhckVuZCI6IjEyLTMxIn0sInNldHRpbmdzIjp7InRheCI6eyJ3aXRoaG9sZGluZ01ldGhvZCI6ImZsYXQiLCJvdmVyMU0iOmZhbHNlLCJ1bmRlclNTV2FnZUJhc2UiOnRydWUsImFkZGl0aW9uYWxNZWRpY2FyZSI6ZmFsc2UsImNvdmVyZWQxNjJtIjp0cnVlLCJjb3Jwb3JhdGVSYXRlIjowLjIxLCJwYXJ0aWNpcGFudCI6eyJicmFja2V0IjowLjMyLCJsdFJhdGUiOjAuMTUsIm5paXQiOnRydWUsInN0YXRlUmF0ZSI6bnVsbH19LCJmaWxpbmdzIjp7InNlY3Rpb24xNiI6dHJ1ZSwiYWZmaWxpYXRlIjp0cnVlLCJzaG93V2luZG93cyI6dHJ1ZSwid2luZG93Q2xvc2VEYXkiOjE1LCJ3aW5kb3dDbG9zZWRUaHJvdWdoRGF5IjoyNSwidGVuYjUxIjp7ImVuYWJsZWQiOmZhbHNlLCJhZG9wdGlvbkRhdGUiOm51bGx9LCJjb21wYW55RmlsZXNGb3JtNCI6dHJ1ZSwicHJlQ2xlYXJhbmNlIjp0cnVlLCJwcm94eSI6dHJ1ZX0sImFjY291bnRpbmciOnsic3RhbmRhcmQiOiJ1c2dhYXAiLCJhdHRyaWJ1dGlvbiI6InN0cmFpZ2h0IiwiZm9yZmVpdHVyZXMiOiJhc09jY3VyIiwiZm9yZmVpdHVyZVJhdGUiOjAuMDUsIm1vZGVsIjoiYmxhY2tTY2hvbGVzIiwiZXhwZWN0ZWRUZXJtIjp7Im1ldGhvZCI6InNpbXBsaWZpZWQiLCJ5ZWFycyI6bnVsbH0sInZvbGF0aWxpdHkiOjAuNCwicmlza0ZyZWVSYXRlIjowLjA0LCJkaXZpZGVuZFlpZWxkIjowLCJwbGFpbkxhbmd1YWdlIjp0cnVlfSwid2hhdElmIjp7IndpbmRvd3MiOnsidm9sdW50YXJ5T3JXaXRob3V0Q2F1c2UiOnsiZGF5cyI6OTB9LCJkZWF0aE9yRGlzYWJpbGl0eSI6eyJtb250aHMiOjEyfSwiZm9yQ2F1c2UiOm51bGx9LCJleHRlbmRXaW5kb3ciOm51bGwsImFjY2VsZXJhdGlvbiI6eyJ0eXBlIjoiZG91YmxlIiwid2luZG93TW9udGhzIjoxMn0sInNob3dCYXNlbGluZSI6dHJ1ZX19LCJldmVudHMiOlt7ImlkIjoiZTEiLCJ0eXBlIjoiY2hhbmdlSW5Db250cm9sIiwiZGF0ZSI6IjIwMjctMDYtMDEiLCJ0cmVhdG1lbnQiOiJhc3N1bWVkIiwiZGVhbFByaWNlIjozMH0seyJpZCI6ImUyIiwidHlwZSI6InRlcm1pbmF0aW9uIiwiZGF0ZSI6IjIwMjctMDktMDEiLCJyZWFzb24iOiJ3aXRob3V0Q2F1c2UifV0sInVpIjp7InZpZXciOiJwYXJ0aWNpcGFudCIsImxlbnNlcyI6WyJ0YXgiXSwiZm9jdXMiOiJ0YXgiLCJkaXNtaXNzZWQiOltdfX0",
+      "state": {
+        "version": 1,
+        "vehicle": "nso",
+        "grant": {
+          "date": "2026-01-15",
+          "options": 4000,
+          "strike": 10,
+          "fmvAtGrant": 10,
+          "termYears": 10
+        },
+        "vesting": {
+          "schedule": "cliffThenPeriodic",
+          "start": null,
+          "lengthMonths": 48,
+          "cliffMonths": 12,
+          "cliffPercent": null,
+          "frequency": "month",
+          "rounding": "cumulativeFloor"
+        },
+        "plan": {
+          "exercise": {
+            "enabled": true,
+            "date": "2028-03-02",
+            "shares": 2000,
+            "fmv": 25,
+            "method": "cash"
+          },
+          "sale": {
+            "enabled": true,
+            "date": "2029-04-10",
+            "allExercised": true,
+            "shares": 2000,
+            "price": 32
+          }
+        },
+        "holder": {
+          "type": "employee",
+          "country": "US"
+        },
+        "company": {
+          "type": "public",
+          "fiscalYearEnd": "12-31"
+        },
+        "settings": {
+          "tax": {
+            "withholdingMethod": "flat",
+            "over1M": false,
+            "underSSWageBase": true,
+            "additionalMedicare": false,
+            "covered162m": true,
+            "corporateRate": 0.21,
+            "participant": {
+              "bracket": 0.32,
+              "ltRate": 0.15,
+              "niit": true,
+              "stateRate": null
+            }
+          },
+          "filings": {
+            "section16": true,
+            "affiliate": true,
+            "showWindows": true,
+            "windowCloseDay": 15,
+            "windowClosedThroughDay": 25,
+            "tenb51": {
+              "enabled": false,
+              "adoptionDate": null
+            },
+            "companyFilesForm4": true,
+            "preClearance": true,
+            "proxy": true
+          },
+          "accounting": {
+            "standard": "usgaap",
+            "attribution": "straight",
+            "forfeitures": "asOccur",
+            "forfeitureRate": 0.05,
+            "model": "blackScholes",
+            "expectedTerm": {
+              "method": "simplified",
+              "years": null
+            },
+            "volatility": 0.4,
+            "riskFreeRate": 0.04,
+            "dividendYield": 0,
+            "plainLanguage": true
+          },
+          "whatIf": {
+            "windows": {
+              "voluntaryOrWithoutCause": {
+                "days": 90
+              },
+              "deathOrDisability": {
+                "months": 12
+              },
+              "forCause": null
+            },
+            "extendWindow": null,
+            "acceleration": {
+              "type": "double",
+              "windowMonths": 12
+            },
+            "showBaseline": true
+          }
+        },
+        "events": [
+          {
+            "id": "e1",
+            "type": "changeInControl",
+            "date": "2027-06-01",
+            "treatment": "assumed",
+            "dealPrice": 30
+          },
+          {
+            "id": "e2",
+            "type": "termination",
+            "date": "2027-09-01",
+            "reason": "withoutCause"
+          }
+        ],
+        "ui": {
+          "view": "participant",
+          "lenses": [
+            "tax"
+          ],
+          "focus": "tax",
+          "dismissed": []
+        }
+      }
+    },
+    {
+      "label": "Same-day sale at $25",
+      "hash": "#s=eyJ2ZXJzaW9uIjoxLCJ2ZWhpY2xlIjoibnNvIiwiZ3JhbnQiOnsiZGF0ZSI6IjIwMjYtMDEtMTUiLCJvcHRpb25zIjo0MDAwLCJzdHJpa2UiOjEwLCJmbXZBdEdyYW50IjoxMCwidGVybVllYXJzIjoxMH0sInZlc3RpbmciOnsic2NoZWR1bGUiOiJjbGlmZlRoZW5QZXJpb2RpYyIsInN0YXJ0IjpudWxsLCJsZW5ndGhNb250aHMiOjQ4LCJjbGlmZk1vbnRocyI6MTIsImNsaWZmUGVyY2VudCI6bnVsbCwiZnJlcXVlbmN5IjoibW9udGgiLCJyb3VuZGluZyI6ImN1bXVsYXRpdmVGbG9vciJ9LCJwbGFuIjp7ImV4ZXJjaXNlIjp7ImVuYWJsZWQiOnRydWUsImRhdGUiOiIyMDI4LTAzLTAyIiwic2hhcmVzIjoyMDAwLCJmbXYiOjI1LCJtZXRob2QiOiJzYW1lRGF5U2FsZSJ9LCJzYWxlIjp7ImVuYWJsZWQiOnRydWUsImRhdGUiOiIyMDI5LTA0LTEwIiwiYWxsRXhlcmNpc2VkIjp0cnVlLCJzaGFyZXMiOjIwMDAsInByaWNlIjozMn19LCJob2xkZXIiOnsidHlwZSI6ImVtcGxveWVlIiwiY291bnRyeSI6IlVTIn0sImNvbXBhbnkiOnsidHlwZSI6InB1YmxpYyIsImZpc2NhbFllYXJFbmQiOiIxMi0zMSJ9LCJzZXR0aW5ncyI6eyJ0YXgiOnsid2l0aGhvbGRpbmdNZXRob2QiOiJmbGF0Iiwib3ZlcjFNIjpmYWxzZSwidW5kZXJTU1dhZ2VCYXNlIjp0cnVlLCJhZGRpdGlvbmFsTWVkaWNhcmUiOmZhbHNlLCJjb3ZlcmVkMTYybSI6dHJ1ZSwiY29ycG9yYXRlUmF0ZSI6MC4yMSwicGFydGljaXBhbnQiOnsiYnJhY2tldCI6MC4zMiwibHRSYXRlIjowLjE1LCJuaWl0Ijp0cnVlLCJzdGF0ZVJhdGUiOm51bGx9fSwiZmlsaW5ncyI6eyJzZWN0aW9uMTYiOnRydWUsImFmZmlsaWF0ZSI6dHJ1ZSwic2hvd1dpbmRvd3MiOnRydWUsIndpbmRvd0Nsb3NlRGF5IjoxNSwid2luZG93Q2xvc2VkVGhyb3VnaERheSI6MjUsInRlbmI1MSI6eyJlbmFibGVkIjpmYWxzZSwiYWRvcHRpb25EYXRlIjpudWxsfSwiY29tcGFueUZpbGVzRm9ybTQiOnRydWUsInByZUNsZWFyYW5jZSI6dHJ1ZSwicHJveHkiOnRydWV9LCJhY2NvdW50aW5nIjp7InN0YW5kYXJkIjoidXNnYWFwIiwiYXR0cmlidXRpb24iOiJzdHJhaWdodCIsImZvcmZlaXR1cmVzIjoiYXNPY2N1ciIsImZvcmZlaXR1cmVSYXRlIjowLjA1LCJtb2RlbCI6ImJsYWNrU2Nob2xlcyIsImV4cGVjdGVkVGVybSI6eyJtZXRob2QiOiJzaW1wbGlmaWVkIiwieWVhcnMiOm51bGx9LCJ2b2xhdGlsaXR5IjowLjQsInJpc2tGcmVlUmF0ZSI6MC4wNCwiZGl2aWRlbmRZaWVsZCI6MCwicGxhaW5MYW5ndWFnZSI6dHJ1ZX0sIndoYXRJZiI6eyJ3aW5kb3dzIjp7InZvbHVudGFyeU9yV2l0aG91dENhdXNlIjp7ImRheXMiOjkwfSwiZGVhdGhPckRpc2FiaWxpdHkiOnsibW9udGhzIjoxMn0sImZvckNhdXNlIjpudWxsfSwiZXh0ZW5kV2luZG93IjpudWxsLCJhY2NlbGVyYXRpb24iOnsidHlwZSI6ImRvdWJsZSIsIndpbmRvd01vbnRocyI6MTJ9LCJzaG93QmFzZWxpbmUiOnRydWV9fSwiZXZlbnRzIjpbXSwidWkiOnsidmlldyI6InBhcnRpY2lwYW50IiwibGVuc2VzIjpbInRheCJdLCJmb2N1cyI6InRheCIsImRpc21pc3NlZCI6W119fQ",
+      "state": {
+        "version": 1,
+        "vehicle": "nso",
+        "grant": {
+          "date": "2026-01-15",
+          "options": 4000,
+          "strike": 10,
+          "fmvAtGrant": 10,
+          "termYears": 10
+        },
+        "vesting": {
+          "schedule": "cliffThenPeriodic",
+          "start": null,
+          "lengthMonths": 48,
+          "cliffMonths": 12,
+          "cliffPercent": null,
+          "frequency": "month",
+          "rounding": "cumulativeFloor"
+        },
+        "plan": {
+          "exercise": {
+            "enabled": true,
+            "date": "2028-03-02",
+            "shares": 2000,
+            "fmv": 25,
+            "method": "sameDaySale"
+          },
+          "sale": {
+            "enabled": true,
+            "date": "2029-04-10",
+            "allExercised": true,
+            "shares": 2000,
+            "price": 32
+          }
+        },
+        "holder": {
+          "type": "employee",
+          "country": "US"
+        },
+        "company": {
+          "type": "public",
+          "fiscalYearEnd": "12-31"
+        },
+        "settings": {
+          "tax": {
+            "withholdingMethod": "flat",
+            "over1M": false,
+            "underSSWageBase": true,
+            "additionalMedicare": false,
+            "covered162m": true,
+            "corporateRate": 0.21,
+            "participant": {
+              "bracket": 0.32,
+              "ltRate": 0.15,
+              "niit": true,
+              "stateRate": null
+            }
+          },
+          "filings": {
+            "section16": true,
+            "affiliate": true,
+            "showWindows": true,
+            "windowCloseDay": 15,
+            "windowClosedThroughDay": 25,
+            "tenb51": {
+              "enabled": false,
+              "adoptionDate": null
+            },
+            "companyFilesForm4": true,
+            "preClearance": true,
+            "proxy": true
+          },
+          "accounting": {
+            "standard": "usgaap",
+            "attribution": "straight",
+            "forfeitures": "asOccur",
+            "forfeitureRate": 0.05,
+            "model": "blackScholes",
+            "expectedTerm": {
+              "method": "simplified",
+              "years": null
+            },
+            "volatility": 0.4,
+            "riskFreeRate": 0.04,
+            "dividendYield": 0,
+            "plainLanguage": true
+          },
+          "whatIf": {
+            "windows": {
+              "voluntaryOrWithoutCause": {
+                "days": 90
+              },
+              "deathOrDisability": {
+                "months": 12
+              },
+              "forCause": null
+            },
+            "extendWindow": null,
+            "acceleration": {
+              "type": "double",
+              "windowMonths": 12
+            },
+            "showBaseline": true
+          }
+        },
+        "events": [],
+        "ui": {
+          "view": "participant",
+          "lenses": [
+            "tax"
+          ],
+          "focus": "tax",
+          "dismissed": []
+        }
+      }
+    },
+    {
+      "label": "Non-employee director, state rate 5%",
+      "hash": "#s=eyJ2ZXJzaW9uIjoxLCJ2ZWhpY2xlIjoibnNvIiwiZ3JhbnQiOnsiZGF0ZSI6IjIwMjYtMDEtMTUiLCJvcHRpb25zIjo0MDAwLCJzdHJpa2UiOjEwLCJmbXZBdEdyYW50IjoxMCwidGVybVllYXJzIjoxMH0sInZlc3RpbmciOnsic2NoZWR1bGUiOiJjbGlmZlRoZW5QZXJpb2RpYyIsInN0YXJ0IjpudWxsLCJsZW5ndGhNb250aHMiOjQ4LCJjbGlmZk1vbnRocyI6MTIsImNsaWZmUGVyY2VudCI6bnVsbCwiZnJlcXVlbmN5IjoibW9udGgiLCJyb3VuZGluZyI6ImN1bXVsYXRpdmVGbG9vciJ9LCJwbGFuIjp7ImV4ZXJjaXNlIjp7ImVuYWJsZWQiOnRydWUsImRhdGUiOiIyMDI4LTAzLTAyIiwic2hhcmVzIjoyMDAwLCJmbXYiOjI1LCJtZXRob2QiOiJjYXNoIn0sInNhbGUiOnsiZW5hYmxlZCI6dHJ1ZSwiZGF0ZSI6IjIwMjktMDQtMTAiLCJhbGxFeGVyY2lzZWQiOnRydWUsInNoYXJlcyI6MjAwMCwicHJpY2UiOjMyfX0sImhvbGRlciI6eyJ0eXBlIjoiZGlyZWN0b3IiLCJjb3VudHJ5IjoiVVMifSwiY29tcGFueSI6eyJ0eXBlIjoicHVibGljIiwiZmlzY2FsWWVhckVuZCI6IjEyLTMxIn0sInNldHRpbmdzIjp7InRheCI6eyJ3aXRoaG9sZGluZ01ldGhvZCI6ImZsYXQiLCJvdmVyMU0iOmZhbHNlLCJ1bmRlclNTV2FnZUJhc2UiOnRydWUsImFkZGl0aW9uYWxNZWRpY2FyZSI6ZmFsc2UsImNvdmVyZWQxNjJtIjp0cnVlLCJjb3Jwb3JhdGVSYXRlIjowLjIxLCJwYXJ0aWNpcGFudCI6eyJicmFja2V0IjowLjMyLCJsdFJhdGUiOjAuMTUsIm5paXQiOnRydWUsInN0YXRlUmF0ZSI6MC4wNX19LCJmaWxpbmdzIjp7InNlY3Rpb24xNiI6dHJ1ZSwiYWZmaWxpYXRlIjp0cnVlLCJzaG93V2luZG93cyI6dHJ1ZSwid2luZG93Q2xvc2VEYXkiOjE1LCJ3aW5kb3dDbG9zZWRUaHJvdWdoRGF5IjoyNSwidGVuYjUxIjp7ImVuYWJsZWQiOmZhbHNlLCJhZG9wdGlvbkRhdGUiOm51bGx9LCJjb21wYW55RmlsZXNGb3JtNCI6dHJ1ZSwicHJlQ2xlYXJhbmNlIjp0cnVlLCJwcm94eSI6dHJ1ZX0sImFjY291bnRpbmciOnsic3RhbmRhcmQiOiJ1c2dhYXAiLCJhdHRyaWJ1dGlvbiI6InN0cmFpZ2h0IiwiZm9yZmVpdHVyZXMiOiJhc09jY3VyIiwiZm9yZmVpdHVyZVJhdGUiOjAuMDUsIm1vZGVsIjoiYmxhY2tTY2hvbGVzIiwiZXhwZWN0ZWRUZXJtIjp7Im1ldGhvZCI6InNpbXBsaWZpZWQiLCJ5ZWFycyI6bnVsbH0sInZvbGF0aWxpdHkiOjAuNCwicmlza0ZyZWVSYXRlIjowLjA0LCJkaXZpZGVuZFlpZWxkIjowLCJwbGFpbkxhbmd1YWdlIjp0cnVlfSwid2hhdElmIjp7IndpbmRvd3MiOnsidm9sdW50YXJ5T3JXaXRob3V0Q2F1c2UiOnsiZGF5cyI6OTB9LCJkZWF0aE9yRGlzYWJpbGl0eSI6eyJtb250aHMiOjEyfSwiZm9yQ2F1c2UiOm51bGx9LCJleHRlbmRXaW5kb3ciOm51bGwsImFjY2VsZXJhdGlvbiI6eyJ0eXBlIjoiZG91YmxlIiwid2luZG93TW9udGhzIjoxMn0sInNob3dCYXNlbGluZSI6dHJ1ZX19LCJldmVudHMiOltdLCJ1aSI6eyJ2aWV3IjoicGFydGljaXBhbnQiLCJsZW5zZXMiOlsidGF4Il0sImZvY3VzIjoidGF4IiwiZGlzbWlzc2VkIjpbXX19",
+      "state": {
+        "version": 1,
+        "vehicle": "nso",
+        "grant": {
+          "date": "2026-01-15",
+          "options": 4000,
+          "strike": 10,
+          "fmvAtGrant": 10,
+          "termYears": 10
+        },
+        "vesting": {
+          "schedule": "cliffThenPeriodic",
+          "start": null,
+          "lengthMonths": 48,
+          "cliffMonths": 12,
+          "cliffPercent": null,
+          "frequency": "month",
+          "rounding": "cumulativeFloor"
+        },
+        "plan": {
+          "exercise": {
+            "enabled": true,
+            "date": "2028-03-02",
+            "shares": 2000,
+            "fmv": 25,
+            "method": "cash"
+          },
+          "sale": {
+            "enabled": true,
+            "date": "2029-04-10",
+            "allExercised": true,
+            "shares": 2000,
+            "price": 32
+          }
+        },
+        "holder": {
+          "type": "director",
+          "country": "US"
+        },
+        "company": {
+          "type": "public",
+          "fiscalYearEnd": "12-31"
+        },
+        "settings": {
+          "tax": {
+            "withholdingMethod": "flat",
+            "over1M": false,
+            "underSSWageBase": true,
+            "additionalMedicare": false,
+            "covered162m": true,
+            "corporateRate": 0.21,
+            "participant": {
+              "bracket": 0.32,
+              "ltRate": 0.15,
+              "niit": true,
+              "stateRate": 0.05
+            }
+          },
+          "filings": {
+            "section16": true,
+            "affiliate": true,
+            "showWindows": true,
+            "windowCloseDay": 15,
+            "windowClosedThroughDay": 25,
+            "tenb51": {
+              "enabled": false,
+              "adoptionDate": null
+            },
+            "companyFilesForm4": true,
+            "preClearance": true,
+            "proxy": true
+          },
+          "accounting": {
+            "standard": "usgaap",
+            "attribution": "straight",
+            "forfeitures": "asOccur",
+            "forfeitureRate": 0.05,
+            "model": "blackScholes",
+            "expectedTerm": {
+              "method": "simplified",
+              "years": null
+            },
+            "volatility": 0.4,
+            "riskFreeRate": 0.04,
+            "dividendYield": 0,
+            "plainLanguage": true
+          },
+          "whatIf": {
+            "windows": {
+              "voluntaryOrWithoutCause": {
+                "days": 90
+              },
+              "deathOrDisability": {
+                "months": 12
+              },
+              "forCause": null
+            },
+            "extendWindow": null,
+            "acceleration": {
+              "type": "double",
+              "windowMonths": 12
+            },
+            "showBaseline": true
+          }
+        },
+        "events": [],
+        "ui": {
+          "view": "participant",
+          "lenses": [
+            "tax"
+          ],
+          "focus": "tax",
+          "dismissed": []
+        }
+      }
+    },
+    {
+      "label": "10b5-1 adopted Mar 1, 2029",
+      "hash": "#s=eyJ2ZXJzaW9uIjoxLCJ2ZWhpY2xlIjoibnNvIiwiZ3JhbnQiOnsiZGF0ZSI6IjIwMjYtMDEtMTUiLCJvcHRpb25zIjo0MDAwLCJzdHJpa2UiOjEwLCJmbXZBdEdyYW50IjoxMCwidGVybVllYXJzIjoxMH0sInZlc3RpbmciOnsic2NoZWR1bGUiOiJjbGlmZlRoZW5QZXJpb2RpYyIsInN0YXJ0IjpudWxsLCJsZW5ndGhNb250aHMiOjQ4LCJjbGlmZk1vbnRocyI6MTIsImNsaWZmUGVyY2VudCI6bnVsbCwiZnJlcXVlbmN5IjoibW9udGgiLCJyb3VuZGluZyI6ImN1bXVsYXRpdmVGbG9vciJ9LCJwbGFuIjp7ImV4ZXJjaXNlIjp7ImVuYWJsZWQiOnRydWUsImRhdGUiOiIyMDI4LTAzLTAyIiwic2hhcmVzIjoyMDAwLCJmbXYiOjI1LCJtZXRob2QiOiJjYXNoIn0sInNhbGUiOnsiZW5hYmxlZCI6dHJ1ZSwiZGF0ZSI6IjIwMjktMDQtMTAiLCJhbGxFeGVyY2lzZWQiOnRydWUsInNoYXJlcyI6MjAwMCwicHJpY2UiOjMyfX0sImhvbGRlciI6eyJ0eXBlIjoiZW1wbG95ZWUiLCJjb3VudHJ5IjoiVVMifSwiY29tcGFueSI6eyJ0eXBlIjoicHVibGljIiwiZmlzY2FsWWVhckVuZCI6IjEyLTMxIn0sInNldHRpbmdzIjp7InRheCI6eyJ3aXRoaG9sZGluZ01ldGhvZCI6ImZsYXQiLCJvdmVyMU0iOmZhbHNlLCJ1bmRlclNTV2FnZUJhc2UiOnRydWUsImFkZGl0aW9uYWxNZWRpY2FyZSI6ZmFsc2UsImNvdmVyZWQxNjJtIjp0cnVlLCJjb3Jwb3JhdGVSYXRlIjowLjIxLCJwYXJ0aWNpcGFudCI6eyJicmFja2V0IjowLjMyLCJsdFJhdGUiOjAuMTUsIm5paXQiOnRydWUsInN0YXRlUmF0ZSI6bnVsbH19LCJmaWxpbmdzIjp7InNlY3Rpb24xNiI6dHJ1ZSwiYWZmaWxpYXRlIjp0cnVlLCJzaG93V2luZG93cyI6dHJ1ZSwid2luZG93Q2xvc2VEYXkiOjE1LCJ3aW5kb3dDbG9zZWRUaHJvdWdoRGF5IjoyNSwidGVuYjUxIjp7ImVuYWJsZWQiOnRydWUsImFkb3B0aW9uRGF0ZSI6IjIwMjktMDMtMDEifSwiY29tcGFueUZpbGVzRm9ybTQiOnRydWUsInByZUNsZWFyYW5jZSI6dHJ1ZSwicHJveHkiOnRydWV9LCJhY2NvdW50aW5nIjp7InN0YW5kYXJkIjoidXNnYWFwIiwiYXR0cmlidXRpb24iOiJzdHJhaWdodCIsImZvcmZlaXR1cmVzIjoiYXNPY2N1ciIsImZvcmZlaXR1cmVSYXRlIjowLjA1LCJtb2RlbCI6ImJsYWNrU2Nob2xlcyIsImV4cGVjdGVkVGVybSI6eyJtZXRob2QiOiJzaW1wbGlmaWVkIiwieWVhcnMiOm51bGx9LCJ2b2xhdGlsaXR5IjowLjQsInJpc2tGcmVlUmF0ZSI6MC4wNCwiZGl2aWRlbmRZaWVsZCI6MCwicGxhaW5MYW5ndWFnZSI6dHJ1ZX0sIndoYXRJZiI6eyJ3aW5kb3dzIjp7InZvbHVudGFyeU9yV2l0aG91dENhdXNlIjp7ImRheXMiOjkwfSwiZGVhdGhPckRpc2FiaWxpdHkiOnsibW9udGhzIjoxMn0sImZvckNhdXNlIjpudWxsfSwiZXh0ZW5kV2luZG93IjpudWxsLCJhY2NlbGVyYXRpb24iOnsidHlwZSI6ImRvdWJsZSIsIndpbmRvd01vbnRocyI6MTJ9LCJzaG93QmFzZWxpbmUiOnRydWV9fSwiZXZlbnRzIjpbXSwidWkiOnsidmlldyI6InBhcnRpY2lwYW50IiwibGVuc2VzIjpbInRheCJdLCJmb2N1cyI6InRheCIsImRpc21pc3NlZCI6W119fQ",
+      "state": {
+        "version": 1,
+        "vehicle": "nso",
+        "grant": {
+          "date": "2026-01-15",
+          "options": 4000,
+          "strike": 10,
+          "fmvAtGrant": 10,
+          "termYears": 10
+        },
+        "vesting": {
+          "schedule": "cliffThenPeriodic",
+          "start": null,
+          "lengthMonths": 48,
+          "cliffMonths": 12,
+          "cliffPercent": null,
+          "frequency": "month",
+          "rounding": "cumulativeFloor"
+        },
+        "plan": {
+          "exercise": {
+            "enabled": true,
+            "date": "2028-03-02",
+            "shares": 2000,
+            "fmv": 25,
+            "method": "cash"
+          },
+          "sale": {
+            "enabled": true,
+            "date": "2029-04-10",
+            "allExercised": true,
+            "shares": 2000,
+            "price": 32
+          }
+        },
+        "holder": {
+          "type": "employee",
+          "country": "US"
+        },
+        "company": {
+          "type": "public",
+          "fiscalYearEnd": "12-31"
+        },
+        "settings": {
+          "tax": {
+            "withholdingMethod": "flat",
+            "over1M": false,
+            "underSSWageBase": true,
+            "additionalMedicare": false,
+            "covered162m": true,
+            "corporateRate": 0.21,
+            "participant": {
+              "bracket": 0.32,
+              "ltRate": 0.15,
+              "niit": true,
+              "stateRate": null
+            }
+          },
+          "filings": {
+            "section16": true,
+            "affiliate": true,
+            "showWindows": true,
+            "windowCloseDay": 15,
+            "windowClosedThroughDay": 25,
+            "tenb51": {
+              "enabled": true,
+              "adoptionDate": "2029-03-01"
+            },
+            "companyFilesForm4": true,
+            "preClearance": true,
+            "proxy": true
+          },
+          "accounting": {
+            "standard": "usgaap",
+            "attribution": "straight",
+            "forfeitures": "asOccur",
+            "forfeitureRate": 0.05,
+            "model": "blackScholes",
+            "expectedTerm": {
+              "method": "simplified",
+              "years": null
+            },
+            "volatility": 0.4,
+            "riskFreeRate": 0.04,
+            "dividendYield": 0,
+            "plainLanguage": true
+          },
+          "whatIf": {
+            "windows": {
+              "voluntaryOrWithoutCause": {
+                "days": 90
+              },
+              "deathOrDisability": {
+                "months": 12
+              },
+              "forCause": null
+            },
+            "extendWindow": null,
+            "acceleration": {
+              "type": "double",
+              "windowMonths": 12
+            },
+            "showBaseline": true
+          }
+        },
+        "events": [],
+        "ui": {
+          "view": "participant",
+          "lenses": [
+            "tax"
+          ],
+          "focus": "tax",
+          "dismissed": []
+        }
+      }
+    },
+    {
+      "label": "IFRS 2, estimated forfeitures, 12-month window",
+      "hash": "#s=eyJ2ZXJzaW9uIjoxLCJ2ZWhpY2xlIjoibnNvIiwiZ3JhbnQiOnsiZGF0ZSI6IjIwMjYtMDEtMTUiLCJvcHRpb25zIjo0MDAwLCJzdHJpa2UiOjEwLCJmbXZBdEdyYW50IjoxMCwidGVybVllYXJzIjoxMH0sInZlc3RpbmciOnsic2NoZWR1bGUiOiJjbGlmZlRoZW5QZXJpb2RpYyIsInN0YXJ0IjpudWxsLCJsZW5ndGhNb250aHMiOjQ4LCJjbGlmZk1vbnRocyI6MTIsImNsaWZmUGVyY2VudCI6bnVsbCwiZnJlcXVlbmN5IjoibW9udGgiLCJyb3VuZGluZyI6ImN1bXVsYXRpdmVGbG9vciJ9LCJwbGFuIjp7ImV4ZXJjaXNlIjp7ImVuYWJsZWQiOnRydWUsImRhdGUiOiIyMDI4LTAzLTAyIiwic2hhcmVzIjoyMDAwLCJmbXYiOjI1LCJtZXRob2QiOiJjYXNoIn0sInNhbGUiOnsiZW5hYmxlZCI6dHJ1ZSwiZGF0ZSI6IjIwMjktMDQtMTAiLCJhbGxFeGVyY2lzZWQiOnRydWUsInNoYXJlcyI6MjAwMCwicHJpY2UiOjMyfX0sImhvbGRlciI6eyJ0eXBlIjoiZW1wbG95ZWUiLCJjb3VudHJ5IjoiVVMifSwiY29tcGFueSI6eyJ0eXBlIjoicHVibGljIiwiZmlzY2FsWWVhckVuZCI6IjEyLTMxIn0sInNldHRpbmdzIjp7InRheCI6eyJ3aXRoaG9sZGluZ01ldGhvZCI6ImZsYXQiLCJvdmVyMU0iOmZhbHNlLCJ1bmRlclNTV2FnZUJhc2UiOnRydWUsImFkZGl0aW9uYWxNZWRpY2FyZSI6ZmFsc2UsImNvdmVyZWQxNjJtIjp0cnVlLCJjb3Jwb3JhdGVSYXRlIjowLjIxLCJwYXJ0aWNpcGFudCI6eyJicmFja2V0IjowLjMyLCJsdFJhdGUiOjAuMTUsIm5paXQiOnRydWUsInN0YXRlUmF0ZSI6bnVsbH19LCJmaWxpbmdzIjp7InNlY3Rpb24xNiI6dHJ1ZSwiYWZmaWxpYXRlIjp0cnVlLCJzaG93V2luZG93cyI6dHJ1ZSwid2luZG93Q2xvc2VEYXkiOjE1LCJ3aW5kb3dDbG9zZWRUaHJvdWdoRGF5IjoyNSwidGVuYjUxIjp7ImVuYWJsZWQiOmZhbHNlLCJhZG9wdGlvbkRhdGUiOm51bGx9LCJjb21wYW55RmlsZXNGb3JtNCI6dHJ1ZSwicHJlQ2xlYXJhbmNlIjp0cnVlLCJwcm94eSI6dHJ1ZX0sImFjY291bnRpbmciOnsic3RhbmRhcmQiOiJpZnJzMiIsImF0dHJpYnV0aW9uIjoic3RyYWlnaHQiLCJmb3JmZWl0dXJlcyI6ImVzdGltYXRlIiwiZm9yZmVpdHVyZVJhdGUiOjAuMDUsIm1vZGVsIjoiYmxhY2tTY2hvbGVzIiwiZXhwZWN0ZWRUZXJtIjp7Im1ldGhvZCI6InNpbXBsaWZpZWQiLCJ5ZWFycyI6bnVsbH0sInZvbGF0aWxpdHkiOjAuNCwicmlza0ZyZWVSYXRlIjowLjA0LCJkaXZpZGVuZFlpZWxkIjowLCJwbGFpbkxhbmd1YWdlIjp0cnVlfSwid2hhdElmIjp7IndpbmRvd3MiOnsidm9sdW50YXJ5T3JXaXRob3V0Q2F1c2UiOnsibW9udGhzIjoxMn0sImRlYXRoT3JEaXNhYmlsaXR5Ijp7Im1vbnRocyI6MTJ9LCJmb3JDYXVzZSI6bnVsbH0sImV4dGVuZFdpbmRvdyI6bnVsbCwiYWNjZWxlcmF0aW9uIjp7InR5cGUiOiJkb3VibGUiLCJ3aW5kb3dNb250aHMiOjEyfSwic2hvd0Jhc2VsaW5lIjp0cnVlfX0sImV2ZW50cyI6W10sInVpIjp7InZpZXciOiJwYXJ0aWNpcGFudCIsImxlbnNlcyI6WyJ0YXgiXSwiZm9jdXMiOiJ0YXgiLCJkaXNtaXNzZWQiOltdfX0",
+      "state": {
+        "version": 1,
+        "vehicle": "nso",
+        "grant": {
+          "date": "2026-01-15",
+          "options": 4000,
+          "strike": 10,
+          "fmvAtGrant": 10,
+          "termYears": 10
+        },
+        "vesting": {
+          "schedule": "cliffThenPeriodic",
+          "start": null,
+          "lengthMonths": 48,
+          "cliffMonths": 12,
+          "cliffPercent": null,
+          "frequency": "month",
+          "rounding": "cumulativeFloor"
+        },
+        "plan": {
+          "exercise": {
+            "enabled": true,
+            "date": "2028-03-02",
+            "shares": 2000,
+            "fmv": 25,
+            "method": "cash"
+          },
+          "sale": {
+            "enabled": true,
+            "date": "2029-04-10",
+            "allExercised": true,
+            "shares": 2000,
+            "price": 32
+          }
+        },
+        "holder": {
+          "type": "employee",
+          "country": "US"
+        },
+        "company": {
+          "type": "public",
+          "fiscalYearEnd": "12-31"
+        },
+        "settings": {
+          "tax": {
+            "withholdingMethod": "flat",
+            "over1M": false,
+            "underSSWageBase": true,
+            "additionalMedicare": false,
+            "covered162m": true,
+            "corporateRate": 0.21,
+            "participant": {
+              "bracket": 0.32,
+              "ltRate": 0.15,
+              "niit": true,
+              "stateRate": null
+            }
+          },
+          "filings": {
+            "section16": true,
+            "affiliate": true,
+            "showWindows": true,
+            "windowCloseDay": 15,
+            "windowClosedThroughDay": 25,
+            "tenb51": {
+              "enabled": false,
+              "adoptionDate": null
+            },
+            "companyFilesForm4": true,
+            "preClearance": true,
+            "proxy": true
+          },
+          "accounting": {
+            "standard": "ifrs2",
+            "attribution": "straight",
+            "forfeitures": "estimate",
+            "forfeitureRate": 0.05,
+            "model": "blackScholes",
+            "expectedTerm": {
+              "method": "simplified",
+              "years": null
+            },
+            "volatility": 0.4,
+            "riskFreeRate": 0.04,
+            "dividendYield": 0,
+            "plainLanguage": true
+          },
+          "whatIf": {
+            "windows": {
+              "voluntaryOrWithoutCause": {
+                "months": 12
+              },
+              "deathOrDisability": {
+                "months": 12
+              },
+              "forCause": null
+            },
+            "extendWindow": null,
+            "acceleration": {
+              "type": "double",
+              "windowMonths": 12
+            },
+            "showBaseline": true
+          }
+        },
+        "events": [],
+        "ui": {
+          "view": "participant",
+          "lenses": [
+            "tax"
+          ],
+          "focus": "tax",
+          "dismissed": []
+        }
+      }
+    },
+    {
+      "label": "Section 409A warning kept",
+      "hash": "#s=eyJ2ZXJzaW9uIjoxLCJ2ZWhpY2xlIjoibnNvIiwiZ3JhbnQiOnsiZGF0ZSI6IjIwMjYtMDEtMTUiLCJvcHRpb25zIjo0MDAwLCJzdHJpa2UiOjksImZtdkF0R3JhbnQiOjEwLCJ0ZXJtWWVhcnMiOjEwfSwidmVzdGluZyI6eyJzY2hlZHVsZSI6ImNsaWZmVGhlblBlcmlvZGljIiwic3RhcnQiOm51bGwsImxlbmd0aE1vbnRocyI6NDgsImNsaWZmTW9udGhzIjoxMiwiY2xpZmZQZXJjZW50IjpudWxsLCJmcmVxdWVuY3kiOiJtb250aCIsInJvdW5kaW5nIjoiY3VtdWxhdGl2ZUZsb29yIn0sInBsYW4iOnsiZXhlcmNpc2UiOnsiZW5hYmxlZCI6dHJ1ZSwiZGF0ZSI6IjIwMjgtMDMtMDIiLCJzaGFyZXMiOjIwMDAsImZtdiI6MjUsIm1ldGhvZCI6ImNhc2gifSwic2FsZSI6eyJlbmFibGVkIjp0cnVlLCJkYXRlIjoiMjAyOS0wNC0xMCIsImFsbEV4ZXJjaXNlZCI6dHJ1ZSwic2hhcmVzIjoyMDAwLCJwcmljZSI6MzJ9fSwiaG9sZGVyIjp7InR5cGUiOiJlbXBsb3llZSIsImNvdW50cnkiOiJVUyJ9LCJjb21wYW55Ijp7InR5cGUiOiJwdWJsaWMiLCJmaXNjYWxZZWFyRW5kIjoiMTItMzEifSwic2V0dGluZ3MiOnsidGF4Ijp7IndpdGhob2xkaW5nTWV0aG9kIjoiZmxhdCIsIm92ZXIxTSI6ZmFsc2UsInVuZGVyU1NXYWdlQmFzZSI6dHJ1ZSwiYWRkaXRpb25hbE1lZGljYXJlIjpmYWxzZSwiY292ZXJlZDE2Mm0iOnRydWUsImNvcnBvcmF0ZVJhdGUiOjAuMjEsInBhcnRpY2lwYW50Ijp7ImJyYWNrZXQiOjAuMzIsImx0UmF0ZSI6MC4xNSwibmlpdCI6dHJ1ZSwic3RhdGVSYXRlIjpudWxsfX0sImZpbGluZ3MiOnsic2VjdGlvbjE2Ijp0cnVlLCJhZmZpbGlhdGUiOnRydWUsInNob3dXaW5kb3dzIjp0cnVlLCJ3aW5kb3dDbG9zZURheSI6MTUsIndpbmRvd0Nsb3NlZFRocm91Z2hEYXkiOjI1LCJ0ZW5iNTEiOnsiZW5hYmxlZCI6ZmFsc2UsImFkb3B0aW9uRGF0ZSI6bnVsbH0sImNvbXBhbnlGaWxlc0Zvcm00Ijp0cnVlLCJwcmVDbGVhcmFuY2UiOnRydWUsInByb3h5Ijp0cnVlfSwiYWNjb3VudGluZyI6eyJzdGFuZGFyZCI6InVzZ2FhcCIsImF0dHJpYnV0aW9uIjoic3RyYWlnaHQiLCJmb3JmZWl0dXJlcyI6ImFzT2NjdXIiLCJmb3JmZWl0dXJlUmF0ZSI6MC4wNSwibW9kZWwiOiJibGFja1NjaG9sZXMiLCJleHBlY3RlZFRlcm0iOnsibWV0aG9kIjoic2ltcGxpZmllZCIsInllYXJzIjpudWxsfSwidm9sYXRpbGl0eSI6MC40LCJyaXNrRnJlZVJhdGUiOjAuMDQsImRpdmlkZW5kWWllbGQiOjAsInBsYWluTGFuZ3VhZ2UiOnRydWV9LCJ3aGF0SWYiOnsid2luZG93cyI6eyJ2b2x1bnRhcnlPcldpdGhvdXRDYXVzZSI6eyJkYXlzIjo5MH0sImRlYXRoT3JEaXNhYmlsaXR5Ijp7Im1vbnRocyI6MTJ9LCJmb3JDYXVzZSI6bnVsbH0sImV4dGVuZFdpbmRvdyI6bnVsbCwiYWNjZWxlcmF0aW9uIjp7InR5cGUiOiJkb3VibGUiLCJ3aW5kb3dNb250aHMiOjEyfSwic2hvd0Jhc2VsaW5lIjp0cnVlfX0sImV2ZW50cyI6W10sInVpIjp7InZpZXciOiJwYXJ0aWNpcGFudCIsImxlbnNlcyI6WyJ0YXgiXSwiZm9jdXMiOiJ0YXgiLCJkaXNtaXNzZWQiOlsiZGlzY291bnRlZE9wdGlvbjp7XCJzdHJpa2VcIjo5LFwiZm12R3JhbnRcIjoxMH0iXX19",
+      "state": {
+        "version": 1,
+        "vehicle": "nso",
+        "grant": {
+          "date": "2026-01-15",
+          "options": 4000,
+          "strike": 9,
+          "fmvAtGrant": 10,
+          "termYears": 10
+        },
+        "vesting": {
+          "schedule": "cliffThenPeriodic",
+          "start": null,
+          "lengthMonths": 48,
+          "cliffMonths": 12,
+          "cliffPercent": null,
+          "frequency": "month",
+          "rounding": "cumulativeFloor"
+        },
+        "plan": {
+          "exercise": {
+            "enabled": true,
+            "date": "2028-03-02",
+            "shares": 2000,
+            "fmv": 25,
+            "method": "cash"
+          },
+          "sale": {
+            "enabled": true,
+            "date": "2029-04-10",
+            "allExercised": true,
+            "shares": 2000,
+            "price": 32
+          }
+        },
+        "holder": {
+          "type": "employee",
+          "country": "US"
+        },
+        "company": {
+          "type": "public",
+          "fiscalYearEnd": "12-31"
+        },
+        "settings": {
+          "tax": {
+            "withholdingMethod": "flat",
+            "over1M": false,
+            "underSSWageBase": true,
+            "additionalMedicare": false,
+            "covered162m": true,
+            "corporateRate": 0.21,
+            "participant": {
+              "bracket": 0.32,
+              "ltRate": 0.15,
+              "niit": true,
+              "stateRate": null
+            }
+          },
+          "filings": {
+            "section16": true,
+            "affiliate": true,
+            "showWindows": true,
+            "windowCloseDay": 15,
+            "windowClosedThroughDay": 25,
+            "tenb51": {
+              "enabled": false,
+              "adoptionDate": null
+            },
+            "companyFilesForm4": true,
+            "preClearance": true,
+            "proxy": true
+          },
+          "accounting": {
+            "standard": "usgaap",
+            "attribution": "straight",
+            "forfeitures": "asOccur",
+            "forfeitureRate": 0.05,
+            "model": "blackScholes",
+            "expectedTerm": {
+              "method": "simplified",
+              "years": null
+            },
+            "volatility": 0.4,
+            "riskFreeRate": 0.04,
+            "dividendYield": 0,
+            "plainLanguage": true
+          },
+          "whatIf": {
+            "windows": {
+              "voluntaryOrWithoutCause": {
+                "days": 90
+              },
+              "deathOrDisability": {
+                "months": 12
+              },
+              "forCause": null
+            },
+            "extendWindow": null,
+            "acceleration": {
+              "type": "double",
+              "windowMonths": 12
+            },
+            "showBaseline": true
+          }
+        },
+        "events": [],
+        "ui": {
+          "view": "participant",
+          "lenses": [
+            "tax"
+          ],
+          "focus": "tax",
+          "dismissed": [
+            "discountedOption:{\"strike\":9,\"fmvGrant\":10}"
+          ]
+        }
+      }
+    },
+    {
+      "label": "A value typed that needs a fix",
+      "hash": "#s=eyJ2ZXJzaW9uIjoxLCJ2ZWhpY2xlIjoibnNvIiwiZ3JhbnQiOnsiZGF0ZSI6IjIwMjYtMDEtMTUiLCJvcHRpb25zIjo0MDAwLCJzdHJpa2UiOjEwLCJmbXZBdEdyYW50IjoxMCwidGVybVllYXJzIjoxMH0sInZlc3RpbmciOnsic2NoZWR1bGUiOiJjbGlmZlRoZW5QZXJpb2RpYyIsInN0YXJ0IjpudWxsLCJsZW5ndGhNb250aHMiOjQ4LCJjbGlmZk1vbnRocyI6MTIsImNsaWZmUGVyY2VudCI6bnVsbCwiZnJlcXVlbmN5IjoibW9udGgiLCJyb3VuZGluZyI6ImN1bXVsYXRpdmVGbG9vciJ9LCJwbGFuIjp7ImV4ZXJjaXNlIjp7ImVuYWJsZWQiOnRydWUsImRhdGUiOiIyMDI4LTAzLTAyIiwic2hhcmVzIjoiMjBvMCIsImZtdiI6MjUsIm1ldGhvZCI6ImNhc2gifSwic2FsZSI6eyJlbmFibGVkIjp0cnVlLCJkYXRlIjoiMjAyOS0wNC0xMCIsImFsbEV4ZXJjaXNlZCI6dHJ1ZSwic2hhcmVzIjoyMDAwLCJwcmljZSI6MzJ9fSwiaG9sZGVyIjp7InR5cGUiOiJlbXBsb3llZSIsImNvdW50cnkiOiJVUyJ9LCJjb21wYW55Ijp7InR5cGUiOiJwdWJsaWMiLCJmaXNjYWxZZWFyRW5kIjoiMTItMzEifSwic2V0dGluZ3MiOnsidGF4Ijp7IndpdGhob2xkaW5nTWV0aG9kIjoiZmxhdCIsIm92ZXIxTSI6ZmFsc2UsInVuZGVyU1NXYWdlQmFzZSI6dHJ1ZSwiYWRkaXRpb25hbE1lZGljYXJlIjpmYWxzZSwiY292ZXJlZDE2Mm0iOnRydWUsImNvcnBvcmF0ZVJhdGUiOjAuMjEsInBhcnRpY2lwYW50Ijp7ImJyYWNrZXQiOjAuMzIsImx0UmF0ZSI6MC4xNSwibmlpdCI6dHJ1ZSwic3RhdGVSYXRlIjpudWxsfX0sImZpbGluZ3MiOnsic2VjdGlvbjE2Ijp0cnVlLCJhZmZpbGlhdGUiOnRydWUsInNob3dXaW5kb3dzIjp0cnVlLCJ3aW5kb3dDbG9zZURheSI6MTUsIndpbmRvd0Nsb3NlZFRocm91Z2hEYXkiOjI1LCJ0ZW5iNTEiOnsiZW5hYmxlZCI6ZmFsc2UsImFkb3B0aW9uRGF0ZSI6bnVsbH0sImNvbXBhbnlGaWxlc0Zvcm00Ijp0cnVlLCJwcmVDbGVhcmFuY2UiOnRydWUsInByb3h5Ijp0cnVlfSwiYWNjb3VudGluZyI6eyJzdGFuZGFyZCI6InVzZ2FhcCIsImF0dHJpYnV0aW9uIjoic3RyYWlnaHQiLCJmb3JmZWl0dXJlcyI6ImFzT2NjdXIiLCJmb3JmZWl0dXJlUmF0ZSI6MC4wNSwibW9kZWwiOiJibGFja1NjaG9sZXMiLCJleHBlY3RlZFRlcm0iOnsibWV0aG9kIjoic2ltcGxpZmllZCIsInllYXJzIjpudWxsfSwidm9sYXRpbGl0eSI6MC40LCJyaXNrRnJlZVJhdGUiOjAuMDQsImRpdmlkZW5kWWllbGQiOjAsInBsYWluTGFuZ3VhZ2UiOnRydWV9LCJ3aGF0SWYiOnsid2luZG93cyI6eyJ2b2x1bnRhcnlPcldpdGhvdXRDYXVzZSI6eyJkYXlzIjo5MH0sImRlYXRoT3JEaXNhYmlsaXR5Ijp7Im1vbnRocyI6MTJ9LCJmb3JDYXVzZSI6bnVsbH0sImV4dGVuZFdpbmRvdyI6bnVsbCwiYWNjZWxlcmF0aW9uIjp7InR5cGUiOiJkb3VibGUiLCJ3aW5kb3dNb250aHMiOjEyfSwic2hvd0Jhc2VsaW5lIjp0cnVlfX0sImV2ZW50cyI6W10sInVpIjp7InZpZXciOiJwYXJ0aWNpcGFudCIsImxlbnNlcyI6WyJ0YXgiXSwiZm9jdXMiOiJ0YXgiLCJkaXNtaXNzZWQiOltdfX0",
+      "state": {
+        "version": 1,
+        "vehicle": "nso",
+        "grant": {
+          "date": "2026-01-15",
+          "options": 4000,
+          "strike": 10,
+          "fmvAtGrant": 10,
+          "termYears": 10
+        },
+        "vesting": {
+          "schedule": "cliffThenPeriodic",
+          "start": null,
+          "lengthMonths": 48,
+          "cliffMonths": 12,
+          "cliffPercent": null,
+          "frequency": "month",
+          "rounding": "cumulativeFloor"
+        },
+        "plan": {
+          "exercise": {
+            "enabled": true,
+            "date": "2028-03-02",
+            "shares": "20o0",
+            "fmv": 25,
+            "method": "cash"
+          },
+          "sale": {
+            "enabled": true,
+            "date": "2029-04-10",
+            "allExercised": true,
+            "shares": 2000,
+            "price": 32
+          }
+        },
+        "holder": {
+          "type": "employee",
+          "country": "US"
+        },
+        "company": {
+          "type": "public",
+          "fiscalYearEnd": "12-31"
+        },
+        "settings": {
+          "tax": {
+            "withholdingMethod": "flat",
+            "over1M": false,
+            "underSSWageBase": true,
+            "additionalMedicare": false,
+            "covered162m": true,
+            "corporateRate": 0.21,
+            "participant": {
+              "bracket": 0.32,
+              "ltRate": 0.15,
+              "niit": true,
+              "stateRate": null
+            }
+          },
+          "filings": {
+            "section16": true,
+            "affiliate": true,
+            "showWindows": true,
+            "windowCloseDay": 15,
+            "windowClosedThroughDay": 25,
+            "tenb51": {
+              "enabled": false,
+              "adoptionDate": null
+            },
+            "companyFilesForm4": true,
+            "preClearance": true,
+            "proxy": true
+          },
+          "accounting": {
+            "standard": "usgaap",
+            "attribution": "straight",
+            "forfeitures": "asOccur",
+            "forfeitureRate": 0.05,
+            "model": "blackScholes",
+            "expectedTerm": {
+              "method": "simplified",
+              "years": null
+            },
+            "volatility": 0.4,
+            "riskFreeRate": 0.04,
+            "dividendYield": 0,
+            "plainLanguage": true
+          },
+          "whatIf": {
+            "windows": {
+              "voluntaryOrWithoutCause": {
+                "days": 90
+              },
+              "deathOrDisability": {
+                "months": 12
+              },
+              "forCause": null
+            },
+            "extendWindow": null,
+            "acceleration": {
+              "type": "double",
+              "windowMonths": 12
+            },
+            "showBaseline": true
+          }
+        },
+        "events": [],
+        "ui": {
+          "view": "participant",
+          "lenses": [
+            "tax"
+          ],
+          "focus": "tax",
+          "dismissed": []
+        }
+      }
+    },
+    {
+      "label": "No exercise planned, sale kept for later",
+      "hash": "#s=eyJ2ZXJzaW9uIjoxLCJ2ZWhpY2xlIjoibnNvIiwiZ3JhbnQiOnsiZGF0ZSI6IjIwMjYtMDEtMTUiLCJvcHRpb25zIjo0MDAwLCJzdHJpa2UiOjEwLCJmbXZBdEdyYW50IjoxMCwidGVybVllYXJzIjoxMH0sInZlc3RpbmciOnsic2NoZWR1bGUiOiJjbGlmZlRoZW5QZXJpb2RpYyIsInN0YXJ0IjpudWxsLCJsZW5ndGhNb250aHMiOjQ4LCJjbGlmZk1vbnRocyI6MTIsImNsaWZmUGVyY2VudCI6bnVsbCwiZnJlcXVlbmN5IjoibW9udGgiLCJyb3VuZGluZyI6ImN1bXVsYXRpdmVGbG9vciJ9LCJwbGFuIjp7ImV4ZXJjaXNlIjp7ImVuYWJsZWQiOmZhbHNlLCJkYXRlIjoiMjAyOC0wMy0wMiIsInNoYXJlcyI6MjAwMCwiZm12IjoyNSwibWV0aG9kIjoiY2FzaCJ9LCJzYWxlIjp7ImVuYWJsZWQiOnRydWUsImRhdGUiOiIyMDI5LTA0LTEwIiwiYWxsRXhlcmNpc2VkIjpmYWxzZSwic2hhcmVzIjoxNTAwLCJwcmljZSI6MzJ9fSwiaG9sZGVyIjp7InR5cGUiOiJlbXBsb3llZSIsImNvdW50cnkiOiJVUyJ9LCJjb21wYW55Ijp7InR5cGUiOiJwdWJsaWMiLCJmaXNjYWxZZWFyRW5kIjoiMTItMzEifSwic2V0dGluZ3MiOnsidGF4Ijp7IndpdGhob2xkaW5nTWV0aG9kIjoiZmxhdCIsIm92ZXIxTSI6ZmFsc2UsInVuZGVyU1NXYWdlQmFzZSI6dHJ1ZSwiYWRkaXRpb25hbE1lZGljYXJlIjpmYWxzZSwiY292ZXJlZDE2Mm0iOnRydWUsImNvcnBvcmF0ZVJhdGUiOjAuMjEsInBhcnRpY2lwYW50Ijp7ImJyYWNrZXQiOjAuMzIsImx0UmF0ZSI6MC4xNSwibmlpdCI6dHJ1ZSwic3RhdGVSYXRlIjpudWxsfX0sImZpbGluZ3MiOnsic2VjdGlvbjE2Ijp0cnVlLCJhZmZpbGlhdGUiOnRydWUsInNob3dXaW5kb3dzIjp0cnVlLCJ3aW5kb3dDbG9zZURheSI6MTUsIndpbmRvd0Nsb3NlZFRocm91Z2hEYXkiOjI1LCJ0ZW5iNTEiOnsiZW5hYmxlZCI6ZmFsc2UsImFkb3B0aW9uRGF0ZSI6bnVsbH0sImNvbXBhbnlGaWxlc0Zvcm00Ijp0cnVlLCJwcmVDbGVhcmFuY2UiOnRydWUsInByb3h5Ijp0cnVlfSwiYWNjb3VudGluZyI6eyJzdGFuZGFyZCI6InVzZ2FhcCIsImF0dHJpYnV0aW9uIjoic3RyYWlnaHQiLCJmb3JmZWl0dXJlcyI6ImFzT2NjdXIiLCJmb3JmZWl0dXJlUmF0ZSI6MC4wNSwibW9kZWwiOiJibGFja1NjaG9sZXMiLCJleHBlY3RlZFRlcm0iOnsibWV0aG9kIjoic2ltcGxpZmllZCIsInllYXJzIjpudWxsfSwidm9sYXRpbGl0eSI6MC40LCJyaXNrRnJlZVJhdGUiOjAuMDQsImRpdmlkZW5kWWllbGQiOjAsInBsYWluTGFuZ3VhZ2UiOnRydWV9LCJ3aGF0SWYiOnsid2luZG93cyI6eyJ2b2x1bnRhcnlPcldpdGhvdXRDYXVzZSI6eyJkYXlzIjo5MH0sImRlYXRoT3JEaXNhYmlsaXR5Ijp7Im1vbnRocyI6MTJ9LCJmb3JDYXVzZSI6bnVsbH0sImV4dGVuZFdpbmRvdyI6bnVsbCwiYWNjZWxlcmF0aW9uIjp7InR5cGUiOiJkb3VibGUiLCJ3aW5kb3dNb250aHMiOjEyfSwic2hvd0Jhc2VsaW5lIjp0cnVlfX0sImV2ZW50cyI6W10sInVpIjp7InZpZXciOiJwYXJ0aWNpcGFudCIsImxlbnNlcyI6WyJ0YXgiXSwiZm9jdXMiOiJ0YXgiLCJkaXNtaXNzZWQiOltdfX0",
+      "state": {
+        "version": 1,
+        "vehicle": "nso",
+        "grant": {
+          "date": "2026-01-15",
+          "options": 4000,
+          "strike": 10,
+          "fmvAtGrant": 10,
+          "termYears": 10
+        },
+        "vesting": {
+          "schedule": "cliffThenPeriodic",
+          "start": null,
+          "lengthMonths": 48,
+          "cliffMonths": 12,
+          "cliffPercent": null,
+          "frequency": "month",
+          "rounding": "cumulativeFloor"
+        },
+        "plan": {
+          "exercise": {
+            "enabled": false,
+            "date": "2028-03-02",
+            "shares": 2000,
+            "fmv": 25,
+            "method": "cash"
+          },
+          "sale": {
+            "enabled": true,
+            "date": "2029-04-10",
+            "allExercised": false,
+            "shares": 1500,
+            "price": 32
+          }
+        },
+        "holder": {
+          "type": "employee",
+          "country": "US"
+        },
+        "company": {
+          "type": "public",
+          "fiscalYearEnd": "12-31"
+        },
+        "settings": {
+          "tax": {
+            "withholdingMethod": "flat",
+            "over1M": false,
+            "underSSWageBase": true,
+            "additionalMedicare": false,
+            "covered162m": true,
+            "corporateRate": 0.21,
+            "participant": {
+              "bracket": 0.32,
+              "ltRate": 0.15,
+              "niit": true,
+              "stateRate": null
+            }
+          },
+          "filings": {
+            "section16": true,
+            "affiliate": true,
+            "showWindows": true,
+            "windowCloseDay": 15,
+            "windowClosedThroughDay": 25,
+            "tenb51": {
+              "enabled": false,
+              "adoptionDate": null
+            },
+            "companyFilesForm4": true,
+            "preClearance": true,
+            "proxy": true
+          },
+          "accounting": {
+            "standard": "usgaap",
+            "attribution": "straight",
+            "forfeitures": "asOccur",
+            "forfeitureRate": 0.05,
+            "model": "blackScholes",
+            "expectedTerm": {
+              "method": "simplified",
+              "years": null
+            },
+            "volatility": 0.4,
+            "riskFreeRate": 0.04,
+            "dividendYield": 0,
+            "plainLanguage": true
+          },
+          "whatIf": {
+            "windows": {
+              "voluntaryOrWithoutCause": {
+                "days": 90
+              },
+              "deathOrDisability": {
+                "months": 12
+              },
+              "forCause": null
+            },
+            "extendWindow": null,
+            "acceleration": {
+              "type": "double",
+              "windowMonths": 12
+            },
+            "showBaseline": true
+          }
+        },
+        "events": [],
+        "ui": {
+          "view": "participant",
+          "lenses": [
+            "tax"
+          ],
+          "focus": "tax",
+          "dismissed": []
+        }
+      }
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 // The default example (CLAUDE.md section 6). Every number on the wireframes
-// comes from it. Any change to this shape bumps STATE_VERSION and adds a
-// migration, except before the first deploy: version 1 is fixed then.
+// comes from it. Version 1 was fixed at the first deploy (Dec 9, 2026): any
+// change to this shape bumps STATE_VERSION and adds a migration.
 
 export const STATE_VERSION = 1;
 
