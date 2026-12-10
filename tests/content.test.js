@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import content from '../src/content/content.json';
 import { hasKey } from '../src/lib/text.js';
+import { hasLinkMarkup, linkedTerms, parseLinks } from '../src/lib/links.js';
 
 const SRC = fileURLToPath(new URL('../src', import.meta.url));
 
@@ -67,5 +68,67 @@ describe('content.json', () => {
       for (const key of keysReadBy(file)) if (!hasKey(key)) missing.push(`${key} (${file.slice(SRC.length + 1)})`);
     }
     expect(missing).toEqual([]);
+  });
+
+  // Glossary links (CLAUDE.md 7.12.2): only in Details text and glossary
+  // entries, never in a title, chip, button, banner or label.
+  describe('glossary links', () => {
+    const LINKABLE = [
+      /^details\.topics\.\w+\.(body|commonMistake|notModeled|facts)(\.|\[|$)/,
+      /^details\.spine\.topics\.\w+\.body(\.|\[|$)/,
+      /^glossary\.terms\.[^.]+\.text$/,
+    ];
+    const { _placeholders, meta, ...rest } = content;
+    const strings = collectStrings(rest, '', []);
+    const terms = new Set(Object.keys(content.glossary.terms));
+
+    it('puts links only where Details or the glossary draws them', () => {
+      const misplaced = strings.filter(({ path, text }) => hasLinkMarkup(text) && !LINKABLE.some((re) => re.test(path))).map(({ path }) => path);
+      expect(misplaced).toEqual([]);
+    });
+
+    it('writes every link well formed, so no brackets show on screen', () => {
+      const broken = strings.filter(({ text }) => parseLinks(text).some((part) => !part.term && hasLinkMarkup(part.text))).map(({ path }) => path);
+      expect(broken).toEqual([]);
+    });
+
+    it('links only to glossary terms that exist', () => {
+      const unknown = strings.flatMap(({ path, text }) => linkedTerms(text).filter((term) => !terms.has(term)).map((term) => `${term} (${path})`));
+      expect(unknown).toEqual([]);
+    });
+
+    it("links a term once per topic or entry: its first mention (7.12.2)", () => {
+      const groups = [
+        ...Object.entries(content.details.topics).map(([id, topic]) => [`details.topics.${id}`, topic]),
+        ...Object.entries(content.details.spine.topics).map(([id, topic]) => [`details.spine.topics.${id}`, topic]),
+        ...Object.entries(content.glossary.terms).map(([term, entry]) => [`glossary.terms.${term}`, entry]),
+      ];
+      // A topic's two voices are two texts: each is read on its own.
+      const inView = (node, view) => {
+        if (Array.isArray(node)) return node.map((n) => inView(n, view));
+        if (node && typeof node === 'object') {
+          if ('participant' in node && 'admin' in node) return inView(node[view], view);
+          return Object.fromEntries(Object.entries(node).map(([k, v]) => [k, inView(v, view)]));
+        }
+        return node;
+      };
+      const repeated = [];
+      for (const [path, node] of groups) {
+        for (const view of ['participant', 'admin']) {
+          const linked = collectStrings(inView(node, view), '', []).flatMap(({ text }) => linkedTerms(text));
+          const seen = new Set();
+          for (const term of linked) {
+            if (seen.has(term)) repeated.push(`${term} (${path}, ${view})`);
+            seen.add(term);
+          }
+        }
+      }
+      expect(repeated).toEqual([]);
+    });
+
+    it("never links a glossary entry to itself", () => {
+      const self = Object.entries(content.glossary.terms).filter(([term, entry]) => linkedTerms(entry.text).includes(term)).map(([term]) => term);
+      expect(self).toEqual([]);
+    });
   });
 });
