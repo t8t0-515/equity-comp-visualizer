@@ -208,7 +208,7 @@ equity-comp-visualizer/
 │   ├── content/     content.json
 │   ├── components/  Header/ SettingsPanel/ GrantStrip/ LensBar/ ConflictBanner/
 │   │                Timeline/ DetailsPanel/ panels/participant/ panels/admin/
-│   │                SettingsEditor/
+│   │                SettingsEditor/ About/
 │   └── styles/      tokens.css · app.css
 └── tests/
     ├── engine/ · rules/ · fields/ · state/ · lib/ · components/
@@ -233,6 +233,7 @@ This differs from the How It's Built doc in five places:
   - The Settings editor's pure models beside its components: `SettingsEditor/draft.js` (the draft, its changes and the change counts), `SettingsEditor/impact.js` (the impact preview, the notes under fields and the note after Apply) and `SettingsEditor/editorModel.js` (the groups, their rows, read-only blocks, search and "Show only changed"). `SettingsEditor/SettingsEditor.jsx` is the dialog, and `SettingsEditor/AppliedNote.jsx` the note after Apply. `tests/fields/editor.test.jsx` holds section 4's editor tests.
   - `Timeline/measure.js` (text widths for the timeline's layout, measured with a canvas), with the pure placement in `lib/layout.js`.
   - `tools/pdfpage.cjs`, which extracts a wireframe page as an image (section 11). Nothing in `src/` or `tests/` imports it.
+  - `About/About.jsx` (milestone 9): the About page, a dialog opened from the footer, following How It Works sheet 16 and walkthrough page 21. No wireframe draws it.
 
 ### Using content.json
 

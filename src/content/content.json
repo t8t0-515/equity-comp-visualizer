@@ -300,10 +300,80 @@
     "disclaimer": "A teaching tool, not tax or legal advice. Real outcomes depend on the plan documents and each person's facts.",
     "about": {
       "title": "About this tool",
+      "open": "About this tool",
+      "close": "Close",
       "body": [
         "The Equity Comp Visualizer puts one stock option grant on one timeline and shows what it means for tax, filings and accounting, from the participant's side and the company's.",
         "It covers one nonqualified stock option grant at a US public company. Federal tax only, with state tax as a flat rate you can add.",
         "Every result names the rule behind it. Where the tool simplifies, it says so on screen."
+      ],
+      "scopeTitle": "What version 1 covers",
+      "scope": {
+        "built": {
+          "title": "Built",
+          "items": [
+            "One NSO grant at a US public company, with any vesting schedule.",
+            "One exercise and one sale, by cash or a same-day sale.",
+            "Both views, Participant and Administrator, with the same numbers in both.",
+            "Four lenses: Tax, Filings, Accounting and What-if, three open at once.",
+            "Two what-if events: termination and change in control.",
+            "Conflicts with one-click fixes, Undo, a shareable link and a Settings editor."
+          ]
+        },
+        "next": {
+          "title": "Next",
+          "note": "Labeled \"Next\" where it shows",
+          "items": [
+            "Seven more events: death, disability, leave, stock split, repricing, divorce transfer and gift.",
+            "A lattice model beside Black-Scholes, with the difference explained."
+          ]
+        },
+        "later": {
+          "title": "Coming later",
+          "note": "Shown as disabled tabs and options",
+          "items": [
+            "Other vehicles: ISO, RSU, RSA, SAR and ESPP, each with its own rules.",
+            "Private companies."
+          ]
+        }
+      },
+      "simplifiesTitle": "What it simplifies",
+      "simplifies": [
+        "Federal tax only. A state rate you add is one flat rate, marked Not modeled.",
+        "Sell-to-cover and net exercise can be picked, but show as Not modeled for now.",
+        "Federal withholding uses the flat {supplementalRate} supplemental rate.",
+        "Rates and thresholds are from {year}. Later years use them too, labeled \"projected from {year}\".",
+        "One valuation model: Black-Scholes, with the simplified expected term.",
+        "10-Q and 10-K dates follow the large accelerated filer deadlines. News released on a Form 8-K isn't modeled.",
+        "Wherever the tool leaves something out, the screen says Not modeled instead of showing a number."
+      ],
+      "sourcesTitle": "Where the rules come from",
+      "sourcesIntro": "Every chip, banner and Details topic names its rule. These are the sources behind them.",
+      "sources": [
+        {
+          "lens": "Tax",
+          "text": "Internal Revenue Code §§1, 83, 162(m), 280G, 409A, 1222, 1411, 3101, 3102, 3111, 6041, 6045, 6051 and 7503; Treas. Reg. §31.3402(g)-1; IRS Publication 15."
+        },
+        {
+          "lens": "Filings",
+          "text": "Exchange Act §16(a) and Rules 16a-2 and 16a-3; Rule 144 and Form 144; Rule 10b5-1(c); Regulation S-K Item 402; the Form 10-Q and 10-K instructions."
+        },
+        {
+          "lens": "Accounting",
+          "text": "ASC 718, including 718-740 for income taxes; ASC 805-30-30; SEC Staff Accounting Bulletin Topic 14; IFRS 2 and IAS 12."
+        },
+        {
+          "lens": "Dates",
+          "text": "US federal holidays under 5 U.S.C. §6103(a). Trading windows and pre-clearance follow a typical insider trading policy, set in Filings."
+        }
+      ],
+      "howBuiltTitle": "How it's built",
+      "howBuilt": [
+        "A static web app that runs entirely in your browser. Nothing is sent to a server.",
+        "Rules are data with citations: each says what it reads, what it produces and where it comes from.",
+        "Every change reruns every rule, then checks for conflicts, so nothing goes stale.",
+        "The whole scenario lives in the link: share it and the other person sees the same screen.",
+        "Every figure is tested against an answer key worked out by hand."
       ],
       "notPlannedTitle": "What it will never do",
       "notPlanned": [
