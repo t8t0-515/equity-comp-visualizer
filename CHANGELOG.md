@@ -1,5 +1,13 @@
 # Changelog
 
+## Milestone 9, part 6: Form 4 and Form 144 articles, drafted (Dec 10, 2026)
+
+All ten articles of the first batch are now written. Form 4 and Form 144 are drafted from the eCFR texts of Rule 16a-3, Rule 16b-3(d) and Rule 144(h), current to Dec 8, 2026. `npm test`: 1,026 passed.
+
+- **Form 4:** what it reports, when a filing counts as filed, the two-business-day deadline, which transactions need one, and how a 10b5-1 trade is dated. "In this scenario" lists each Form 4 in date order with its due date: Jan 20, 2026, Mar 6, 2028 and Apr 12, 2029 by default; one form for a same-day sale; Apr 30, 2029 after the blackout fix; Jun 3, 2027 for a change in control. After a termination it says the duty ends on the last day.
+- **Form 144:** a notice of a proposed sale, the 5,000-share and $50,000 thresholds, filed with the sale order, signed with a good-faith intention to sell. The $64,000 sale needs one; exactly $50,000 doesn't, and the article says why.
+- **Still to come, from the SEC's own Form 4 and Form 144 files:** the transaction codes and columns, and the two sample forms. Until then the Form 4 article says its codes aren't explained yet.
+
 ## Milestone 9, part 5: articles after a termination (Dec 10, 2026)
 
 Three articles now read correctly after a termination, from Alex's first review pass. `npm test`: 1,018 passed.

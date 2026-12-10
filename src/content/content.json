@@ -3775,6 +3775,62 @@
         ],
         "checked": "2026-12-10"
       },
+      "Form 4": {
+        "what": [
+          "Form 4 is the statement of changes in beneficial ownership that a [[Section 16]] insider files with the SEC. It reports a change in the insider's holdings of the company's stock, or of derivatives such as options.",
+          "A Form 4 counts as filed on the day the SEC receives it."
+        ],
+        "when": [
+          "A Form 4 is due before the end of the second business day after the day the transaction is executed.",
+          "It's required for every transaction that isn't exempt from Section 16(b), such as a sale in the market. It's also required for a grant from the company that's exempt under Rule 16b-3(d), and for every option exercise, exempt or not.",
+          "For a trade under a [[10b5-1 plan]] where the insider doesn't pick the date, the day the broker reports the trade to the insider counts as the day it was executed, but no later than the third business day after the trade."
+        ],
+        "scenario": {
+          "insider": {
+            "participant": {
+              "one": "You're set as a Section 16 insider, so one Form 4 is due:",
+              "other": "You're set as a Section 16 insider, so {count} Form 4s are due:"
+            },
+            "admin": {
+              "one": "The holder is set as a Section 16 insider, so one Form 4 is due:",
+              "other": "The holder is set as a Section 16 insider, so {count} Form 4s are due:"
+            }
+          },
+          "form4Grant": "The grant on {date}, due {due}.",
+          "form4Exercise": "The exercise on {date}, due {due}.",
+          "form4Sale": "The sale on {date}, due {due}.",
+          "form4ExerciseAndSale": "The exercise and same-day sale on {date}, on one Form 4, due {due}.",
+          "form4Conversion": "The options converted in the change in control on {date}, due {due}.",
+          "afterLeaving": {
+            "participant": "Your Form 4 duty ends with your last day, {lastDay}. A trade within six months after it can still need one, which the tool doesn't check.",
+            "admin": "The holder's Form 4 duty ends with their last day, {lastDay}. A trade within six months after it can still need one, which the tool doesn't check."
+          },
+          "notInsider": {
+            "participant": "You're not set as a Section 16 insider, so no Form 4s are due. Turn on Section 16 in the Scenario tab to see them.",
+            "admin": "The holder isn't set as a Section 16 insider, so no Form 4s are due. Turn on Section 16 in the Scenario tab to see them."
+          }
+        },
+        "simplifies": [
+          "Each trade's own date is taken as its execution date, including a trade under a 10b5-1 plan.",
+          "Forms 3 and 5, and amended Form 4s, aren't modeled.",
+          "The form's transaction codes and columns aren't explained here yet."
+        ],
+        "sources": [
+          {
+            "label": "Rule 16a-3(a) and (h): Form 4, and when a filing counts as filed",
+            "url": "https://www.ecfr.gov/current/title-17/section-240.16a-3"
+          },
+          {
+            "label": "Rule 16a-3(g): what goes on Form 4, when it's due, and trades under a 10b5-1 plan",
+            "url": "https://www.ecfr.gov/current/title-17/section-240.16a-3"
+          },
+          {
+            "label": "Rule 16b-3(d): exempt grants from the company",
+            "url": "https://www.ecfr.gov/current/title-17/section-240.16b-3"
+          }
+        ],
+        "checked": "2026-12-10"
+      },
       "Rule 144": {
         "what": [
           "Rule 144 lets an [[Affiliate|affiliate]] of a company sell its stock in the market without registering the sale, if the sale meets the rule's conditions.",
@@ -3827,6 +3883,52 @@
           },
           {
             "label": "Rule 144(h): the Form 144 thresholds and when it's filed",
+            "url": "https://www.ecfr.gov/current/title-17/section-230.144"
+          }
+        ],
+        "checked": "2026-12-10"
+      },
+      "Form 144": {
+        "what": [
+          "Form 144 is a notice to the SEC that an [[Affiliate|affiliate]] plans to sell the company's stock under [[Rule 144]]. It's a notice of a proposed sale, not a report of one already made."
+        ],
+        "when": [
+          "It's needed when the shares to be sold under Rule 144 in any three months are more than 5,000, or sell for more than $50,000 in all. A sale of exactly $50,000 doesn't need one.",
+          "It's filed at the same time the sale order is placed with a broker, or the sale is made directly with a market maker. For a company that has filed SEC reports for at least 90 days, it's filed electronically.",
+          "The seller signs it, and must intend in good faith to sell within a reasonable time after filing."
+        ],
+        "scenario": {
+          "required": {
+            "participant": "Your {saleDate} sale of {shares} shares, for {saleValue}, is over {form144Dollars}, so a Form 144 is filed by {due}, when the sale order is placed.",
+            "admin": "The {saleDate} sale of {shares} shares, for {saleValue}, is over {form144Dollars}, so a Form 144 is filed by {due}, when the sale order is placed."
+          },
+          "belowThreshold": {
+            "participant": "Your {saleDate} sale of {shares} shares, for {saleValue}, is within {form144Shares} shares and {form144Dollars}, so no Form 144 is needed.",
+            "admin": "The {saleDate} sale of {shares} shares, for {saleValue}, is within {form144Shares} shares and {form144Dollars}, so no Form 144 is needed."
+          },
+          "exactly": "Exactly {form144Dollars} isn't over the threshold.",
+          "endedBeforeSale": {
+            "participant": "Your affiliate status ends {lookbackEnds}. Your {saleDate} sale comes after that, so no Form 144 is needed.",
+            "admin": "The holder's affiliate status ends {lookbackEnds}. The {saleDate} sale comes after that, so no Form 144 is needed."
+          },
+          "noSale": "No sale is planned, so there's nothing to give notice of yet.",
+          "notAffiliate": {
+            "participant": "You're not set as an affiliate, so no Form 144 is needed.",
+            "admin": "The holder isn't set as an affiliate, so no Form 144 is needed."
+          }
+        },
+        "simplifies": [
+          "Only the sale in this scenario counts toward the three-month totals: there are no other sales.",
+          "The Form 144 is dated on the sale date, the latest it can be filed.",
+          "The company is taken to have filed SEC reports for at least 90 days before the sale."
+        ],
+        "sources": [
+          {
+            "label": "Rule 144(h)(1): the Form 144 thresholds, filed electronically",
+            "url": "https://www.ecfr.gov/current/title-17/section-230.144"
+          },
+          {
+            "label": "Rule 144(h)(3): who signs it, when it's filed, and the intention to sell",
             "url": "https://www.ecfr.gov/current/title-17/section-230.144"
           }
         ],

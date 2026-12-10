@@ -95,6 +95,38 @@ const SCENARIOS = {
     return { keys, values };
   },
 
+  'Form 4': (state, results) => {
+    const form4s = state.settings.filings.section16 ? (results.filings?.items ?? []).filter((item) => item.form === 'form4' && item.due) : [];
+    if (form4s.length === 0) return { keys: ['notInsider'], values: {} };
+    // One paragraph per Form 4, each with its own values.
+    const lines = [...form4s]
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .map((item) => ({ part: item.id, values: { date: item.date, due: item.due } }));
+    const keys = [{ part: 'insider', values: { count: form4s.length } }, ...lines];
+    const lastDay = results.filings.officerStatusEnds;
+    if (lastDay) keys.push({ part: 'afterLeaving', values: { lastDay } });
+    return { keys, values: {} };
+  },
+
+  'Form 144': (state, results) => {
+    if (!state.settings.filings.affiliate) return { keys: ['notAffiliate'], values: {} };
+    const f = results.filings?.form144;
+    if (!f) return { keys: ['noSale'], values: {} };
+    const values = {
+      saleDate: f.date,
+      shares: f.shares,
+      saleValue: f.saleValue,
+      form144Shares: f.thresholds.shares,
+      form144Dollars: f.thresholds.dollars,
+      due: results.filings.items.find((item) => item.id === 'form144')?.due,
+      lookbackEnds: results.filings.affiliateUntil,
+    };
+    if (f.status === 'notAffiliate') return { keys: ['endedBeforeSale'], values };
+    if (f.status === 'required') return { keys: ['required'], values };
+    // Exactly the dollar threshold isn't over it (7.2.11).
+    return { keys: f.saleValue === f.thresholds.dollars ? ['belowThreshold', 'exactly'] : ['belowThreshold'], values };
+  },
+
   '10b5-1 plan': (state, results) => {
     const plan = state.settings.filings.tenb51;
     if (!plan.enabled) return { keys: ['noPlan'], values: {} };
@@ -190,9 +222,11 @@ function scenarioParagraphs(term, state, results, view) {
   if (results.status !== 'ok') return [t('wiki.notShown')];
   const picked = SCENARIOS[term]?.(state, results, view);
   if (!picked) return [];
-  return picked.keys.map((key) =>
-    tfUsing(key.startsWith(SHARED) ? key : `wiki.articles.${term}.scenario.${key}`, picked.values),
-  );
+  // A key is a name, or { part, values } for a paragraph with values of its own.
+  return picked.keys.map((entry) => {
+    const { part: key, values } = typeof entry === 'string' ? { part: entry, values: picked.values } : entry;
+    return tfUsing(key.startsWith(SHARED) ? key : `wiki.articles.${term}.scenario.${key}`, values);
+  });
 }
 
 /**

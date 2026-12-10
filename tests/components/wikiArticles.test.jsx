@@ -23,8 +23,8 @@ const TERMINATION = { events: [{ id: 'e1', type: 'termination', date: '2027-10-0
 const NUMBERS = /\$[\d,.]+|\b[A-Z][a-z]{2} \d{1,2}, \d{4}\b|\b\d[\d,]*\b/g;
 
 describe('the first batch of articles', () => {
-  it('covers eight of the ten terms; Form 4 and Form 144 wait for the SEC texts', () => {
-    expect(articleTerms()).toEqual(['Spread', 'W-2 Box 12 code V', 'Section 16', 'Rule 144', '10b5-1 plan', 'Blackout', 'Fair value', 'ASC 718']);
+  it('covers the ten terms of the first batch', () => {
+    expect(articleTerms()).toEqual(['Spread', 'W-2 Box 12 code V', 'Section 16', 'Form 4', 'Rule 144', 'Form 144', '10b5-1 plan', 'Blackout', 'Fair value', 'ASC 718']);
     expect(hasArticle('Spread')).toBe(true);
     expect(hasArticle('Cliff')).toBe(false);
     expect(read('Cliff')).toBeNull();
@@ -137,6 +137,55 @@ describe('in this scenario (section 8 figures)', () => {
       }
     }
     expect(scenario('Spread', {}, 'admin')).toMatch(/^The employee exercises 2,000 options/);
+  });
+});
+
+describe('Form 4 and Form 144 (section 8 figures)', () => {
+  it('Form 4: three, due Jan 20, 2026, Mar 6, 2028 and Apr 12, 2029', () => {
+    expect(part(read('Form 4'), 'scenario')).toEqual([
+      "You're set as a Section 16 insider, so 3 Form 4s are due:",
+      'The grant on Jan 15, 2026, due Jan 20, 2026.',
+      'The exercise on Mar 2, 2028, due Mar 6, 2028.',
+      'The sale on Apr 10, 2029, due Apr 12, 2029.',
+    ]);
+  });
+
+  it('Form 4: after the blackout fix, the sale is due Apr 30, 2029', () => {
+    expect(scenario('Form 4', { 'plan.sale.date': '2029-04-26' })).toContain('The sale on Apr 26, 2029, due Apr 30, 2029.');
+  });
+
+  it('Form 4: a same-day sale is one form, due Mar 6, 2028', () => {
+    expect(scenario('Form 4', { 'plan.exercise.method': 'sameDaySale' }, 'admin')).toBe(
+      'The holder is set as a Section 16 insider, so 2 Form 4s are due: The grant on Jan 15, 2026, due Jan 20, 2026. The exercise and same-day sale on Mar 2, 2028, on one Form 4, due Mar 6, 2028.',
+    );
+  });
+
+  it('Form 4: a change in control is listed in date order, due Jun 3, 2027', () => {
+    const cic = { events: [{ id: 'e1', type: 'changeInControl', date: '2027-06-01', treatment: 'assumed', dealPrice: 30 }] };
+    expect(part(read('Form 4', cic), 'scenario')[2]).toBe('The options converted in the change in control on Jun 1, 2027, due Jun 3, 2027.');
+  });
+
+  it('Form 4: after a termination, one form, and the duty ends', () => {
+    expect(scenario('Form 4', TERMINATION)).toBe(
+      "You're set as a Section 16 insider, so one Form 4 is due: The grant on Jan 15, 2026, due Jan 20, 2026. Your Form 4 duty ends with your last day, Oct 1, 2027. A trade within six months after it can still need one, which the tool doesn't check.",
+    );
+    expect(scenario('Form 4', { 'settings.filings.section16': false })).toMatch(/^You're not set as a Section 16 insider/);
+  });
+
+  it('Form 144: required for the $64,000 sale', () => {
+    expect(scenario('Form 144')).toBe('Your Apr 10, 2029 sale of 2,000 shares, for $64,000, is over $50,000, so a Form 144 is filed by Apr 10, 2029, when the sale order is placed.');
+  });
+
+  it('Form 144: not for exactly $50,000, and it says why', () => {
+    expect(scenario('Form 144', { 'plan.exercise.method': 'sameDaySale' }, 'admin')).toBe(
+      "The Mar 2, 2028 sale of 2,000 shares, for $50,000, is within 5,000 shares and $50,000, so no Form 144 is needed. Exactly $50,000 isn't over the threshold.",
+    );
+  });
+
+  it('Form 144: not after affiliate status ends, with no sale, or for a non-affiliate', () => {
+    expect(scenario('Form 144', TERMINATION)).toBe('Your affiliate status ends Jan 1, 2028. Your Apr 10, 2029 sale comes after that, so no Form 144 is needed.');
+    expect(scenario('Form 144', { 'plan.sale.enabled': false })).toMatch(/^No sale is planned/);
+    expect(scenario('Form 144', { 'settings.filings.affiliate': false }, 'admin')).toBe("The holder isn't set as an affiliate, so no Form 144 is needed.");
   });
 });
 
