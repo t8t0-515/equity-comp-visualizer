@@ -240,7 +240,7 @@ button {
   background: var(--white);
   color: var(--ink-900);
   font-weight: 600;
-  box-shadow: 0 1px 2px rgb(24 24 27 / 0.12);
+  box-shadow: var(--shadow-sm);
 }
 
 .segment button[aria-disabled='true'] {
@@ -1876,9 +1876,9 @@ button.band-note[aria-pressed='true'] {
 
 /* What-if event cards (Settings editor groups sheet 8, walkthrough page 11) */
 .event-card {
-  border: 1px solid #c4b5fd;
+  border: 1px solid var(--whatif-border);
   background: var(--whatif-fill);
-  border-radius: 10px;
+  border-radius: var(--radius);
   padding: 10px 12px;
   margin-bottom: 12px;
 }
@@ -1922,9 +1922,9 @@ button.band-note[aria-pressed='true'] {
   list-style: none;
   margin: 6px 0 0;
   padding: 4px;
-  border: 1px solid #d4d4d8;
-  border-radius: 8px;
-  background: #fff;
+  border: 1px solid var(--ink-300);
+  border-radius: var(--radius-sm);
+  background: var(--white);
 }
 .menu-item {
   display: flex;
@@ -1941,10 +1941,10 @@ button.band-note[aria-pressed='true'] {
   cursor: pointer;
 }
 .menu-item:hover:not([aria-disabled]) {
-  background: #f4f4f5;
+  background: var(--ink-100);
 }
 .menu-item[aria-disabled] {
-  color: #52525b;
+  color: var(--ink-600);
   cursor: default;
 }
 
@@ -2039,11 +2039,11 @@ button.band-note[aria-pressed='true'] {
 }
 .chip.conflict {
   border: 2px solid var(--conflict-red);
-  background: #fef2f2;
+  background: var(--conflict-fill);
 }
 .chip.conflict .chip-title,
 .chip.conflict .chip-sub {
-  color: #7f1d1d;
+  color: var(--conflict-text);
 }
 .band-span.whatIf {
   height: 10px;
@@ -2136,7 +2136,7 @@ button.pill:hover {
   border-radius: var(--radius-lg);
   background: var(--white);
   color: var(--ink-900);
-  box-shadow: 0 24px 64px rgba(24, 24, 27, 0.28);
+  box-shadow: var(--shadow-dialog);
 }
 
 .settings-editor[open] {
@@ -2145,7 +2145,7 @@ button.pill:hover {
 }
 
 .settings-editor::backdrop {
-  background: rgba(24, 24, 27, 0.45);
+  background: var(--backdrop);
 }
 
 /* Below about 1,100px the editor goes full screen (CLAUDE.md section 3). */
@@ -2566,7 +2566,7 @@ kbd {
 mark {
   padding: 0 2px;
   border-radius: 3px;
-  background: #fef08a;
+  background: var(--highlight);
   color: inherit;
 }
 
@@ -2692,7 +2692,7 @@ mark {
   border: 1px solid var(--ink-300);
   border-radius: var(--radius);
   background: var(--white);
-  box-shadow: 0 12px 32px rgba(24, 24, 27, 0.22);
+  box-shadow: var(--shadow-pop);
 }
 
 .editor-confirm h3 {
