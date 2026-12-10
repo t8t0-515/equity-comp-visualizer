@@ -201,6 +201,7 @@ export default function App() {
           onChange={onFieldChange}
           onFocusLens={actions.focusLens}
           onGoToField={goToField}
+          onSetView={actions.setView}
         />
         <main className="main">
           <GrantStrip

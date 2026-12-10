@@ -767,6 +767,72 @@
     "proxy": {
       "label": "Show proxy disclosures",
       "hint": "Adds the proxy row, for a named executive officer"
+    },
+    "accountingStandard": {
+      "label": "Standard",
+      "hint": "The rules the company reports under",
+      "options": {
+        "usgaap": "US GAAP",
+        "ifrs2": "IFRS 2"
+      }
+    },
+    "attribution": {
+      "label": "Attribution",
+      "hint": "Locks to graded under IFRS 2",
+      "options": {
+        "straight": "Straight-line",
+        "graded": "Graded"
+      },
+      "lockReason": "IFRS 2 treats each tranche as its own award"
+    },
+    "forfeitures": {
+      "label": "Forfeitures",
+      "hint": "Locks to an estimate under IFRS 2",
+      "options": {
+        "asOccur": "As they occur",
+        "estimate": "Estimate"
+      },
+      "lockReason": "IFRS 2 requires an estimate"
+    },
+    "forfeitureRate": {
+      "label": "Forfeiture rate",
+      "hint": "{min} to {max} a year"
+    },
+    "valuationModel": {
+      "label": "Valuation model",
+      "hint": "Lattice comes later",
+      "options": {
+        "blackScholes": "Black-Scholes",
+        "lattice": "Lattice · next"
+      },
+      "short": {
+        "blackScholes": "Black-Scholes",
+        "lattice": "Lattice"
+      }
+    },
+    "expectedTerm": {
+      "label": "Expected term",
+      "hint": "{expectedTerm} years, by the simplified method (SEC SAB Topic 14)",
+      "options": {
+        "simplified": "Simplified method",
+        "typed": "Typed · next"
+      }
+    },
+    "volatility": {
+      "label": "Volatility",
+      "hint": "{min} to {max}"
+    },
+    "riskFreeRate": {
+      "label": "Risk-free rate",
+      "hint": "{min} to {max}"
+    },
+    "dividendYield": {
+      "label": "Dividend yield",
+      "hint": "{min} to {max}"
+    },
+    "plainLanguage": {
+      "label": "Explain in plain language",
+      "hint": "Everyday words in place of accounting terms"
     }
   },
   "editor": {
@@ -813,7 +879,13 @@
         }
       },
       "acct": {
-        "name": "Accounting"
+        "name": "Accounting",
+        "description": "How the company expenses the grant. The fair value comes from the model and inputs below.",
+        "sections": {
+          "standard": "Standard and attribution",
+          "valuation": "Valuation",
+          "display": "Display"
+        }
       },
       "wi": {
         "name": "What-if and plan terms"
@@ -852,84 +924,21 @@
       }
     },
     "accounting": {
-      "participant": {
-        "standard": {
-          "label": "Standard"
-        },
-        "model": {
-          "label": "Valuation model"
-        },
-        "spreadOver": {
-          "label": "Spread over",
-          "straight": "{years} years, evenly",
-          "graded": "{years} years, front-loaded"
-        },
-        "plainLanguage": {
-          "label": "Explain in plain language"
-        },
-        "note": "Settings are read-only here. The full controls live in the Administrator view."
+      "note": {
+        "participant": "Settings are read-only here. The full controls live in the Administrator view.",
+        "admin": "Company policy. The fair value below comes from the model and its inputs."
       },
-      "admin": {
-        "standard": {
-          "label": "Standard",
-          "options": {
-            "usgaap": "US GAAP",
-            "ifrs2": "IFRS 2"
-          }
-        },
-        "attribution": {
-          "label": "Attribution",
-          "options": {
-            "straight": "Straight-line",
-            "graded": "Graded"
-          },
-          "hint": "Locks to graded under IFRS 2",
-          "lockReason": "IFRS 2 treats each tranche as its own award"
-        },
-        "forfeitures": {
-          "label": "Forfeitures",
-          "options": {
-            "asOccur": "As they occur",
-            "estimate": "Estimate"
-          },
-          "hint": "Locks to an estimate under IFRS 2",
-          "lockReason": "IFRS 2 requires an estimate"
-        },
-        "forfeitureRate": {
-          "label": "Forfeiture rate",
-          "value": "{forfeitureRate} a year"
-        },
-        "estimateHint": "Switch to Estimate and the {reversal} reversal becomes a true-up against the estimated rate.",
-        "model": {
-          "label": "Valuation model",
-          "options": {
-            "blackScholes": "Black-Scholes",
-            "lattice": "Lattice · next"
-          }
-        },
-        "expectedTerm": {
-          "label": "Expected term",
-          "options": {
-            "simplified": "Simplified method",
-            "typed": "Typed"
-          },
-          "value": "{expectedTerm} years"
-        },
-        "volatility": {
-          "label": "Volatility"
-        },
-        "riskFreeRate": {
-          "label": "Risk-free rate"
-        },
-        "dividendYield": {
-          "label": "Dividend yield"
-        },
-        "corporateRate": {
-          "label": "Corporate tax rate",
-          "hint": "Set with Tax"
-        },
-        "fairValueLine": "Fair value per option {fairValue} · × {options} = {totalExpense} to expense"
-      }
+      "spreadOver": {
+        "label": "Spread over",
+        "straight": "{years} years, evenly",
+        "graded": "{years} years, front-loaded"
+      },
+      "fairValue": {
+        "label": "Fair value per option"
+      },
+      "fairValueLine": "× {options} = {totalExpense} to expense",
+      "estimateHint": "Switch to Estimate and the {reversal} reversal becomes a true-up against the estimated rate.",
+      "lockedTag": "Locked by IFRS 2"
     },
     "whatIf": {
       "addEvent": "+ Add event",

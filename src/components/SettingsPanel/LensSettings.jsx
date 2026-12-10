@@ -4,11 +4,12 @@
 // participants their personal estimates, administrators company policy.
 // With two or more bands open, small lens tabs switch focus by hand.
 
-import { groupForLens } from '../../fields/groups.js';
+import { groupById, groupForLens } from '../../fields/groups.js';
 import { fieldAt, inPanel, isShown } from '../../fields/registry.js';
 import { hasKey, forView } from '../../lib/text.js';
 import { LENSES } from '../../state/ui.js';
 import { getPath } from '../../state/changes.js';
+import { accountingSummary } from './accountingSummary.js';
 import { Field } from './Field.jsx';
 import { displayValue, fieldLabel } from './fieldText.js';
 import { erroredPaths } from './ScenarioTab.jsx';
@@ -29,12 +30,15 @@ export function lensSettingsFields(lens, state, results, view) {
  * Fields another group owns that this lens's panel shows read-only, with a
  * link to their home (CLAUDE.md section 6 and 7.11.6).
  */
-export const borrowedFields = (lens, state) => (groupForLens(lens).borrows ?? []).map(fieldAt).filter((entry) => isShown(entry, state));
+export const borrowedFields = (lens, state, view = 'admin') =>
+  (groupForLens(lens).borrows ?? []).map(fieldAt).filter((entry) => isShown(entry, state) && inPanel(entry, view));
 
 // A setting owned elsewhere: its value, and a link to where it's set.
 function BorrowedField({ entry, view, state, results, onGoToField }) {
   const { t } = forView(view);
-  const id = `borrowed-${entry.path.replace(/./g, '-')}`;
+  const id = `borrowed-${entry.path.replace(/\./g, '-')}`;
+  // The link names the field's home: a lens's settings, or the Scenario tab.
+  const home = groupById(entry.group).lens;
   return (
     <div className="field borrowed">
       <span className="field-label" id={id}>
@@ -44,7 +48,7 @@ function BorrowedField({ entry, view, state, results, onGoToField }) {
         {displayValue(entry, getPath(state, entry.path), view, state, results)}
       </div>
       <button type="button" className="link-button" onClick={() => onGoToField(entry.path)}>
-        {t('app.changeIn', { lens: t('scenarioTab.tab') })}
+        {t('app.changeIn', { lens: t(home ? `lenses.${home}.name` : 'scenarioTab.tab') })}
       </button>
     </div>
   );
@@ -67,12 +71,37 @@ function LensTabs({ view, lenses, focus, onFocusLens }) {
 
 const noop = () => {};
 
-export function LensSettings({ view, ui, state, results, eventCount, onChange, onFocusLens, onGoToField = noop }) {
+// The spread, the fair value under its inputs, and the estimate hint.
+function AccountingSummary({ summary }) {
+  if (!summary) return null;
+  return (
+    <>
+      {summary.rows.length > 0 && (
+        <dl className="summary-rows">
+          {summary.rows.map((row) => (
+            <div key={row.id} className="summary-row">
+              <dt>{row.label}</dt>
+              <dd>{row.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      <div className="fair-value-box">
+        <span className="field-label">{summary.fairValue.label}</span>
+        <strong className="fair-value">{summary.fairValue.perOption}</strong>
+        <span className="field-hint">{summary.fairValue.line}</span>
+      </div>
+      {summary.estimateHint && <p className="field-hint">{summary.estimateHint}</p>}
+    </>
+  );
+}
+
+export function LensSettings({ view, ui, state, results, eventCount, onChange, onFocusLens, onGoToField = noop, onSetView = noop }) {
   const { t, tf } = forView(view);
   const lens = ui.focus;
   const title = lens === 'whatIf' ? tf('lenses.whatIf.panelTitle', { count: eventCount }) : t(`lenses.${lens}.panelTitle`);
   const entries = lensSettingsFields(lens, state, results, view);
-  const borrowed = borrowedFields(lens, state);
+  const borrowed = borrowedFields(lens, state, view);
   const firstError = erroredPaths(results).find((path) => entries.some((entry) => entry.path === path)) ?? null;
   const note = `lensSettings.${lens}.note`;
 
@@ -98,7 +127,14 @@ export function LensSettings({ view, ui, state, results, eventCount, onChange, o
           lastValidNote={entry.path === firstError}
         />
       ))}
+      {lens === 'accounting' && <AccountingSummary summary={accountingSummary(state, results, view)} />}
       {entries.length > 0 && hasKey(note) && <p className="panel-note">{t(note)}</p>}
+      {/* Accounting is the administrator's: participants get a way there (sheet 9, "Read-only state"). */}
+      {lens === 'accounting' && view === 'participant' && (
+        <button type="button" className="button" onClick={() => onSetView('admin')}>
+          {t('app.switchToAdmin')}
+        </button>
+      )}
     </div>
   );
 }

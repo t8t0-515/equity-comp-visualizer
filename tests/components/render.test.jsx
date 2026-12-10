@@ -236,11 +236,11 @@ describe('Lens settings (sheets 13 and 18)', () => {
   });
 
   it('adds a tab for each open band, in band order, and names a lens with no settings yet', () => {
-    const two = applyChanges(defaults, { 'ui.lenses': ['accounting', 'tax'], 'ui.focus': 'accounting' });
+    const two = applyChanges(defaults, { 'ui.lenses': ['whatIf', 'tax'], 'ui.focus': 'whatIf' });
     const markup = html(<LensSettings view="participant" ui={two.ui} state={two} results={compute(two)} eventCount={0} onChange={noop} onFocusLens={noop} />);
-    expect(text(markup)).toMatch(/Tax .*Accounting/);
-    expect(markup).toMatch(/aria-pressed="true"[^>]*>.*?Accounting/);
-    expect(text(markup)).toContain(t('lenses.accounting.question', {}, 'participant'));
+    expect(text(markup)).toMatch(/Tax .*What-if/);
+    expect(markup).toMatch(/aria-pressed="true"[^>]*>.*?What-if/);
+    expect(text(markup)).toContain(t('lenses.whatIf.question', {}, 'participant'));
     expect(lensPanel(defaults)).not.toContain('Accounting');
   });
 });

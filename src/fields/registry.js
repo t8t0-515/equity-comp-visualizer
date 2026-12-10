@@ -23,6 +23,7 @@
 import { FIELD_LIMITS } from '../engine/validation.js';
 import { heldOnSaleDate, sellsAllHeld, separateSale, vestedOnExerciseDate } from '../engine/limits.js';
 import { latestRules } from '../engine/reference.js';
+import { effectiveValue } from '../engine/locks.js';
 import { cliffPercentFromLength } from '../engine/vesting.js';
 import { getPath } from '../state/changes.js';
 import { defaults } from '../state/defaults.js';
@@ -49,6 +50,9 @@ const sellingPart = (s) => selling(s) && !sellsAllHeld(s);
 const hasCliff = (s) => s.vesting.schedule === 'cliffThenPeriodic';
 const showsWindows = (s) => s.settings.filings.showWindows;
 const hasPlan = (s) => s.settings.filings.tenb51.enabled;
+// The rate shows only while forfeitures are estimated, by choice or by the
+// IFRS 2 lock (Settings editor groups sheet 7: "Hidden until needed").
+const estimating = (s) => effectiveValue(s, 'settings.accounting.forfeitures') === 'estimate';
 
 function field(entry) {
   return {
@@ -259,6 +263,77 @@ export const registry = [
     lenses: ['filings'],
     key: 'fields.tenb51Adoption',
   }),
+  // Accounting: editor group 7, How It Works sheet 6. Every setting is the
+  // administrator's except plain language, which only changes the
+  // participant's words. IFRS 2 locks attribution and forfeitures (stage 3);
+  // the fields show the forced value and the reason. A typed expected term
+  // and the lattice model aren't built, so they show as Next (open question 54).
+  field({
+    path: 'settings.accounting.standard',
+    group: 'acct',
+    control: 'segment',
+    options: ['usgaap', 'ifrs2'],
+    owner: 'admin',
+    lenses: ['accounting'],
+    key: 'fields.accountingStandard',
+  }),
+  field({
+    path: 'settings.accounting.attribution',
+    group: 'acct',
+    control: 'segment',
+    options: ['straight', 'graded'],
+    owner: 'admin',
+    panel: 'admin',
+    lock: 'ifrs2Graded',
+    lenses: ['accounting'],
+    key: 'fields.attribution',
+  }),
+  field({
+    path: 'settings.accounting.forfeitures',
+    group: 'acct',
+    control: 'segment',
+    options: ['asOccur', 'estimate'],
+    owner: 'admin',
+    panel: 'admin',
+    lock: 'ifrs2Estimate',
+    lenses: ['accounting', 'whatIf'],
+    key: 'fields.forfeitures',
+  }),
+  field({
+    path: 'settings.accounting.forfeitureRate',
+    group: 'acct',
+    control: 'percent',
+    owner: 'admin',
+    panel: 'admin',
+    when: estimating,
+    lenses: ['accounting', 'whatIf'],
+    key: 'fields.forfeitureRate',
+  }),
+  field({
+    path: 'settings.accounting.model',
+    group: 'acct',
+    control: 'segment',
+    options: ['blackScholes', 'lattice'],
+    later: ['lattice'],
+    owner: 'admin',
+    lenses: ['filings', 'accounting'],
+    key: 'fields.valuationModel',
+  }),
+  field({
+    path: 'settings.accounting.expectedTerm.method',
+    group: 'acct',
+    control: 'select',
+    options: ['simplified', 'typed'],
+    later: ['typed'],
+    owner: 'admin',
+    panel: 'admin',
+    lenses: ['filings', 'accounting'],
+    key: 'fields.expectedTerm',
+  }),
+  field({ path: 'settings.accounting.volatility', group: 'acct', control: 'percent', owner: 'admin', panel: 'admin', lenses: ['filings', 'accounting'], key: 'fields.volatility' }),
+  field({ path: 'settings.accounting.riskFreeRate', group: 'acct', control: 'percent', owner: 'admin', panel: 'admin', lenses: ['filings', 'accounting'], key: 'fields.riskFreeRate' }),
+  field({ path: 'settings.accounting.dividendYield', group: 'acct', control: 'percent', owner: 'admin', panel: 'admin', lenses: ['filings', 'accounting'], key: 'fields.dividendYield' }),
+  field({ path: 'settings.accounting.plainLanguage', group: 'acct', control: 'toggle', panel: 'participant', lenses: ['accounting'], key: 'fields.plainLanguage' }),
 ];
 
 const BY_PATH = new Map(registry.map((entry) => [entry.path, entry]));
