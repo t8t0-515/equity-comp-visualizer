@@ -236,6 +236,7 @@ This differs from the How It's Built doc in five places:
   - `tools/pdfpage.cjs`, which extracts a wireframe page as an image (section 11). Nothing in `src/` or `tests/` imports it.
   - The wiki's articles (7.12.4): `Wiki/article.js` (each article's parts and its "In this scenario" paragraphs from the results) and `Wiki/ArticleDialog.jsx`, tested in `tests/components/wikiArticles.test.jsx`.
   - The wiki's form exhibits (7.12.6): `Wiki/exhibits.js` (each exhibit's boxes, values and words from the results), `Wiki/values.js` (the exercise values articles and exhibits share) and `Wiki/W2Exhibit.jsx`, tested in `tests/components/wikiExhibits.test.jsx`.
+  - The About page (7.13): `About/about.js` (its words and the scope stages) and `About/AboutDialog.jsx`, tested in `tests/components/about.test.jsx`.
   - The wiki's glossary links (7.12): `lib/links.js` (reading `[[Term]]` markup) and `DetailsPanel/LinkedText.jsx` (drawing it as links). `tests/components/glossaryDetails.test.jsx` tests the entries, and `tests/components/readable.js` lets wording tests read Details text without its markup.
 
 ### Using content.json
@@ -691,6 +692,15 @@ Everything else open is listed in `docs/open-questions.md`, each with the milest
    - The W-2 shows only what the exercise adds to each box. The rest of the year's wages aren't modeled, and the exhibit says so.
      - It fills boxes 1 to 6 and box 12 with code V. A box the exercise adds nothing to (boxes 3 and 4 past the wage base) reads "Adds nothing". The control number is left empty, and the state and local boxes aren't shown.
    - An exhibit follows section 4 and 7.2.13 like the article around it: with an input error, or withholding Not modeled, it shows the reason and no form, and figures from a projected year say so.
+
+### 7.13 Ship (milestone 10, settled Dec 10, 2026)
+
+1. **The About page** opens from "About this tool" in the footer, beside the not-advice disclaimer. The header is unchanged, so 7.8.10's fold widths stand.
+   - It's a dialog built like the article dialog (7.12.4): full screen at about 1,100px, closed by Escape, its title takes focus, and closing returns focus to the footer link. It isn't saved in the link.
+   - It says what the tool is, names the newest rules year (7.2.13), repeats the disclaimer, shows How It Works sheet 17's V1, Next and Later columns, says how the tool is built (walkthrough page 21), and lists what it will never do (sheet 17's "Not planned", "said plainly on the About page").
+   - Its words are in `content.json` under `app.about` and `scope`. It reads the same in both views.
+2. **The README** says what the tool is, how to run it, how it's built, its main assumptions, its known gaps and its sources. It's for people reading the repository, so its words aren't in `content.json`.
+3. **The case study** is `docs/case-study.md`, drafted in Alex's first person from the brief, the changelog and the build history. Lines marked "[Alex: …]" are left for Alex's own words, and Alex finishes it.
 
 ---
 

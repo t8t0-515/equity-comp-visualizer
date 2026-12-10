@@ -1,5 +1,18 @@
 # Changelog
 
+## Milestone 10: Ship (Dec 10, 2026)
+
+The About page, the README and a draft case study (CLAUDE.md 7.13). The site was already published by every passing push to `main`. `npm test`: 1,030 passed.
+
+- **About page:** "About this tool" in the footer, beside the disclaimer, opens a dialog: what the tool is, the 2026 rules year, the disclaimer, How It Works sheet 17's First release, Next and Later columns, how it's built, and what it will never do. Escape closes it and focus returns to the link. Most of its words were already in content.json; this adds the link, the column notes, "How it's built" from walkthrough page 21, and the rules-year line.
+- **README:** what the tool does, how to run and test it, how it's built, its main assumptions, its known gaps (each shown on screen as Not modeled), and its sources.
+- **Case study:** `docs/case-study.md`, a draft in Alex's voice with the problem, design decisions, hard problems and the test count by milestone. Lines marked "[Alex: …]" are for Alex's own words, including how the build used Claude Code.
+- **Checked in a browser** at 1,280 and 1,100px by keyboard: the footer link opens the dialog with focus on its title, the columns sit side by side, Escape returns focus to the link, the link in the address bar doesn't change, and nothing scrolls sideways. No console errors or warnings.
+
+### Differences from the wireframes
+
+- **No sheet shows the About page or where it opens.** Sheet 17 names it ("said plainly on the About page"); its place in the footer was settled in this milestone's decision round.
+
 ## Milestone 9: articles reviewed (Dec 10, 2026)
 
 Alex reviewed the ten articles on Dec 10, 2026 and approved them as written (CLAUDE.md 7.12.5). The Form 4 and Form 144 articles were checked in a browser at 1,280 and 1,100px by keyboard: each opens from its link in the Section 16 and Rule 144 articles, with "Back to" and focus on the title; Escape closes it. No sideways scrolling, no console errors or warnings.
