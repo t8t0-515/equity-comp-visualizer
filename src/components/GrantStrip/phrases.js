@@ -13,6 +13,8 @@ import { vestingStart } from '../../engine/vesting.js';
 import { getPath, isEqual } from '../../state/changes.js';
 import { defaults } from '../../state/defaults.js';
 import { fieldAt } from '../../fields/registry.js';
+import { sortEvents } from '../../engine/whatIf.js';
+import { cancelledItems } from '../Timeline/model.js';
 
 // The settings each part states. Sheet 19A has no words for the term or the
 // FMV at grant; each gets a short part of its own only when it's worth saying
@@ -98,7 +100,22 @@ export function stripParts(state, results, view = 'participant') {
   }
 
   parts.push({ id: 'holder', text: holderPhrase(state, words), changed: differs(state, HOLDER) });
-  return parts;
+  // What a what-if cancels stays on the line, dimmed (walkthrough page 11).
+  const cancelled = cancelledItems(state, results);
+  return parts.map((part) => (cancelled.has(part.id) ? { ...part, cancelled: true } : part));
+}
+
+/**
+ * The purple what-if pill (sheet 19, walkthrough pages 11 and 15): the one
+ * event and its date, or how many there are. Null with no events.
+ */
+export function whatIfPill(state, view = 'participant') {
+  const events = sortEvents(state.events);
+  if (events.length === 0) return null;
+  const { t, tf } = forView(view);
+  if (events.length > 1) return tf('grantStrip.whatIfPillCount', { count: events.length });
+  const [event] = events;
+  return tf('grantStrip.whatIfPill', { event: t(`events.types.${event.type}.short`), date: event.date });
 }
 
 /**

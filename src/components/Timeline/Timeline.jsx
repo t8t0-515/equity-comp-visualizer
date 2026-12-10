@@ -5,6 +5,7 @@
 // an arrow says it's later.
 
 import { useLayoutEffect, useRef, useState } from 'react';
+import { packRows } from '../../lib/layout.js';
 import { forView } from '../../lib/text.js';
 import { LENSES } from '../../state/ui.js';
 import { spineSelection } from '../DetailsPanel/details.js';
@@ -25,6 +26,8 @@ const CHAR_WIDTH = 6.8;
 const LABEL_ROW = 34;
 // Room under the spine for the what-if diamonds (sheet 10).
 const WHAT_IF_ROW = 26;
+// Each further line of what-if labels, when two would collide.
+const WHAT_IF_LINE = 20;
 
 function useTrackWidth() {
   const ref = useRef(null);
@@ -83,6 +86,10 @@ export function Timeline({ view, shown, dimmed, ui, onSelect = noop, onFocusLens
     rowsUsed = Math.max(...labels.map((l) => l.row)) + 1;
   }
   const spineTop = rowsUsed * LABEL_ROW + 14;
+  // What-if labels run right from their diamond; one that would run into
+  // another drops a line.
+  const whatIfRows = model ? packRows(model.whatIf.map((m) => ({ left: at(m.date) - 5, right: at(m.date) + 10 + m.name.length * CHAR_WIDTH }))) : [];
+  const whatIfHeight = whatIfRows.length ? WHAT_IF_ROW + Math.max(...whatIfRows) * WHAT_IF_LINE : 0;
 
   return (
     <section className={`card timeline${dimmed ? ' dimmed' : ''}`} aria-label={t('timeline.title')}>
@@ -106,7 +113,7 @@ export function Timeline({ view, shown, dimmed, ui, onSelect = noop, onFocusLens
               {t('timeline.rows.events')}
               {model.whatIf.length > 0 && <span className="row-sub">{t('timeline.rows.whatIfBelow')}</span>}
             </div>
-            <div className="track events-row" style={{ height: spineTop + 22 + (model.whatIf.length ? WHAT_IF_ROW : 0) }}>
+            <div className="track events-row" style={{ height: spineTop + 22 + whatIfHeight }}>
               <div className="spine" style={{ top: spineTop - 1 }} aria-hidden="true" />
               <ol className="event-list">
                 {labels.map((mark) => (
@@ -142,11 +149,11 @@ export function Timeline({ view, shown, dimmed, ui, onSelect = noop, onFocusLens
                 ))}
               {model.whatIf.length > 0 && (
                 <ol className="what-if-list">
-                  {model.whatIf.map((mark) => {
+                  {model.whatIf.map((mark, i) => {
                     const chip = whatIfChipFor(mark.type, view);
                     const selected = Boolean(chip) && ui?.selection === chipSelection('whatIf', chip);
                     return (
-                      <li key={mark.id} className="what-if-mark" style={{ left: at(mark.date), top: spineTop + 14 }}>
+                      <li key={mark.id} className="what-if-mark" style={{ left: at(mark.date), top: spineTop + 14 + whatIfRows[i] * WHAT_IF_LINE }}>
                         <button type="button" className="what-if-button" aria-pressed={selected} onClick={() => chip && onWhatIfMark(chip)}>
                           <span className="diamond" aria-hidden="true" />
                           <span className="what-if-name">{mark.name}</span>

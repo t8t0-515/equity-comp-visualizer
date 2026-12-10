@@ -17,9 +17,12 @@ import { accountingBand } from '../Timeline/accountingBand.js';
 import { filingsBand } from '../Timeline/filingsBand.js';
 import { timelineModel } from '../Timeline/model.js';
 import { chipSelection, taxBand } from '../Timeline/taxBand.js';
+import { whatIfBand, windowLength } from '../Timeline/whatIfBand.js';
+import { tryWindowChange } from '../ConflictBanner/banner.js';
+import { TRY_WINDOW_MONTHS } from '../../rules/conflictRules.js';
 
-// The band each lens draws. What-if joins with its milestone (6).
-const BANDS = { tax: taxBand, filings: filingsBand, accounting: accountingBand };
+// The band each lens draws.
+const BANDS = { tax: taxBand, filings: filingsBand, accounting: accountingBand, whatIf: whatIfBand };
 
 // Topics whose numbers come from a year file, and the date that picks the
 // file. Their rule line names the file, or the year it's projected from
@@ -30,11 +33,23 @@ const RATE_TOPICS = { withholdingGap: 'exercise', withholdingOnSpread: 'exercise
 const FACTS = { '162m': (state) => state.settings.tax.covered162m };
 
 // What each of a topic's buttons changes, in the order of its actions. A
-// button is always a change to state (CLAUDE.md section 4).
+// button is always a change to state (CLAUDE.md section 4). A function gives
+// the change for the scenario, or null when the button doesn't apply.
+const SINGLE_TRIGGER = { 'settings.whatIf.acceleration.type': 'single' };
 const ACTIONS = {
   stateFlat: [{ 'settings.tax.participant.stateRate': null }],
   gradedLocked: [{ 'settings.accounting.standard': 'usgaap' }],
+  // The banner's "Try a 12-month window", only where it would reach the exercise (7.11.7).
+  postTerminationWindow: [(results) => (results.findings.some((f) => f.id === 'exerciseAfterWindow' && f.values.tryWindowMonths) ? tryWindowChange(TRY_WINDOW_MONTHS) : null)],
+  doubleTriggerMet: [SINGLE_TRIGGER],
+  outsideProtectionWindow: [SINGLE_TRIGGER],
 };
+
+// A related topic is selected as '{lens}:topic:{id}' (How It Works sheet 11's
+// Details topics that no chip opens, such as the ISO comparison).
+const TOPIC = 'topic:';
+// A related topic that names a value only some scenarios have.
+const RELATED_IF = { affiliateAfterLeaving: (results) => Boolean(results.filings?.affiliateUntil) };
 
 // A topic whose rule depends on the standard: the IFRS 2 rule replaces the
 // US GAAP one under IFRS 2.
@@ -51,6 +66,11 @@ export function parseSelection(selection) {
 function findItem(selection, state, results, view, lenses) {
   const sel = parseSelection(selection);
   if (!sel || !BANDS[sel.lens] || !lenses.includes(sel.lens)) return null;
+  if (sel.id.startsWith(TOPIC)) {
+    const topic = sel.id.slice(TOPIC.length);
+    if (!hasTopic(topic) || results.status !== 'ok') return null;
+    return { lens: sel.lens, item: { topic }, date: results.outcome?.lastDay ?? state.events[0]?.date ?? state.grant.date, heading: null, text: null };
+  }
   const band = BANDS[sel.lens](state, results, view);
   const chip = band.chips.find((c) => c.id === sel.id);
   if (chip) return { lens: sel.lens, item: chip, date: chip.date, heading: chip.title, text: chip.sub ?? notModeledText(band, chip) };
@@ -64,6 +84,8 @@ function findItem(selection, state, results, view, lenses) {
   if (bar) return { lens: sel.lens, item: bar, date: bar.end, heading: bar.title, text: bar.sub };
   return null;
 }
+
+const hasTopic = (id) => typeof lookup(`details.topics.${id}`)?.title === 'string';
 
 // A hatched chip explains itself with its band's note.
 const notModeledText = (band, chip) => (chip.kind === 'notModeled' ? (band.notes.find((n) => n.label === chip.title)?.text ?? null) : null);
@@ -140,6 +162,32 @@ function filingsValues(state, results, item) {
   return values;
 }
 
+/**
+ * Every raw value a What-if topic can name. Durations read as the plan states
+ * them: "90 days", a "90-day" window, a protection window of "12 months".
+ */
+function whatIfValues(state, results, item, t) {
+  if (results.status !== 'ok') return {};
+  const { outcome } = results;
+  const values = { keptShares: outcome.kept, forfeited: outcome.forfeited, accelerated: outcome.accelerated };
+  const w = outcome.window;
+  if (w) Object.assign(values, { windowClose: w.closes, lastDay: outcome.lastDay });
+  if (w?.length) Object.assign(values, { duration: durationText(w.length, t), length: windowLength(w.length) });
+  if (outcome.acceleratedOn) values.date = outcome.acceleratedOn;
+  if (item.topic === 'postTerminationWindow') values.window = t('banner.windowLength', { months: TRY_WINDOW_MONTHS });
+  const cic = outcome.changeInControl;
+  if (cic) {
+    const months = state.settings.whatIf.acceleration.windowMonths;
+    if (item.topic === 'doubleTriggerMet' || item.topic === 'outsideProtectionWindow') values.window = t('fields.duration.months', { count: months });
+    values.closingDate = cic.closing;
+    if (results.accounting?.status === 'ok') values.bookedBeforeClosing = results.accounting.bookedBeforeClosing;
+  }
+  return values;
+}
+
+// "90 days" or "12 months", as the plan states the window.
+const durationText = (length, t) => ('months' in length ? t('fields.duration.months', { count: length.months }) : t('fields.duration.days', { count: length.days }));
+
 // The topic's math lines, with Additional Medicare added before the total
 // when it was withheld, so the total is the sum of the lines above it.
 function mathLines(key, topic, values, tfUsing) {
@@ -173,15 +221,16 @@ export function detailsFor(selection, state, results, view, lenses) {
   if (!found) return null;
   const { t, tf, tfUsing } = forView(view);
   const { lens, item } = found;
-  const eyebrow = tf('details.eyebrow', { lens: t(`lenses.${lens}.name`), date: found.date });
-  const empty = { lens, eyebrow, body: [], math: null, mathTitle: null, rule: null, source: null, commonMistake: null, facts: [], notModeled: null, actions: [] };
+  const lensName = lookup(`lenses.${lens}.short`) ? t(`lenses.${lens}.short`) : t(`lenses.${lens}.name`);
+  const eyebrow = tf('details.eyebrow', { lens: lensName, date: found.date });
+  const empty = { lens, eyebrow, body: [], math: null, mathTitle: null, rule: null, source: null, commonMistake: null, facts: [], notModeled: null, actions: [], related: [] };
 
   // An item with no topic of its own explains itself from its words and cite.
   if (!item.topic) return { ...empty, heading: found.heading, body: found.text ? [found.text] : [], rule: item.cite ?? null };
 
   const key = `details.topics.${item.topic}`;
   const topic = lookup(key);
-  const values = { ...taxValues(state, results), ...filingsValues(state, results, item), ...accountingValues(state, results, item) };
+  const values = { ...taxValues(state, results), ...filingsValues(state, results, item), ...accountingValues(state, results, item), ...whatIfValues(state, results, item, t) };
   const heading = tfUsing(`${key}.title`, values);
   const ruleKey = RULE_BY_STANDARD[item.topic]?.[state.settings.accounting.standard] ?? 'rule';
   return {
@@ -198,8 +247,14 @@ export function detailsFor(selection, state, results, view, lenses) {
       .map((fact) => t(`${key}.facts.${fact}`)),
     notModeled: topic.notModeled ? tfUsing(`${key}.notModeled`, values) : null,
     actions: (topic.actions ?? [])
-      .map((_, i) => ({ label: t(`${key}.actions.${i}`), change: ACTIONS[item.topic]?.[i] ?? null }))
+      .map((_, i) => {
+        const change = ACTIONS[item.topic]?.[i] ?? null;
+        return { label: tfUsing(`${key}.actions.${i}`, values), change: typeof change === 'function' ? change(results) : change };
+      })
       .filter((action) => action.change),
+    related: (topic.related ?? [])
+      .filter((id) => RELATED_IF[id]?.(results) ?? true)
+      .map((id) => ({ selection: `${lens}:${TOPIC}${id}`, lens, label: t(`details.topics.${id}.title`) })),
   };
 }
 

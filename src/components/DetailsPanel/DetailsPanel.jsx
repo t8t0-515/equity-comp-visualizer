@@ -33,6 +33,26 @@ function EmptyDetails({ view, suggestions, onPick }) {
   );
 }
 
+// A list of other topics to open: the chips on a marker's date, or related topics.
+function TopicLinks({ label, links = [], onPick }) {
+  if (links.length === 0) return null;
+  return (
+    <>
+      <p className="details-suggest-label">{label}</p>
+      <ul className="details-suggestions">
+        {links.map((s) => (
+          <li key={s.selection}>
+            <button type="button" className={`link-button lens-link ${s.lens}`} onClick={() => onPick(s)}>
+              <span className={`lens-dot ${s.lens}`} aria-hidden="true" />
+              {s.label}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
 // The math is open only while its button says so; a new selection starts closed.
 function TopicDetails({ view, details, onChange, onPick }) {
   const { t } = forView(view);
@@ -79,21 +99,8 @@ function TopicDetails({ view, details, onChange, onPick }) {
           <strong>{t('details.commonMistake')}</strong> {details.commonMistake}
         </p>
       )}
-      {details.onThisDate?.length > 0 && (
-        <>
-          <p className="details-suggest-label">{t('details.spine.onThisDate')}</p>
-          <ul className="details-suggestions">
-            {details.onThisDate.map((s) => (
-              <li key={s.selection}>
-                <button type="button" className={`link-button lens-link ${s.lens}`} onClick={() => onPick(s)}>
-                  <span className={`lens-dot ${s.lens}`} aria-hidden="true" />
-                  {s.label}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
+      <TopicLinks label={t('details.spine.onThisDate')} links={details.onThisDate} onPick={onPick} />
+      <TopicLinks label={t('details.related')} links={details.related} onPick={onPick} />
       {details.rule && (
         <p className="details-rule">
           {t('details.rulePrefix')} {details.rule}

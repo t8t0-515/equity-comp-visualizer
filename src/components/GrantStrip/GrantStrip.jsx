@@ -3,7 +3,7 @@
 // (sheet 19H), so a screenshot never shows numbers that don't add up.
 
 import { forView } from '../../lib/text.js';
-import { accountingPill, fixPills, stripParts } from './phrases.js';
+import { accountingPill, fixPills, stripParts, whatIfPill } from './phrases.js';
 
 /**
  * shown: the { state, results } on screen, or null before any valid result.
@@ -15,6 +15,7 @@ export function GrantStrip({ view, lenses, shown, currentState, current, onEdit,
   const parts = shown ? stripParts(shown.state, shown.results, view) : [];
   const basis = shown ? accountingPill(shown.results, view, lenses) : null;
   const fixes = fixPills(currentState, current, view);
+  const whatIf = shown ? whatIfPill(shown.state, view) : null;
 
   return (
     <section className="card grant-strip" aria-label={t('sections.grantStrip')}>
@@ -22,13 +23,19 @@ export function GrantStrip({ view, lenses, shown, currentState, current, onEdit,
         <p className="grant-strip-line">
           <span className="label">{t('grantStrip.label')}</span>
           {parts.map((part) => (
-            <span key={part.id} className={`strip-part${part.changed ? ' changed' : ''}`}>
+            <span key={part.id} className={`strip-part${part.changed ? ' changed' : ''}${part.cancelled ? ' cancelled' : ''}`}>
               {part.text}
             </span>
           ))}
         </p>
-        {(basis || fixes.length > 0) && (
+        {(basis || whatIf || fixes.length > 0) && (
           <div className="strip-pills">
+            {whatIf && (
+              <span className="pill whatIf">
+                <span className="lens-diamond" aria-hidden="true" />
+                {whatIf}
+              </span>
+            )}
             {basis && (
               <span className="pill accounting">
                 <span className="lens-dot accounting" aria-hidden="true" />

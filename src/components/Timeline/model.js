@@ -108,16 +108,23 @@ function markConflicts(list, state, results, view, lenses) {
  * reader sees them dashed and struck through, or not at all with "Show the
  * baseline" off.
  */
-function markCancelled(list, state, results) {
-  if (results.status !== 'ok') return list;
+/**
+ * The baseline items a what-if cancels (walkthrough page 11): the full vest
+ * when vesting stops early, and the exercise and sale when the exercise falls
+ * after the window. The spine dashes them; the grant strip dims them.
+ */
+export function cancelledItems(state, results) {
+  if (results?.status !== 'ok') return new Set();
   const { outcome, schedule } = results;
   const lastVest = schedule.tranches.at(-1).date;
   const stopsOn = outcome.acceleratedOn ?? outcome.lastDay;
   const exerciseLate = Boolean(outcome.window && state.plan.exercise.enabled && state.plan.exercise.date > outcome.window.closes);
-  const cancelled = new Set([
-    ...(stopsOn && stopsOn < lastVest ? ['fullyVested'] : []),
-    ...(exerciseLate ? ['exercise', 'sale'] : []),
-  ]);
+  return new Set([...(stopsOn && stopsOn < lastVest ? ['fullyVested'] : []), ...(exerciseLate ? ['exercise', 'sale'] : [])]);
+}
+
+function markCancelled(list, state, results) {
+  if (results.status !== 'ok') return list;
+  const cancelled = cancelledItems(state, results);
   const marked = list.map((mark) => (cancelled.has(mark.id) ? { ...mark, cancelled: true, conflict: false } : mark));
   return state.settings.whatIf.showBaseline ? marked : marked.filter((mark) => !mark.cancelled);
 }

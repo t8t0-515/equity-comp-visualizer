@@ -718,6 +718,12 @@ button {
   font-weight: 600;
 }
 
+.strip-part.cancelled {
+  /* Dimmed but still AA: struck through like the spine's cancelled marks. */
+  color: var(--ink-600);
+  text-decoration: line-through;
+}
+
 .strip-holder {
   display: inline-flex;
   flex-wrap: wrap;
@@ -747,6 +753,19 @@ button {
   border-color: var(--accounting-line);
   background: var(--accounting-fill);
   color: var(--accounting-text);
+}
+
+.pill.whatIf {
+  border-color: var(--whatif-line);
+  background: var(--whatif-fill);
+  color: var(--whatif-text);
+}
+
+.pill .lens-diamond {
+  width: 8px;
+  height: 8px;
+  background: var(--whatif-line);
+  transform: rotate(45deg);
 }
 
 .pill.fix {

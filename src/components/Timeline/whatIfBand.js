@@ -41,15 +41,17 @@ export function windowLength(length, view = 'participant') {
   return 'months' in length ? tf('timeline.windowLength.months', { count: length.months }) : tf('timeline.windowLength.days', { count: length.days });
 }
 
-function terminationChips(state, outcome, view) {
+function terminationChips(state, results, view) {
+  const { outcome } = results;
   const { t } = forView(view);
   const event = outcome.events.find((e) => e.type === 'termination');
   const values = { event: t(`events.types.termination.chipTitle.${event.reason}`), forfeited: outcome.forfeited };
   if (view === 'admin') {
     const sub = outcome.forfeited > 0 ? forView(view).tf('chips.whatIf.admin.termination.subCount', values) : null;
-    return [chip(view, 'termination', { date: event.date, key: 'chips.whatIf.admin.termination', values, sub, topic: 'forfeitureAccounting', cite: CITES.termination })];
+    return [chip(view, 'termination', { date: event.date, key: 'chips.whatIf.admin.termination', values, sub, topic: results.accounting?.reversal ? 'forfeiture' : null, cite: CITES.termination })];
   }
-  return [chip(view, 'termination', { date: event.date, key: 'chips.whatIf.participant.termination', values, topic: 'postTerminationWindow', cite: CITES.termination })];
+  const topic = outcome.window?.length ? 'postTerminationWindow' : 'noWindow';
+  return [chip(view, 'termination', { date: event.date, key: 'chips.whatIf.participant.termination', values, topic, cite: CITES.termination })];
 }
 
 function windowSpan(outcome, view) {
@@ -61,7 +63,8 @@ function windowSpan(outcome, view) {
       : w.length
         ? tf('timeline.whatIfWindowSpan.participant', { length: windowLength(w.length, view), windowClose: w.closes })
         : tf('timeline.whatIfWindowSpan.none', { windowClose: w.closes });
-  return { id: 'window', from: w.opens, to: w.closes, text, topic: 'postTerminationWindow', cite: CITES.window };
+  const topic = view === 'admin' ? 'extendWindow' : w.length ? 'postTerminationWindow' : 'noWindow';
+  return { id: 'window', from: w.opens, to: w.closes, text, topic, cite: CITES.window };
 }
 
 // The deal and what it does, from either side (sheets 14 and 18H).
@@ -136,7 +139,7 @@ export function whatIfBand(state, results, view = 'participant') {
   const { outcome } = results;
   const chips = [];
   if (outcome.changeInControl) chips.push(...changeInControlChips(outcome, view));
-  if (outcome.lastDay) chips.push(...terminationChips(state, outcome, view));
+  if (outcome.lastDay) chips.push(...terminationChips(state, results, view));
   const late = results.findings.find((f) => f.id === 'exerciseAfterWindow');
   if (late && view !== 'admin') {
     chips.push(chip(view, 'exerciseAfterWindow', { date: late.values.exerciseDate, key: 'chips.whatIf.participant.exerciseAfterWindow', kind: 'conflict', topic: 'postTerminationWindow', cite: late.cite }));

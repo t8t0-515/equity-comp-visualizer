@@ -432,7 +432,11 @@
       "graded": "graded"
     },
     "fixPill": "{field} needs a fix",
-    "edit": "Edit scenario"
+    "edit": "Edit scenario",
+    "whatIfPillCount": {
+      "one": "What-if: {count} event",
+      "other": "What-if: {count} events"
+    }
   },
   "scenarioTab": {
     "tab": "Scenario",
@@ -1780,7 +1784,12 @@
         "title": "Baseline vs. with {event}",
         "columns": {
           "baseline": "Baseline",
-          "withEvent": "With it"
+          "withEvent": {
+            "termination": "With termination",
+            "changeInControl": "With the deal",
+            "dealThenLetGo": "Deal, then let go",
+            "several": "With these events"
+          }
         },
         "rows": {
           "vest": "Options that vest",
@@ -1792,7 +1801,18 @@
           "windowCloses": "Window closes",
           "cashToExercise": "Cash to exercise all vested"
         },
-        "incomeNote": "At {fmvExercise}, exercising all {shares} would mean {income} of income in {year}."
+        "incomeNote": "At {fmvExercise}, exercising all {shares} would mean {income} of income in {year}.",
+        "titleEmpty": "Baseline vs. a what-if",
+        "empty": "No events yet. Add one to compare it with the baseline.",
+        "eventName": {
+          "termination": "termination",
+          "changeInControl": "the change in control",
+          "dealThenLetGo": "these events",
+          "several": "these events"
+        },
+        "byYear": "{shares} by {year}",
+        "dealNote": "At the {dealPrice} deal price, the {shares} options carry {spread} of spread, taxed as wages when exercised.",
+        "dealNoteNonEmployee": "At the {dealPrice} deal price, the {shares} options carry {spread} of spread, taxed as income when exercised."
       }
     },
     "admin": {
@@ -1919,9 +1939,20 @@
           "recordAcceleration": "Record the termination; {accelerated} options accelerate under the double trigger",
           "recognizeRemaining": "Recognize the rest of the cost at once, at the acquirer's value",
           "noticeAll": "Send the notice: {shares} options, window closes {windowClose}",
-          "run280G": "Run the Section 280G calculation outside the tool"
+          "run280G": "Run the Section 280G calculation outside the tool",
+          "recordSingleAcceleration": "Record the acceleration: {accelerated} options vest at closing under the single trigger",
+          "bookExcessBenefit": "Book the {excessTaxBenefit} excess tax benefit",
+          "bookShortfall": "Book the {excessTaxBenefit} tax shortfall"
         },
-        "notModeledDeal": "Not modeled: replacement-award accounting in the deal, and the Section 280G calculation."
+        "notModeledDeal": "Not modeled: replacement-award accounting in the deal, and the Section 280G calculation.",
+        "empty": "No what-if tasks",
+        "until": "To {date}",
+        "holder": {
+          "officer": "the officer",
+          "director": "the director",
+          "employee": "the employee",
+          "consultant": "the consultant"
+        }
       }
     }
   },
@@ -2283,7 +2314,7 @@
         "lens": "whatIf",
         "title": "Post-termination exercise window",
         "body": [
-          "Vesting stops on your last day. You keep the {keptShares} vested options, but they must be exercised within {days} days, by {windowClose}, or they're cancelled. For NSOs the window comes from the plan; for ISOs, 3 months is also the tax limit."
+          "Vesting stops on your last day. You keep the {keptShares} vested options, but they must be exercised within {duration}, by {windowClose}, or they're cancelled. For NSOs the window comes from the plan; for ISOs, 3 months is also the tax limit."
         ],
         "facts": {
           "vested": "Vested",
@@ -2293,6 +2324,22 @@
         "rule": "The plan's exercise-window terms",
         "actions": [
           "Try a {window} window"
+        ],
+        "related": [
+          "isoComparison",
+          "unvestedAtEvents"
+        ]
+      },
+      "noWindow": {
+        "view": "participant",
+        "lens": "whatIf",
+        "title": "No exercise window",
+        "body": [
+          "A termination for cause ends the window on the last day, {lastDay}: the plan allows no exercise after it. Vested options not exercised by then are cancelled."
+        ],
+        "rule": "The plan's exercise-window terms",
+        "related": [
+          "unvestedAtEvents"
         ]
       },
       "isoComparison": {
@@ -2309,7 +2356,7 @@
         "lens": "whatIf",
         "title": "Double trigger met",
         "body": [
-          "The deal alone didn't speed anything up: the acquirer assumed the options and they kept vesting. Losing your job without cause within {window} of closing is the second trigger, so all {accelerated} unvested options vest on {date}. Your {days}-day window starts the same day."
+          "The deal alone didn't speed anything up: the acquirer assumed the options and they kept vesting. Losing your job without cause within {window} of closing is the second trigger, so all {accelerated} unvested options vest on {date}. Your {length} window starts the same day."
         ],
         "rule": "The plan's change-in-control terms",
         "actions": [
@@ -2343,7 +2390,10 @@
         "body": [
           "A longer exercise window makes the options worth more, so the company expenses the increase at once for vested options. The window can't run past the original expiration."
         ],
-        "rule": "ASC 718-20-35-3"
+        "rule": "ASC 718-20-35-3",
+        "related": [
+          "affiliateAfterLeaving"
+        ]
       },
       "unvestedAtEvents": {
         "view": "participant",
@@ -2472,7 +2522,8 @@
           "rule": "Vesting schedule in the grant agreement"
         }
       }
-    }
+    },
+    "related": "More on this"
   },
   "events": {
     "applyOrder": "Events apply in date order. On the same date, a change in control applies before a termination, so double-trigger acceleration sees the deal first.",
@@ -2481,6 +2532,7 @@
     "types": {
       "termination": {
         "name": "Termination",
+        "short": "termination",
         "status": "v1",
         "fields": {
           "lastDay": "Last day",
@@ -2509,6 +2561,7 @@
       },
       "changeInControl": {
         "name": "Change in control",
+        "short": "change in control",
         "status": "v1",
         "fields": {
           "closingDate": "Closing date",
@@ -2533,6 +2586,7 @@
       },
       "death": {
         "name": "Death",
+        "short": "death",
         "status": "next",
         "fields": {
           "date": "Date",
@@ -2552,6 +2606,7 @@
       },
       "disability": {
         "name": "Disability",
+        "short": "disability",
         "status": "next",
         "fields": {
           "date": "Date",
@@ -2567,6 +2622,7 @@
       },
       "leave": {
         "name": "Leave of absence",
+        "short": "leave of absence",
         "status": "next",
         "fields": {
           "start": "Start",
@@ -2587,6 +2643,7 @@
       },
       "stockSplit": {
         "name": "Stock split",
+        "short": "stock split",
         "status": "next",
         "fields": {
           "date": "Date",
@@ -2603,6 +2660,7 @@
       },
       "repricing": {
         "name": "Repricing",
+        "short": "repricing",
         "status": "next",
         "fields": {
           "date": "Date",
@@ -2619,6 +2677,7 @@
       },
       "divorce": {
         "name": "Divorce transfer",
+        "short": "divorce transfer",
         "status": "next",
         "fields": {
           "date": "Date",
@@ -2634,6 +2693,7 @@
       },
       "gift": {
         "name": "Gift to family",
+        "short": "gift to family",
         "status": "next",
         "fields": {
           "date": "Date",

@@ -359,8 +359,12 @@ describe('timeline (sheet 22) and Details (sheet 24)', () => {
     const admin = html(<BottomPanel panel={bottomPanel(defaults, compute(defaults), 'admin', 'tax')} dimmed />);
     expect(admin).toContain('<th scope="col">W-2 box</th>');
     expect(admin).toContain('dimmed');
-    expect(bottomPanel(defaults, compute(defaults), 'participant', 'whatIf')).toBeNull();
     expect(bottomPanel(defaults, compute(defaults), 'participant', null)).toBeNull();
+    // What-if compares two columns (walkthrough page 11).
+    const term = { ...defaults, events: [{ id: 'e1', type: 'termination', date: '2027-10-01', reason: 'withoutCause' }] };
+    const whatIf = html(<BottomPanel panel={bottomPanel(term, compute(term), 'participant', 'whatIf')} dimmed={false} />);
+    expect(whatIf).toContain('<th scope="col" class="amount">Baseline</th><th scope="col" class="amount">With termination</th>');
+    expect(whatIf).toContain('<th scope="row">Forfeited</th><td class="amount">0</td><td class="amount">2,334</td>');
   });
 
   it('draws the Accounting panels: two cards, or the journal with debits and credits (screens 3 and 7)', () => {

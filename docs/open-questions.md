@@ -72,4 +72,4 @@ These questions came from comparing CLAUDE.md with the docs. Each one is settled
 ## Minor
 
 21. **Partial crossings.** Does "partial crossings show as Not modeled" (CLAUDE.md 7.4.3) mean the spread itself crosses the threshold? The engine can't see other wages.
-22. **Export and proxy preview.** "Export CSV" and "Preview the table row" appear in the wireframes, but sheet 16 lists both as Next. Leave them out of v1?
+22. **Export and proxy preview.** "Export CSV" and "Preview the table row" appear in the wireframes, but sheet 16 lists both as Next. Leave them out of v1? "Add to calendar" on the administrator's What-if tasks (Participant vs Admin screen 8) is the same kind of export, and is left out until this is settled.
