@@ -51,10 +51,20 @@ const SCENARIOS = {
     const form4s = (results.filings?.items ?? []).filter((item) => item.form === 'form4' && item.due);
     if (form4s.length === 0) return { keys: ['notInsider'], values: {} };
     const companyFiles = state.settings.filings.companyFilesForm4;
-    return {
-      keys: ['insider', companyFiles ? 'companyFiles' : 'holderFiles'],
-      values: { count: form4s.length, firstDue: form4s[0].due, lastDue: form4s.at(-1).due },
-    };
+    const keys = ['insider', companyFiles ? 'companyFiles' : 'holderFiles'];
+    const values = { count: form4s.length, firstDue: form4s[0].due, lastDue: form4s.at(-1).due };
+    // Form 4 duties end on the last day; a trade within 6 months after it is
+    // flagged Not modeled (7.5.8).
+    const lastDay = results.filings?.officerStatusEnds;
+    if (lastDay) {
+      keys.push('officerEnded');
+      values.lastDay = lastDay;
+      const after = Object.fromEntries((results.filings.afterLeaving ?? []).map((trade) => [trade.item, trade.date]));
+      if (after.exercise && after.sale) keys.push('bothAfterLeaving');
+      else if (after.exercise || after.sale) keys.push(after.exercise ? 'exerciseAfterLeaving' : 'saleAfterLeaving');
+      Object.assign(values, { exerciseDate: after.exercise, saleDate: after.sale });
+    }
+    return { keys, values };
   },
 
   'Rule 144': (state, results) => {
@@ -120,8 +130,14 @@ Object.assign(SCENARIOS, {
       const v = blocked.values;
       Object.assign(values, { saleDate: v.saleDate, blackoutStart: v.blackoutStart, blackoutEnd: v.blackoutEnd, firstOpenDate: v.reopen });
     } else if (sale) {
-      keys.push('saleOpen');
+      // After leaving, blackouts stop once any blackout under way ends (7.5.3).
+      const until = results.filings?.blackoutsEnd;
+      const lastDay = results.filings?.officerStatusEnds;
       values.saleDate = sale.date;
+      if (until && sale.date > until) {
+        keys.push(until === lastDay ? 'saleAfterLeaving' : 'saleAfterLeavingInProgress');
+        Object.assign(values, { lastDay, blackoutsEnd: until });
+      } else keys.push('saleOpen');
     }
     return { keys, values };
   },
@@ -144,6 +160,13 @@ Object.assign(SCENARIOS, {
       attribution: t(`fields.attribution.options.${a.attribution}`).toLowerCase(),
       standard: t(`fields.accountingStandard.options.${a.standard}`),
     };
+    // A termination stops the expense and reverses the cost of what never
+    // vests (7.6.7, 7.6.12).
+    const r = a.reversal;
+    if (r) {
+      keys.push(r.reversal > 0 ? 'reversal' : 'noReversal');
+      Object.assign(values, { lastDay: r.date, bookedToDate: r.booked, vestedValue: r.vestedValue, reversal: r.reversal, keptShares: results.outcome.kept });
+    }
     const ex = a.exercise;
     const tax = results.tax;
     if (ex && tax?.status === 'ok' && tax.exercise) {

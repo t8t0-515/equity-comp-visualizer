@@ -129,7 +129,8 @@
         "firstDue",
         "lastDue",
         "reportFiled",
-        "firstOpenDate"
+        "firstOpenDate",
+        "blackoutsEnd"
       ]
     },
     "dateShort": {
@@ -3702,16 +3703,44 @@
             }
           },
           "companyFiles": {
-            "participant": "Your company prepares and files them for you, but the duty stays yours.",
-            "admin": "The company prepares and files them for the insider."
+            "participant": {
+              "one": "Your company prepares and files it for you, but the duty stays yours.",
+              "other": "Your company prepares and files them for you, but the duty stays yours."
+            },
+            "admin": {
+              "one": "The company prepares and files it for the insider.",
+              "other": "The company prepares and files them for the insider."
+            }
           },
           "holderFiles": {
-            "participant": "Your company doesn't file them, so you file each one yourself.",
-            "admin": "The company doesn't file them here, so the insider files each one."
+            "participant": {
+              "one": "Your company doesn't file it, so you file it yourself.",
+              "other": "Your company doesn't file them, so you file each one yourself."
+            },
+            "admin": {
+              "one": "The company doesn't file it here, so the insider files it.",
+              "other": "The company doesn't file them here, so the insider files each one."
+            }
           },
           "notInsider": {
             "participant": "You're not set as a Section 16 insider, so no Form 4s are shown. Turn on Section 16 in the Scenario tab to see them.",
             "admin": "The holder isn't set as a Section 16 insider, so no Form 4s are shown. Turn on Section 16 in the Scenario tab to see them."
+          },
+          "officerEnded": {
+            "participant": "Your Form 4 duty ends with your last day, {lastDay}, so later trades show no Form 4.",
+            "admin": "The holder's Form 4 duty ends with their last day, {lastDay}, so later trades show no Form 4."
+          },
+          "exerciseAfterLeaving": {
+            "participant": "Your {exerciseDate} exercise is within six months after that. Under Rule 16a-2(b), a trade after leaving is still covered when it's within six months of an opposite trade made before leaving. The tool doesn't check for one, so it shows a Not modeled note instead of a Form 4.",
+            "admin": "The {exerciseDate} exercise is within six months after that. Under Rule 16a-2(b), a trade after leaving is still covered when it's within six months of an opposite trade made before leaving. The tool doesn't check for one, so it shows a Not modeled note instead of a Form 4."
+          },
+          "saleAfterLeaving": {
+            "participant": "Your {saleDate} sale is within six months after that. Under Rule 16a-2(b), a trade after leaving is still covered when it's within six months of an opposite trade made before leaving. The tool doesn't check for one, so it shows a Not modeled note instead of a Form 4.",
+            "admin": "The {saleDate} sale is within six months after that. Under Rule 16a-2(b), a trade after leaving is still covered when it's within six months of an opposite trade made before leaving. The tool doesn't check for one, so it shows a Not modeled note instead of a Form 4."
+          },
+          "bothAfterLeaving": {
+            "participant": "Your {exerciseDate} exercise and {saleDate} sale are within six months after that. Under Rule 16a-2(b), a trade after leaving is still covered when it's within six months of an opposite trade made before leaving. The tool doesn't check for one, so it shows Not modeled notes instead of Form 4s.",
+            "admin": "The {exerciseDate} exercise and {saleDate} sale are within six months after that. Under Rule 16a-2(b), a trade after leaving is still covered when it's within six months of an opposite trade made before leaving. The tool doesn't check for one, so it shows Not modeled notes instead of Form 4s."
           }
         },
         "simplifies": [
@@ -3865,7 +3894,15 @@
             "participant": "Your {saleDate} sale isn't blocked by a blackout.",
             "admin": "The {saleDate} sale isn't blocked by a blackout."
           },
-          "windowsOff": "Trading windows are turned off in the Filings settings, so no blackouts are shown."
+          "windowsOff": "Trading windows are turned off in the Filings settings, so no blackouts are shown.",
+          "saleAfterLeaving": {
+            "participant": "Blackouts stop applying after your last day, {lastDay}, so your {saleDate} sale isn't subject to them.",
+            "admin": "Blackouts stop applying after the holder's last day, {lastDay}, so the {saleDate} sale isn't subject to them."
+          },
+          "saleAfterLeavingInProgress": {
+            "participant": "A blackout was under way on your last day, {lastDay}, so blackouts applied through its end, {blackoutsEnd}. Your {saleDate} sale comes after that, so it isn't subject to them.",
+            "admin": "A blackout was under way on the holder's last day, {lastDay}, so blackouts applied through its end, {blackoutsEnd}. The {saleDate} sale comes after that, so it isn't subject to them."
+          }
         },
         "simplifies": [
           "Every quarter's blackout uses the same two days from the Filings settings. Real policies can add special blackouts.",
@@ -3945,16 +3982,28 @@
           "excessEquity": "At the {exerciseDate} exercise, the {deduction} deduction beats the {bookExpense} of expense booked for those options. Under IFRS, the {excessTaxBenefit} tax effect goes to equity.",
           "shortfallIncome": "At the {exerciseDate} exercise, the {deduction} deduction falls short of the {bookExpense} of expense booked for those options. The {shortfall} shortfall raises income tax expense.",
           "shortfallEquity": "At the {exerciseDate} exercise, the {deduction} deduction falls short of the {bookExpense} of expense booked for those options. Under IFRS, the {shortfall} shortfall goes to equity.",
-          "notModeled": "The accounting isn't modeled for this scenario."
+          "notModeled": "The accounting isn't modeled for this scenario.",
+          "reversal": {
+            "participant": "The termination on {lastDay} stops the expense. {bookedToDate} had been booked; the {keptShares} options you keep are worth {vestedValue} at the grant-date fair value, so the other {reversal} is reversed.",
+            "admin": "The termination on {lastDay} stops the expense. {bookedToDate} had been booked; the {keptShares} options kept are worth {vestedValue} at the grant-date fair value, so the other {reversal} is reversed."
+          },
+          "noReversal": {
+            "participant": "The termination on {lastDay} stops the expense. The {bookedToDate} booked already equals the {vestedValue} value of the {keptShares} options you keep, so nothing is reversed.",
+            "admin": "The termination on {lastDay} stops the expense. The {bookedToDate} booked already equals the {vestedValue} value of the {keptShares} options kept, so nothing is reversed."
+          }
         },
         "simplifies": [
           "One exercise is modeled, and the deduction is the spread at that exercise.",
+          "On a termination, the cost of options that never vest is reversed: as they're forfeited, or by truing an estimate up to actual.",
           "After a change in control, the acquirer's cost for the assumed options isn't valued.",
           "Under IFRS 2 the tool uses one fair value for every tranche."
         ],
         "sources": [
           {
-            "label": "ASC 718-10-35-3 and 35-8: catch-up and the straight-line floor (not linked)"
+            "label": "ASC 718-10-35-3 and 35-8: forfeitures, catch-up and the straight-line floor (not linked)"
+          },
+          {
+            "label": "IFRS 2.20: forfeitures under IFRS 2 (not linked)"
           },
           {
             "label": "ASC 718-20-35-3: modifications (not linked)"

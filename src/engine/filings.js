@@ -137,9 +137,18 @@ export function makeAffiliateOn({ affiliate, lastDay, affiliateUntil }) {
  * through the end of any blackout already in progress when employment ends (7.5.3).
  */
 export function makeBlackoutAppliesOn({ section16, lastDay, windows }) {
-  const inProgress = lastDay ? blackoutOn(windows, lastDay) : null;
-  const until = inProgress ? inProgress.end : lastDay;
+  const until = blackoutsEnd({ lastDay, windows });
   return (date) => section16 && (!until || date <= until);
+}
+
+/**
+ * The last day blackouts apply after leaving (7.5.3): the last day itself, or
+ * the end of a blackout already in progress on it. Null with no last day.
+ */
+export function blackoutsEnd({ lastDay, windows }) {
+  if (!lastDay) return null;
+  const inProgress = blackoutOn(windows, lastDay);
+  return inProgress ? inProgress.end : lastDay;
 }
 
 /** Runs filingRules over the transactions. */

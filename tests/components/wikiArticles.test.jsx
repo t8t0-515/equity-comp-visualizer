@@ -140,6 +140,47 @@ describe('in this scenario (section 8 figures)', () => {
   });
 });
 
+describe('after a termination', () => {
+  const LATE = { events: [{ id: 'e1', type: 'termination', date: '2028-03-20', reason: 'withoutCause' }], 'plan.exercise.date': '2028-04-01', 'plan.sale.date': '2028-04-20' };
+
+  it('Section 16: one Form 4 reads "it", and the duty ends on the last day', () => {
+    expect(scenario('Section 16', TERMINATION)).toBe(
+      "You're set as a Section 16 insider, so one Form 4 is due, on Jan 20, 2026. Your company prepares and files it for you, but the duty stays yours. Your Form 4 duty ends with your last day, Oct 1, 2027, so later trades show no Form 4. Your Dec 1, 2027 exercise is within six months after that. Under Rule 16a-2(b), a trade after leaving is still covered when it's within six months of an opposite trade made before leaving. The tool doesn't check for one, so it shows a Not modeled note instead of a Form 4.",
+    );
+    expect(scenario('Section 16', { ...TERMINATION, 'settings.filings.companyFilesForm4': false }, 'admin')).toContain("The company doesn't file it here, so the insider files it.");
+    expect(scenario('Section 16')).toContain('files them for you');
+  });
+
+  it('Section 16: an exercise and a sale both within six months name both dates', () => {
+    expect(scenario('Section 16', LATE)).toContain('Your Apr 1, 2028 exercise and Apr 20, 2028 sale are within six months after that.');
+    expect(scenario('Section 16', LATE)).toContain('Not modeled notes instead of Form 4s');
+    // Past six months, only the end of the duty.
+    expect(scenario('Section 16', { ...TERMINATION, 'plan.exercise.enabled': false })).toMatch(/so later trades show no Form 4\.$/);
+  });
+
+  it('Blackout: blackouts stop at the end of the one under way on the last day', () => {
+    expect(scenario('Blackout', TERMINATION)).toContain(
+      'A blackout was under way on your last day, Oct 1, 2027, so blackouts applied through its end, Oct 25, 2027. Your Apr 10, 2029 sale comes after that, so it isn\'t subject to them.',
+    );
+    const open = { ...TERMINATION, events: [{ id: 'e1', type: 'termination', date: '2027-11-01', reason: 'withoutCause' }] };
+    expect(scenario('Blackout', open, 'admin')).toContain("Blackouts stop applying after the holder's last day, Nov 1, 2027, so the Apr 10, 2029 sale isn't subject to them.");
+    // A sale inside a blackout under way on the last day is still in it.
+    expect(scenario('Blackout', LATE)).toContain('Your Apr 20, 2028 sale falls in the Mar 15 – Apr 25 blackout.');
+  });
+
+  it('ASC 718: $7,773 booked, $7,580 kept, $193 reversed', () => {
+    expect(scenario('ASC 718', TERMINATION)).toContain(
+      'The termination on Oct 1, 2027 stops the expense. $7,773 had been booked; the 1,666 options you keep are worth $7,580 at the grant-date fair value, so the other $193 is reversed.',
+    );
+  });
+
+  it('ASC 718: straight-line with a 5% estimate reverses nothing (7.6.13)', () => {
+    expect(scenario('ASC 718', { ...TERMINATION, 'settings.accounting.forfeitures': 'estimate' }, 'admin')).toContain(
+      'The $7,580 booked already equals the $7,580 value of the 1,666 options kept, so nothing is reversed.',
+    );
+  });
+});
+
 describe('reading an article', () => {
   it('starts from "Read the full article" in a glossary entry that has one', () => {
     const results = compute(defaults);

@@ -1,5 +1,14 @@
 # Changelog
 
+## Milestone 9, part 5: articles after a termination (Dec 10, 2026)
+
+Three articles now read correctly after a termination, from Alex's first review pass. `npm test`: 1,018 passed.
+
+- **Section 16:** one Form 4 now reads "files it", not "files them". After a termination it says the Form 4 duty ends with the last day (7.5.8), and names an exercise or sale within six months after it: Rule 16a-2(b) can still cover such a trade, and the tool shows a Not modeled note instead of a Form 4.
+- **Blackout:** after a termination, a later sale is free of blackouts because they stop applying, through the end of any blackout under way on the last day (7.5.3). With the Oct 1, 2027 termination that's Oct 25, 2027. The engine's filings results now give that date (`blackoutsEnd`).
+- **ASC 718:** a termination stops the expense and reverses what never vests: $7,773 booked, $7,580 kept, $193 reversed. Straight-line with a 5% estimate reverses nothing (7.6.13), and says so. Sources add IFRS 2.20.
+- **`tfUsing`** now passes `count` to a plural whose words don't show it.
+
 ## Milestone 9, part 4: the W-2 exhibit (Dec 10, 2026)
 
 The Form W-2 article now ends with a sample W-2 filled from the scenario (CLAUDE.md 7.12.6). `npm test`: 1,011 passed.
