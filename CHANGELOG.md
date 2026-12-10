@@ -1,5 +1,9 @@
 # Changelog
 
+## Milestone 9: articles reviewed (Dec 10, 2026)
+
+Alex reviewed the ten articles on Dec 10, 2026 and approved them as written (CLAUDE.md 7.12.5). The Form 4 and Form 144 articles were checked in a browser at 1,280 and 1,100px by keyboard: each opens from its link in the Section 16 and Rule 144 articles, with "Back to" and focus on the title; Escape closes it. No sideways scrolling, no console errors or warnings.
+
 ## Open question 56 settled (Dec 10, 2026)
 
 Affiliate status after leaving stays 3 months, counted with `addMonths` (CLAUDE.md 7.2.10), though Rule 144(b)(2) says 90 days. No figure changes: the termination keeps "affiliate until Jan 1, 2028", and the Rule 144 article already says the rule counts 90 days.
