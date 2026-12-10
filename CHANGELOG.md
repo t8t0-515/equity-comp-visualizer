@@ -1,5 +1,30 @@
 # Changelog
 
+## Milestone 7: Settings editor (Dec 10, 2026)
+
+The Settings editor: one dialog with every setting in eight groups, opened from any part of the grant strip. It edits a draft, previews the impact by lens, and applies every change as one Undo step. Built from the Settings editor design doc, Settings editor screens 1 to 7 and groups sheets 1 to 8. `npm test`: 931 passed.
+
+- **Brief:** 7.11.8 records the editor's judgment calls: change counts, the impact preview's values, notes under fields, read-only rows in the Participant view, search, the note after Apply and where the editor opens from. Section 4 adds fixed and derived rows (`read`) and editor-only rows (`panel: 'none'`). Section 5 lists the new files.
+- **Registry:** fixed and derived rows join it under `fixed.` and `derived.` paths, never written to state: the year's payroll rates, the Form 4 deadline, the Form 144 thresholds and the Rule 144 lookback (fixed), and expiration and fair value (derived). The vehicle is an editor-only select with ISO to ESPP marked "coming later". Switches worded as questions read Yes or No. The side panel's Rule 144 lookback row now comes from the registry. The new rows' lens tags join `dependency-matrix.json`, each citing its groups sheet.
+- **The draft** (`SettingsEditor/draft.js`): opening copies state; every edit reruns `compute(draft)` 150 ms after typing stops. Apply writes one change map, one Undo step, and equals the same changes made one at a time (`tests/fields/editor.test.jsx`). Cancel and Escape ask first when the draft changed. "Edit as Administrator" switches the view and keeps the draft.
+- **The impact preview** (`SettingsEditor/impact.js`): Tax, Filings, Accounting and What-if cards list only what differs, old → new, with conflicts and warnings cleared or new, then "9 values change · 1 date moves · 1 conflict clears". Input errors hold the preview ("The impact preview waits until every field is valid") and turn Apply into "Fix 1 error to apply". Notes under fields show a conflict where its fix would go ("Falls in the blackout, Mar 15 – Apr 25") and say when the draft clears it.
+- **Groups and rows** (`SettingsEditor/editorModel.js`): the group list with summaries, change and error counts, and "View only" on Accounting for the participant. Each row shows its default or "Default: 2,000" with Reset, its lens tags ("Every band" when it moves all five), and its lock with "Your choice, kept". Company settings sit under "Set by the company · read-only in this view" in the Participant view ("From the plan" for What-if), and the vesting group shows a live summary ("1,000 vest on Jan 15, 2027, then 83 or 84 a month. Fully vested Jan 15, 2030.").
+- **Search and Show only changed:** search matches labels, hints and glossary terms across all groups, read-only rows included, highlights the match, and counts matches in the group list ("Form 144" finds Affiliate, the Form 144 thresholds and the Rule 144 lookback).
+- **The main screen:** each part of the grant strip, the What-if pill and the administrator's accounting pill open the editor at their setting; "Edit scenario" opens it at the grant date. The banner's open buttons ("Try a 10b5-1 plan", "Adopt earlier", "Extend the window") now open the editor at their setting, as 7.11.2 describes, where they went to the side panel before. After Apply a green note says what changed, with Undo and Edit again. Open bands that moved read "Updated", and closed lenses get a dot with "band changed". Focus returns to whatever opened the editor. Below 1,100px the dialog goes full screen.
+
+### Differences from the wireframes
+
+- **Screen 2 makes two changes, not three:** with "Sell all exercised shares" on (CLAUDE.md 7.11.1), the shares sold follow the shares exercised, so moving the exercise to 2,083 and the sale to May 1, 2029 is two changes. Screens 1 and 2 draw a "Shares sold" field; the build shows the switch.
+- **The header chip** always reads "N changes from the defaults". Screen 6 reads "1 change".
+- **Screen 5:** "Under the Social Security wage base" and "Wages over $200,000 this year" are company settings (7.11.4), so they show under "Set by the company", not with the participant's estimates.
+- **Screen 6's accounting card** lists expense by fiscal year (2026 $4,372 → $9,460, per 7.9), where the screen lists "2026 expense, front-loaded", "Q2 2027 expense" and "Expected at grant, 5% a year forfeiting", and the note "Trued up as options vest". The card note reads "Expense unchanged" only when no year's expense moves.
+- **Screen 4's note** lists each setting old → new ("Shares exercised 2,000 → 2,083 · Sale date Apr 10, 2029 → May 1, 2029. Clears the blackout conflict."), where the screen writes it as prose.
+- **Screen 7:** glossary matches have no "Open in Details", since Details has no glossary topics yet. The Rule 144 lookback's hint is screen 7's "Form 144 still applies after leaving", not groups sheet 8's "Affiliate status after leaving".
+- **Groups sheet 4:** the fiscal year end stays in Filings, as 7.11.6 places it. The holder's summary line is the strip's ("Section 16 officer · affiliate · public").
+- **Groups sheet 6:** Company duties come before Trading, the side panel's order. The window days are two rows under More, and on sheet 7 volatility, risk-free rate and dividend yield are three rows, where the sheets draw one row with several inputs.
+- **Groups sheet 8's footer line** ("Adds a termination: 2,334 options forfeited, window closes Dec 30, 2027") isn't built; the What-if impact card shows the same values.
+- **Discarding a changed draft** asks in a small panel inside the dialog. The design doc says only that it asks first.
+
 ## Milestone 6: What-if lens (Dec 10, 2026)
 
 The What-if lens in both views: termination and change in control as event cards, the band with the baseline ghost and the vesting stop, the plan conflicts a what-if breaks with their fixes, the bottom panels, Details topics and the grant strip pill. Built from How It Works sheets 10, 11, 14 and 23, Participant vs Admin screens 4 and 8, and walkthrough pages 11 to 17. `npm test`: 886 passed.

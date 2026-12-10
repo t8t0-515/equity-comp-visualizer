@@ -151,8 +151,10 @@ Each stage reads only what earlier stages produced.
 }
 ```
 
-- Fixed values (the Form 4 deadline, the Form 144 thresholds, the year's rates) have entries with `control: 'fixed'` and a `source`. They show as locked rows and are never written to state.
+- Fixed values (the Form 4 deadline, the Form 144 thresholds, the year's rates, the Rule 144 lookback) have entries with `control: 'fixed'`. They show as locked rows and are never written to state.
 - A derived value shown beside its inputs (expiration, fair value) has `control: 'derived'` and reads from the results.
+- Both kinds have a path under `fixed.` or `derived.`, which is never in state, and a `read(state, results)` that gives the values their words name: fixed ones from the year file, derived ones from the results. Their source line ("Fixed · Rule 144(h)", "Calculated") is in `content.json` with their label.
+- `panel` names the views whose side panel shows a field. `panel: 'none'` marks a row only the Settings editor shows: the vehicle, and fixed and derived rows unless they say otherwise.
 - An exercise window has `control: 'duration'`: its value keeps its unit, `{ days: 90 }` or `{ months: 12 }`, as the plan states it. The field reads the number, and the unit stays.
 - **Event fields.** Events live in an array that starts empty, so their fields aren't registry entries. `eventFields` in `registry.js` holds a template per event type (date, reason, closing date, deal price, treatment), and `eventEntry(template, i)` makes the entry for event *i*, with the path `events.{i}.{name}`. Every editing surface draws event fields from these, and they take the Events row's lens tags (every lens, sheet 11).
 - Validation and limits live in the engine (pipeline stage 2), not in the registry. The registry only names which check applies.
@@ -228,6 +230,7 @@ This differs from the How It's Built doc in five places:
   - `panels/panel.js` (what every bottom panel shares), `panels/filingsCalendar.js` (the dated lines both Filings panels share) and `panels/BottomPanel.jsx`, which draws whichever panel the lens in focus has. The panel folders hold models, not components.
   - `tests/fixtures/dependency-matrix.json`, How It Works sheet 11 as data, which the registry's lens tags are checked against.
   - `state/events.js` (adding and removing what-if events, and a new event's starting values), with `SettingsPanel/eventCards.js` (the event cards' words) and `SettingsPanel/EventCards.jsx` (the cards and the Add event menu).
+  - The Settings editor's pure models beside its components: `SettingsEditor/draft.js` (the draft, its changes and the change counts), `SettingsEditor/impact.js` (the impact preview, the notes under fields and the note after Apply) and `SettingsEditor/editorModel.js` (the groups, their rows, read-only blocks, search and "Show only changed"). `SettingsEditor/SettingsEditor.jsx` is the dialog, and `SettingsEditor/AppliedNote.jsx` the note after Apply. `tests/fields/editor.test.jsx` holds section 4's editor tests.
   - `tools/pdfpage.cjs`, which extracts a wireframe page as an image (section 11). Nothing in `src/` or `tests/` imports it.
 
 ### Using content.json
@@ -613,6 +616,22 @@ Everything else open is listed in `docs/open-questions.md`, each with the milest
    - The participant's fix for an exercise after the window writes the window's close date and every kept option: "Exercise 1,666 by Dec 30" writes Dec 30, 2027 and 1,666. The walkthrough's Dec 1, 2027 is listed in 7.9.
    - The lapse warning's fix: with no exercise planned, it plans one for every kept option on the close date. With an exercise in the window for fewer, it raises the shares to every kept option and keeps the date. With the exercise before the last day it offers none, since version 1 has one exercise.
    - The administrator's words offer no exercise fix. They offer "Add to the notice" (Next), "Extend the window" (opens the setting) and "Try a 12-month window", which sets the voluntary or without-cause window to 12 months. It shows only when that window would reach the exercise date and the original expiration, and not for cause. The 12 months is a suggestion to try, not a rule; it lives in `rules/conflictRules.js`. The participant's Details topic on the window offers the same button.
+8. **The Settings editor** (milestone 7, settled Dec 10, 2026).
+   - **Counting changes.** A change is one registry setting that differs, plus one for each event added, removed or edited (matched by id). An exercise window is one change whatever its unit. The header chip counts the draft against the defaults ("3 changes from the defaults"). Apply, its button and the note after it count the draft against the live state.
+   - **The impact preview** compares a fixed list of values per lens, read from both sides' results:
+     - Timeline: expiration, the first vest and its shares, fully vested.
+     - Tax: income at exercise, withheld, the gain, net, extra at filing, cash needed; employer FICA for the administrator and state tax for the participant.
+     - Filings: each Form 4 (its due date when that moves, else its shares), Form 144, the first sale under a 10b5-1 plan, the income form and the 1099-B.
+     - Accounting: expense by fiscal year, fair value, total cost, a reversal, the excess tax benefit or shortfall and where it goes, the cash at exercise, a deferred tax write-off.
+     - What-if: options kept, forfeited and accelerated, and the window's close.
+   - Only values that differ show, old → new, four to a card, the rest under "+ N more". A value one side lacks reads "None", a lens one side can't model reads "Not modeled", and a fiscal year with no quarters on one side reads $0. The Timeline card shows only when it moves, and the What-if card only when either side has an event.
+   - Conflicts and warnings the draft clears or adds show on their lens's card (the lens whose button counts them, 7.5.4; the 409A warning under Tax) and in the summary line ("9 values change · 1 date moves · 1 conflict clears"). Notices aren't listed.
+   - "Withholding unchanged" tops a Tax card without a withholding row, and "Expense unchanged" an Accounting card where no year's expense moved. When the participant's Tax card changes but withholding doesn't, the summary adds "Withholding stays {amount}: the company sets it" (screen 5). Otherwise it names the lenses that didn't change.
+   - **Notes under fields.** Each conflict or warning in the draft shows under the first setting its fix writes, or else the setting its first item names (sale → sale date, exercise → shares exercised, grant → exercise price). One the draft clears says so in the same place.
+   - **Read-only rows.** In the Participant view, `owner: 'admin'` rows sit in a block headed "Set by the company · read-only in this view" ("From the plan" for What-if), with "Edit as Administrator". A group the participant can only reword reads "View only" (Accounting). The Accounting group also shows the corporate rate, read-only, with "Change in Tax" (groups sheet 7); it stays a Tax setting.
+   - **Search** looks at labels, hints and glossary term names in every group, read-only rows included.
+   - **After Apply** a green note lists each setting old → new and the conflicts cleared, with Undo and Edit again, until the scenario next changes. An open band the change moved reads "Updated", and a closed lens's button gets a dot. A band moved when its impact card would show; the Events row moved when the exercise, the sale or an event changed.
+   - **Where it opens.** Each part of the grant strip opens the editor at its setting, the What-if pill at the events, the administrator's accounting pill at the standard, "Edit scenario" at the grant date, and a banner's open button at its setting (section 4). The strip's red "needs a fix" pills still go to the side panel field, where the bad value is.
 
 ---
 
