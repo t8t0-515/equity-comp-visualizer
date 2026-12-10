@@ -56,7 +56,7 @@ function events(state, results, view) {
   const ex = state.plan.exercise;
   const sale = state.plan.sale;
   const sameDaySale = ex.enabled && sale.enabled && ex.method === 'sameDaySale';
-  const tranches = results.status === 'ok' ? results.schedule.tranches : null;
+  const tranches = results.schedule?.tranches ?? null; // kept when a deal isn't modeled (7.7.7)
   const list = [{ id: 'grant', kind: 'event', date: state.grant.date, name: t('timeline.events.grant') }];
 
   if (tranches && state.vesting.schedule === 'cliffThenPeriodic' && state.vesting.cliffMonths > 0 && tranches.length > 1) {
@@ -123,10 +123,10 @@ export function timelineModel(state, results, view = 'participant', lenses = [])
     view,
     lenses,
   );
-  const tranches = results.status === 'ok' ? results.schedule.tranches : null;
+  const tranches = results.schedule?.tranches ?? null; // kept when a deal isn't modeled (7.7.7)
   const vestEnd = tranches ? tranches.at(-1).date : addCalendarMonths(vestingStart(state), state.vesting.lengthMonths);
   const last = maxDate([vestEnd, ...marks.map((e) => e.date)]);
-  const expiration = results.status === 'ok' ? results.expiration : null;
+  const expiration = results.expiration ?? null;
 
   let end = monthStart(addCalendarMonths(last, TAIL_MONTHS));
   if (expiration && expiration < end) end = addCalendarMonths(monthStart(expiration), 1);

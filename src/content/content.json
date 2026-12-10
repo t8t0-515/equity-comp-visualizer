@@ -2887,6 +2887,14 @@
       "form4AfterLeaving": {
         "label": "Not modeled: Form 4s after leaving",
         "text": "A trade within 6 months after officer status ends can still need a Form 4 when it matches one from before. That matching is left out."
+      },
+      "cicTreatment": {
+        "label": "Not modeled yet: cash-out and cancellation",
+        "text": "Only a deal that assumes the options is modeled. A cash-out or cancellation changes every lens, so no lens shows a number."
+      },
+      "eventAfterTermination": {
+        "label": "Not modeled: events after the last day",
+        "text": "After employment ends, only the exercise window is modeled, so this event changes nothing."
       }
     }
   }

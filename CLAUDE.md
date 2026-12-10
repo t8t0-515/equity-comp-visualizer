@@ -495,6 +495,7 @@ These are the judgment calls. Each one is decided here so the engine, the tests 
    - `unexercisedWillLapse` plans the exercise on the window's last day when none is planned. Version 1 has one exercise, so with one planned, "Add an exercise" shows dimmed with "Next". "Let them lapse" dismisses the warning (7.11.2).
    - In the Administrator view the exercise is the holder's choice: the window conflict and warning offer "Add to the notice", and the conflict also "Extend the window", both dimmed with "Next".
    - A fix that would exercise more options than the baseline schedule has vested on its date offers no button (open question 56).
+7. **A deal that isn't assumed** (settled Dec 10, 2026; open question 20): "Cash-out" and "Cancel" can be picked, but they're Not modeled. The pipeline stops after stage 5 with the reason `cicTreatment` first. The spine and the vesting row still draw from the baseline schedule, and no lens shows a number.
 
 ### 7.8 Display
 

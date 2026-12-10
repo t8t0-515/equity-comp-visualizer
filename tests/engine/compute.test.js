@@ -234,6 +234,26 @@ describe('what-if findings', () => {
   });
 });
 
+describe('a deal that is not modeled (CLAUDE.md 7.7.7)', () => {
+  const deal = (treatment) => [{ id: 'e1', type: 'changeInControl', date: '2027-06-01', treatment, dealPrice: 30 }];
+
+  it.each(['cashOut', 'cancelled'])('shows no numbers for a %s, with the reason first', (treatment) => {
+    const r = run({}, deal(treatment));
+    expect(r.status).toBe('notModeled');
+    expect(r.findings[0]).toMatchObject({ id: 'cicTreatment', level: 'notModeled', items: ['e1'], values: { treatment } });
+    expect(r).not.toHaveProperty('tax');
+    expect(r).not.toHaveProperty('filings');
+    expect(r).not.toHaveProperty('accounting');
+    // The spine and the vesting row still draw.
+    expect(r.schedule.tranches.at(-1).date).toBe('2030-01-15');
+    expect(r.expiration).toBe('2036-01-15');
+  });
+
+  it('models an assumed deal', () => {
+    expect(run({}, deal('assumed')).status).toBe('ok');
+  });
+});
+
 describe('10b5-1', () => {
   it('flags a sale during cooling-off and moves it to the first permitted day', () => {
     const r = run({ 'settings.filings.tenb51.enabled': true, 'settings.filings.tenb51.adoptionDate': '2029-03-01', 'plan.sale.date': '2029-05-15' });

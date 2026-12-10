@@ -9,10 +9,6 @@ These questions came from comparing CLAUDE.md with the docs. Each one is settled
     - Are shares rounded up to whole shares?
     - Where does leftover cash go?
 
-## Before milestone 6 (What-if)
-
-20. **Change in control.** "Cash-out" and "Cancel" appear on the event card, but there are rules only for "Assumed". Build them, or show them as Not modeled?
-
 ## Raised in milestone 1 (vesting)
 
 23. **Typed cliff percent.** When a cliff percent is typed, how do the remaining options vest after the cliff? The engine shows it as Not modeled for now.
@@ -48,6 +44,7 @@ These questions came from comparing CLAUDE.md with the docs. Each one is settled
 
 - **18. Exercise after the window:** a stage-7 conflict with a one-click fix, never an input error. Stage 2 checks the baseline schedule only, and exercising more than the termination keeps is a conflict too (CLAUDE.md 7.7.5). Settled Dec 10, 2026.
 - **19. Fix date:** "Exercise 1,666 by Dec 30" writes the window's last day and the kept count (CLAUDE.md 7.7.6). The walkthrough's Dec 1, 2027 is in 7.9. Settled Dec 10, 2026.
+- **20. Cash-out and Cancel:** can be picked, but are Not modeled, with the reason and no numbers (CLAUDE.md 7.7.7). Settled Dec 10, 2026.
 - **28. Double-trigger terminations:** only a termination without cause accelerates (CLAUDE.md 7.3.4). Settled Dec 10, 2026.
 - **12. Earnings dates:** 10-Q 40 days and 10-K 60 days after period end, fixed in `rules/filingRules.js`; MNPI 8-Ks aren't modeled (CLAUDE.md 7.5.5). Settled Dec 9, 2026, with 31.
 - **13. Proxy date:** 120 days after the fiscal year end, one row per proxy from the grant through the exercise (CLAUDE.md 7.5.6). Settled Dec 9, 2026.

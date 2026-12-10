@@ -125,6 +125,12 @@ export function compute(state) {
     rulesFor: (date) => rulesForDate(date) ?? rulesForYear(Infinity).values,
   });
   for (const n of outcome.notModeled) findings.push(notModeled(n.reason, [n.eventId], n));
+  // Only a deal that assumes the options is modeled. A cash-out or a
+  // cancellation changes every lens, so no lens shows a number: the schedule
+  // stays for the spine and the vesting row, and the reason comes first
+  // (CLAUDE.md 7.7.7).
+  const deal = findings.find((f) => f.id === 'cicTreatment');
+  if (deal) return { status: 'notModeled', reference, expiration, schedule, findings: [deal, ...findings.filter((f) => f !== deal)] };
   const cic = outcome.changeInControl;
   if (cic) {
     tx.conversion = { date: cic.closing };
