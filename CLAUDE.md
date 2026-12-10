@@ -678,7 +678,7 @@ Everything else open is listed in `docs/open-questions.md`, each with the milest
    - An article may explain rules this brief doesn't hold, but every fact cites its primary source: the statute, the regulation, the SEC or IRS form and its instructions, or the standard's paragraph. An article never changes what the engine computes.
    - Where the full rule and the engine's convention differ, "What this tool simplifies" says so in plain words. For example, 7.5.5 takes every 10-Q as filed 40 days after the quarter. Readers can't see this brief, so article text never cites it; a content test checks this.
    - Each source links to its official page, opening in a new tab. The app fetches nothing (section 3).
-   - ASC 718 and IFRS 2 aren't free to read, so they're cited by paragraph with no link, and articles on them rest on the rules doc.
+   - ASC 718 and IFRS 2 aren't free to read, so they're cited by paragraph with no link. The rules doc has no accounting rules, so articles on them say only what 7.6 settles, with its citations.
    - Each article shows the date its sources were last checked. Alex reviews every article before it merges.
 6. **Form exhibits** are HTML recreations of the parts the article explains, not images of the official form.
    - Column titles and box numbers follow the official form's current edition, named with its date in the article's sources.

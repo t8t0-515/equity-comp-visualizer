@@ -1,5 +1,15 @@
 # Changelog
 
+## Milestone 9, part 3: articles, second batch (Dec 10, 2026)
+
+Three more articles, so eight of the ten are written. `npm test`: 997 passed.
+
+- **Blackout**, from Regulation S-K Item 408(b) and Regulation BTR Rules 100 and 101 (eCFR, current to Dec 8, 2026). A quarterly blackout is company policy; the article says so, and sets apart Regulation BTR's pension-plan blackout, which is law.
+- **Fair value** and **ASC 718** say only what CLAUDE.md 7.6 settles, citing its paragraphs without links: the FASB Codification and IFRS aren't free to read, and the rules doc has no accounting rules. 7.12.5 now says so.
+- **In this scenario:** the Mar 15 – Apr 25 blackout and Apr 26 reopening; $4.55 an option over 6.08 years, $18,200 in all; the $9,100 booked at exercise and the $4,389 excess, to income tax expense under US GAAP and equity under IFRS. A shortfall reads as one.
+- **Tests:** every article renders in both views with no markup or empty placeholder, and lists every source.
+- **Still waiting:** Form 4 and Form 144 need the SEC's forms and instructions.
+
 ## Milestone 9, part 2: articles, first batch (Dec 10, 2026)
 
 "Read the full article" on a glossary entry opens a longer article in a dialog (CLAUDE.md 7.12.4 and 7.12.5). Five of the ten articles are written, from the IRS and eCFR texts. `npm test`: 993 passed.
