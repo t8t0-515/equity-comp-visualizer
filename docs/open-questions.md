@@ -35,6 +35,11 @@ These questions came from comparing CLAUDE.md with the docs. Each one is settled
 54. **A typed expected term.** The Expected term select shows "Typed" dimmed with "Next", like the lattice model, because section 6 gives no limits for `expectedTerm.years`. If it's built: what range (the contractual term caps it), and is it rounded to 2 decimals like the simplified term (7.6.1)?
 55. **Plain language for administrators.** "Explain in plain language" changes only the Participant view's words (CLAUDE.md 7.8.13), and only the participant's side panel shows the switch. Settings editor groups sheet 7 lists it in the Accounting group without saying whose view it changes. Should it also simplify the Administrator view, or stay a participant setting?
 
+## Raised in milestone 9 (wiki)
+
+56. **Affiliate status after leaving: 3 months or 90 days.** Rule 144(b)(2) covers a seller who was an affiliate "at any time during the 90 days immediately before the sale". CLAUDE.md 7.2.10 counts 3 months with `addMonths`: Oct 1, 2027 → Jan 1, 2028, where 90 days gives Dec 30, 2027. The Rule 144 article says so under "What this tool simplifies". Keep 3 months, or count 90 days? The termination answer-key row ("affiliate until Jan 1, 2028") would change.
+57. **Source for a non-employee's spread on Form 1099-NEC** (CLAUDE.md 7.4.1). The 1099-NEC instructions name directors' fees and other remuneration; no IRS text in hand names an option spread. The Spread and W-2 articles state it as the tool's own treatment. Is there a source to cite?
+
 ## Settled
 
 - **18. Exercise after the window:** a stage-7 conflict, as is exercising more than the events leave; stage 2 checks only the baseline schedule (CLAUDE.md 7.11.7). Settled Dec 10, 2026.

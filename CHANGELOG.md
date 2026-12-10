@@ -1,5 +1,21 @@
 # Changelog
 
+## Milestone 9, part 2: articles, first batch (Dec 10, 2026)
+
+"Read the full article" on a glossary entry opens a longer article in a dialog (CLAUDE.md 7.12.4 and 7.12.5). Five of the ten articles are written, from the IRS and eCFR texts. `npm test`: 993 passed.
+
+- **Articles:** Spread, Form W-2 and code V, Section 16, Rule 144, and 10b5-1 plans. Each has five parts: what it is, when it applies, in this scenario, what this tool simplifies, and sources, with the date they were checked.
+- **Sources read for this batch** (Dec 10, 2026; eCFR current to Dec 8, 2026):
+  - Treas. Reg. §1.83-7, Rules 16a-1, 16a-2, 16a-3, 16b-3, 16b-6, 10b5-1 and 144.
+  - The 2026 W-2 and W-3 instructions, Publications 15-B (2026) and 525 (2025), and the 1099-MISC and 1099-NEC instructions.
+- **In this scenario:** filled from the results, in the view's voice, with the section 8 figures: the $30,000 spread and $50,000 basis, the W-2 boxes and withholding, the three Form 4s, the $64,000 sale's Form 144, and the 10b5-1 cooling-off through May 30, 2029. With an input error it shows no numbers. Tests check that both views give the same numbers.
+- **The dialog:** links to a term with its own article open it in the dialog, with "Back to"; other terms close it and open their entry in Details. Escape closes it, and focus returns to the button that opened it. Sources open in a new tab, and say so to a screen reader. At 1,100px it goes full screen.
+- **Content checks:** each article belongs to a glossary term, has every part, cites sources that link only to sec.gov, irs.gov or ecfr.gov over https, names its checked date, and never cites the brief.
+- **Brief:** 7.12.4 adds how links and focus work in the dialog; 7.12.5 says article text never cites the brief. Section 11 notes the SEC's contact requirement and eCFR's quirks.
+- **Open questions 56 and 57:** Rule 144 says 90 days where 7.2.10 counts 3 months, and no IRS text in hand names a non-employee's option spread on Form 1099-NEC.
+- **Checked in a browser** at 1,280 and 1,100px, by keyboard: the article opens from the entry, links move between articles and back, a term with no article opens in Details, and Escape returns focus. Nothing scrolls sideways; there are no console errors or warnings.
+- **Not yet written:** Form 4 and Form 144 need the SEC's forms and instructions; Blackout, Fair value and ASC 718 come next.
+
 ## Milestone 9, part 1: glossary links (Dec 10, 2026)
 
 Terms in Details text open their glossary entries, as How It Works sheet 15 planned ("each underlined term opens its entry"). Built to CLAUDE.md 7.12.2 and 7.12.3, settled in this change's decision round. `npm test`: 969 passed.

@@ -234,6 +234,7 @@ This differs from the How It's Built doc in five places:
   - The Settings editor's pure models beside its components: `SettingsEditor/draft.js` (the draft, its changes and the change counts), `SettingsEditor/impact.js` (the impact preview, the notes under fields and the note after Apply) and `SettingsEditor/editorModel.js` (the groups, their rows, read-only blocks, search and "Show only changed"). `SettingsEditor/SettingsEditor.jsx` is the dialog, and `SettingsEditor/AppliedNote.jsx` the note after Apply. `tests/fields/editor.test.jsx` holds section 4's editor tests.
   - `Timeline/measure.js` (text widths for the timeline's layout, measured with a canvas), with the pure placement in `lib/layout.js`.
   - `tools/pdfpage.cjs`, which extracts a wireframe page as an image (section 11). Nothing in `src/` or `tests/` imports it.
+  - The wiki's articles (7.12.4): `Wiki/article.js` (each article's parts and its "In this scenario" paragraphs from the results) and `Wiki/ArticleDialog.jsx`, tested in `tests/components/wikiArticles.test.jsx`.
   - The wiki's glossary links (7.12): `lib/links.js` (reading `[[Term]]` markup) and `DetailsPanel/LinkedText.jsx` (drawing it as links). `tests/components/glossaryDetails.test.jsx` tests the entries, and `tests/components/readable.js` lets wording tests read Details text without its markup.
 
 ### Using content.json
@@ -668,12 +669,14 @@ Everything else open is listed in `docs/open-questions.md`, each with the milest
    - Each article has five parts: what it is, when it applies, in this scenario, what this tool simplifies, and sources.
    - The text is neutral reference that names roles ("the insider files…"), like the glossary. "In this scenario" uses the view's voice (`meta.style`).
    - Every number in "In this scenario" comes from the results, never typed. With an input error, a model error or Not modeled for that item, it shows no number (section 4).
+   - "Read the full article" in a glossary entry opens it. Its title takes focus, and closing returns focus to the button.
+   - A link inside an article opens that term's article in the dialog when it has one, with "Back to" the article before. A term with no article closes the dialog and opens its entry in Details.
    - The first batch is ten articles: Form 4, Form 144, W-2 (on the term "W-2 Box 12 code V"), Section 16, Rule 144, 10b5-1 plan, Blackout, Spread, Fair value and ASC 718. Later batches add more.
    - A term with no article shows no "Read the full article".
    - The words live in a new `wiki` section of `content.json`.
 5. **Sources and accuracy.**
    - An article may explain rules this brief doesn't hold, but every fact cites its primary source: the statute, the regulation, the SEC or IRS form and its instructions, or the standard's paragraph. An article never changes what the engine computes.
-   - Where the full rule and the engine's convention differ, "What this tool simplifies" says so and names the section 7 item. For example, 7.5.5 takes every 10-Q as filed 40 days after the quarter.
+   - Where the full rule and the engine's convention differ, "What this tool simplifies" says so in plain words. For example, 7.5.5 takes every 10-Q as filed 40 days after the quarter. Readers can't see this brief, so article text never cites it; a content test checks this.
    - Each source links to its official page, opening in a new tab. The app fetches nothing (section 3).
    - ASC 718 and IFRS 2 aren't free to read, so they're cited by paragraph with no link, and articles on them rest on the rules doc.
    - Each article shows the date its sources were last checked. Alex reviews every article before it merges.
@@ -846,7 +849,8 @@ Practical know-how for any session, on Alex's laptop or in the cloud. These are 
 ### Sourcing wiki articles
 
 - Articles are drafted from primary sources, not memory (7.12.5). A cloud session's environment must allow www.sec.gov, www.irs.gov and www.ecfr.gov, which are blocked by default.
-- The SEC asks automated clients for a descriptive User-Agent. Use a generic client name, and ask Alex before sending any contact details.
+- The SEC refuses automated clients unless the User-Agent names a contact (a name and an email). A cloud session's privacy guard won't let Claude send Alex's email even with approval, so Alex downloads the SEC files and puts them where the session can read them. IRS and eCFR need no contact.
+- eCFR's API needs `Accept-Encoding` (curl `--compressed`). Its reader pages (`www.ecfr.gov/current/title-17/section-230.144`) send automated clients to a block page, but open in a browser; articles link to them.
 
 ### Git
 
