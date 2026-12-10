@@ -123,12 +123,22 @@ export function expenseByQuarter({ curve, quarters, corporateRate, jumps = [] })
   });
 }
 
+// The rule behind a termination's reversal, by forfeiture policy. An estimate
+// trues unvested tranches up to zero, so the amount is the same (7.6.12); the
+// rule is the true-up's: a cumulative catch-up under US GAAP (7.6.13), the
+// estimate IFRS 2 requires.
+export const REVERSAL_CITES = {
+  asOccur: 'ASC 718-10 (forfeitures as they occur)',
+  estimate: { usgaap: 'ASC 718-10-35-3 (estimated forfeitures, trued up to actual)', ifrs2: 'IFRS 2.20 (estimated forfeitures, trued up to actual)' },
+};
+
 /**
  * Forfeitures as they occur (7.6.7): on termination, reverse cumulative cost
  * recognized − (vested options × fair value). Deferred tax moves to the
- * rounded deferred tax on the remaining cost.
+ * rounded deferred tax on the remaining cost. Under an estimate the reversal
+ * is the same amount (7.6.12), with the true-up's rule as its cite.
  */
-export function forfeitureReversal({ curve, terminationDate, keptOptions, perOption, corporateRate }) {
+export function forfeitureReversal({ curve, terminationDate, keptOptions, perOption, corporateRate, cite = REVERSAL_CITES.asOccur }) {
   const booked = dollars(curve(terminationDate));
   const vestedValue = dollars(keptOptions * perOption);
   const reversal = booked - vestedValue;
@@ -142,7 +152,7 @@ export function forfeitureReversal({ curve, terminationDate, keptOptions, perOpt
     dtaBefore,
     dtaAfter,
     deferredTaxReversal: dtaBefore - dtaAfter,
-    cite: 'ASC 718-10 (forfeitures as they occur)',
+    cite,
   };
 }
 
