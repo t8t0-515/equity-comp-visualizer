@@ -189,6 +189,8 @@ equity-comp-visualizer/
 ├── index.html
 ├── package.json · vite.config.js · README.md
 ├── .github/workflows/deploy.yml
+├── .claude/launch.json        the dev server for the preview (section 11)
+├── tools/                     pdfpage.cjs, a dev tool (section 11)
 ├── src/
 │   ├── main.jsx · App.jsx
 │   ├── state/       defaults.js · useAppState.js · urlSync.js · migrations.js · changes.js · ui.js
@@ -223,6 +225,7 @@ This differs from the How It's Built doc in five places:
   - A pure helper beside a component that needs one, so its words and layout are tested without a browser: `GrantStrip/phrases.js`, `SettingsPanel/fieldText.js`, `Timeline/model.js`, `Timeline/taxBand.js` and `Timeline/filingsBand.js` (one band model per lens), `DetailsPanel/details.js`, `ConflictBanner/banner.js` (the banner's words, buttons and the lens conflict counts), and the panel models `panels/participant/tax.js`, `panels/admin/tax.js`, `panels/participant/filings.js` and `panels/admin/filings.js`.
   - `panels/panel.js` (what every bottom panel shares), `panels/filingsCalendar.js` (the dated lines both Filings panels share) and `panels/BottomPanel.jsx`, which draws whichever panel the lens in focus has. The panel folders hold models, not components.
   - `tests/fixtures/dependency-matrix.json`, How It Works sheet 11 as data, which the registry's lens tags are checked against.
+  - `tools/pdfpage.cjs`, which extracts a wireframe page as an image (section 11). Nothing in `src/` or `tests/` imports it.
 
 ### Using content.json
 
@@ -714,3 +717,33 @@ Each milestone ends with every test passing and a short note in `CHANGELOG.md`.
 - There are no console errors or warnings.
 - New UI is reachable by keyboard.
 - New UI was compared against its wireframe sheet, and differences are noted in the change.
+
+---
+
+## 11. Working notes
+
+Practical know-how for any session, on Alex's laptop or in the cloud. These are how-tos, not rules: section 7 still decides every judgment call.
+
+### Reading the wireframe PDFs
+
+- Every page in `docs/*.pdf` is one full-page JPEG (about 4,320px wide) with an invisible text layer. Text extraction gets the words but loses everything drawn: dots, marks, colors and dashed outlines.
+- **To see a page:** `node tools/pdfpage.cjs <pdf> <pageNo> <outPrefix>` writes `<outPrefix>.jpg`. Write it to a scratch folder, not the repo, and open it as an image. Text and marks stay legible when downsized (How It Works sheet 11's dependency-matrix marks read fine).
+- **To find a sheet's text:** `pdftotext -layout`, where installed, then search for the sheet's footer, such as "HOW IT WORKS · 22 OF 24". On Alex's laptop it's xpdf 4.06 in Git Bash's `/ucrt64/bin`, its output is Windows-1252 (the "·" reads as `Â·`), and there's no `pdftoppm`, `mutool` or PyMuPDF, which is why `pdfpage.cjs` exists.
+
+### Running the dev server for a preview
+
+- `.claude/launch.json` has one configuration, `dev`: `npm run dev` on port 5173 with `--strictPort`.
+- On Alex's laptop, Alex often has their own Vite server running on 5173, and Vite then refuses a second one ("Found another Vite dev process… Pass --bypass-lock"). Don't stop it: it's Alex's. Add a temporary configuration (`npm run dev -- --port 5175 --strictPort --bypass-lock`), preview with it, then stop it and remove the entry.
+- Check layouts at 1,100px wide or more (section 3), and reset the viewport afterward.
+
+### Editing content.json
+
+- `src/content/content.json` is written exactly as `JSON.stringify(content, null, 2) + '\n'`. A small Node script can parse it, add keys and write it back without reformatting anything else.
+- Every new `{placeholder}` name goes in `_placeholders.<format>.names` (money, money2, shares, date, percent, number, text…), or `tf()` throws.
+- `tf()` formats every value it's given and throws on null, so pass only the names the template uses. `tfUsing()` in `lib/text.js` picks them from a larger set of values.
+
+### Git
+
+- Write source files with LF line endings. On Alex's laptop `core.autocrlf` is on, so git's CRLF warnings on commit are harmless.
+- Every push runs the tests in GitHub Actions. Only a passing push to `main` publishes the site to GitHub Pages: https://t8t0-515.github.io/equity-comp-visualizer/
+- Work on a branch and open a pull request into `main`. A PR stacked on another branch merges into that branch, not `main`, so point it at `main` and check the base before merging. `gh pr edit --base` can fail on this repo with an error about classic Projects; change the base on GitHub instead, or with `gh api -X PATCH repos/t8t0-515/equity-comp-visualizer/pulls/<n> -f base=main`.
