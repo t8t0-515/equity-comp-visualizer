@@ -1,5 +1,30 @@
 # Changelog
 
+## Milestone 8: Design pass (Dec 10, 2026)
+
+Labels that never collide, the 1,100px layout, design tokens, and keyboard and screen-reader checks. Settles open questions 40 and 43. `npm test`: 945 passed.
+
+- **Brief:** 7.8.15 records the layout and accessibility conventions. Section 5 adds `Timeline/measure.js`.
+- **Labels never collide:** spine labels, what-if labels, band chips and the exercise prompt are sized from their text, measured with a canvas in the page's font (`Timeline/measure.js`), with a length estimate in tests. Spine labels stack into as many lines as they need, where they used to stop at two and overlap ("Fully vested" ran into "Expires" at 1,100px). The placement is pure, in `lib/layout.js`.
+- **Spans and windows:** a what-if window's words sit after its bar, or before it when they'd run off the end ("90-day exercise window · closes Oct 30, 2028" was cut off). Every span is packed with its words, and trading windows stop at the ends of the axis.
+- **1,100px:** the tooltip of a right-hand lens button opens leftward; hidden, it had made the page 1,152px wide and scroll sideways.
+- **Tokens:** every color, shadow and the dialog's backdrop in `app.css` is a token. New tokens: the What-if card border, the search highlight, three shadows and the backdrop. `tests/components/tokens.test.js` checks the brief's palette and WCAG AA contrast for every lens, banner and text pair.
+- **Screen readers:** the editor's text fields and selects are named by their labels (they weren't), side panel headings no longer skip a level, a lens button's name starts with its visible words ("Filings 1 conflict · in focus"), and the What-if comparison table's corner header is named.
+- **Keyboard:** a selected chip, bar or window, or a pressed segment, keeps the focus ring when focused (its own ring used to replace it).
+- **Grant strip:** the holder phrase outlines only the segment that changed, as sheets 19B and 19E show: "Employee, not an insider" beside a plain "public", and "Non-employee director" beside a plain "Section 16 · affiliate · public" (open question 40).
+- **Checked in a browser** (headless Chromium, scripts not in the repo):
+  - Every answer-key scenario, in both views, with three sets of open lenses, at 1,100, 1,160, 1,280 and 1,440px. At 1,100px every open lens was also put in focus. Nothing overlaps, leaves its track, is clipped or scrolls sideways, and the header doesn't wrap.
+  - The Settings editor, every group, in both views at 1,100 and 1,440px.
+  - axe-core 4.14 on all 186 scenario pages, a selected chip and the editor (with and without a search): no violations.
+  - Rendered text contrast: every failure was an inactive control.
+  - Tab reaches every control except those skipped on purpose (`tabindex="-1"`: the inactive panel tab and read-only values), and each shows the focus ring.
+
+### Differences from the wireframes
+
+- **Spine labels can take three lines or more** where dates crowd. The sheets draw one or two.
+- **A what-if window near the end of the axis** puts its words before the bar. The walkthrough (page 11) shows them after it, which there would run off the end.
+- **Inactive controls** (a blocked lens button, "Next" options, a dimmed group during search) keep the light gray the sheets draw, below AA contrast. WCAG exempts inactive controls.
+
 ## Milestone 7: Settings editor (Dec 10, 2026)
 
 The Settings editor: one dialog with every setting in eight groups, opened from any part of the grant strip. It edits a draft, previews the impact by lens, and applies every change as one Undo step. Built from the Settings editor design doc, Settings editor screens 1 to 7 and groups sheets 1 to 8. `npm test`: 931 passed.

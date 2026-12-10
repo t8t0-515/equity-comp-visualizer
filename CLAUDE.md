@@ -231,6 +231,7 @@ This differs from the How It's Built doc in five places:
   - `tests/fixtures/dependency-matrix.json`, How It Works sheet 11 as data, which the registry's lens tags are checked against.
   - `state/events.js` (adding and removing what-if events, and a new event's starting values), with `SettingsPanel/eventCards.js` (the event cards' words) and `SettingsPanel/EventCards.jsx` (the cards and the Add event menu).
   - The Settings editor's pure models beside its components: `SettingsEditor/draft.js` (the draft, its changes and the change counts), `SettingsEditor/impact.js` (the impact preview, the notes under fields and the note after Apply) and `SettingsEditor/editorModel.js` (the groups, their rows, read-only blocks, search and "Show only changed"). `SettingsEditor/SettingsEditor.jsx` is the dialog, and `SettingsEditor/AppliedNote.jsx` the note after Apply. `tests/fields/editor.test.jsx` holds section 4's editor tests.
+  - `Timeline/measure.js` (text widths for the timeline's layout, measured with a canvas), with the pure placement in `lib/layout.js`.
   - `tools/pdfpage.cjs`, which extracts a wireframe page as an image (section 11). Nothing in `src/` or `tests/` imports it.
 
 ### Using content.json
@@ -554,6 +555,16 @@ These are the judgment calls. Each one is decided here so the engine, the tests 
    - The administrator's tasks are dated and sorted by date. The window notice and the 280G check carry a month, not a day. The Rule 144 lookback reads "To {date}". An exercise inside the window adds its withholding and its excess tax benefit (or shortfall). "Cancel anything still unexercised" shows on the close date only while the plan leaves kept options unexercised.
    - Events the tool doesn't model show in both panels as notes, with no numbers (section 4).
    - Details topics that no chip opens (the ISO comparison, what happens to unvested options, affiliate status after leaving) are listed under the topic they belong to as "More on this". A termination for cause, which has no window, opens "No exercise window" (7.7.2) instead of the window topic.
+15. **Layout and accessibility** (milestone 8, settled Dec 10, 2026; open questions 40 and 43):
+   - **Labels never collide.** Timeline labels, chips and span words are sized from their text, measured in the browser with a canvas in the page's font (`Timeline/measure.js`). Tests, which have no canvas, use `estimateWidth` in `lib/layout.js`, which leans wide.
+   - Spine labels are centered on their dates, kept inside the track, and lifted a line for each label they'd run into, with no limit on lines. Chips stack the same way in their band.
+   - A span is packed together with its words. The holding period's words sit under it. A what-if window's words sit after the bar, or before it when they'd run off the end. Trading windows are cut at the ends of the axis.
+   - `tests/components/timelineLayout.test.js` lays out every answer-key scenario in both views at three widths and checks that nothing overlaps or leaves its track.
+   - **The holder phrase** in the grant strip is segments: who holds the grant and whether they're an insider, a director's "Section 16 · affiliate", and the company. Each is outlined only when its own settings differ from the default (sheets 19B and 19E). Plain neighbors keep the "·" between them.
+   - **Colors live in `tokens.css` only.** Lens text, banner text and the text neutrals (ink 900, 700 and 600) meet WCAG AA on white, on the lightest gray and on their fills; lens lines meet 3:1. Ink 400 is only for inactive controls (dimmed, disabled, "Next"), which WCAG 1.4.3 exempts.
+   - **Focus is always visible.** One `:focus-visible` ring for every control, and the end of `app.css` keeps it on controls that draw their own selected or pressed ring.
+   - **Names include the visible words.** A control whose name adds words puts its visible text first ("Filings 1 conflict · in focus", WCAG 2.5.3).
+   - **Tooltips stay on the page.** On the right-hand lens buttons they open leftward, so nothing makes the page scroll sideways at 1,100px.
 
 ### 7.9 Known differences from the wireframes
 
