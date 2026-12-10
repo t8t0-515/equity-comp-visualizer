@@ -216,6 +216,7 @@ function ratesSource(topicId, results, tf) {
  * and heading may be empty.
  */
 export function detailsFor(selection, state, results, view, lenses) {
+  if (parseSelection(selection)?.lens === GLOSSARY) return glossaryDetails(parseSelection(selection).id, state, results, view, lenses);
   if (parseSelection(selection)?.lens === SPINE) return spineDetails(parseSelection(selection).id, state, results, view, lenses);
   const found = findItem(selection, state, results, view, lenses);
   if (!found) return null;
@@ -255,6 +256,54 @@ export function detailsFor(selection, state, results, view, lenses) {
     related: (topic.related ?? [])
       .filter((id) => RELATED_IF[id]?.(results) ?? true)
       .map((id) => ({ selection: `${lens}:${TOPIC}${id}`, lens, label: t(`details.topics.${id}.title`) })),
+  };
+}
+
+// A glossary entry is selected as 'glossary:{term}@{origin}', where origin
+// is the selection Details showed before it (CLAUDE.md 7.12.3). A link inside
+// an entry keeps the first origin, so "Back to" always returns to the topic
+// the reader started from. Like any selection, it isn't an Undo step, isn't
+// saved in the link, and doesn't move focus.
+const GLOSSARY = 'glossary';
+
+function parseGlossary(id) {
+  const at = id.indexOf('@');
+  return at < 0 ? { term: id, from: null } : { term: id.slice(0, at), from: id.slice(at + 1) || null };
+}
+
+/** The selection that opens a glossary term's entry from the selection shown now. */
+export function glossarySelection(term, from = null) {
+  const sel = parseSelection(from);
+  const origin = sel?.lens === GLOSSARY ? parseGlossary(sel.id).from : from;
+  return `${GLOSSARY}:${term}@${origin ?? ''}`;
+}
+
+/**
+ * Details for a glossary entry: the term, its lens, its short definition,
+ * and a link back to the topic it was opened from while that topic is still
+ * there. Returns detailsFor's shape plus back: { selection, label } or null.
+ */
+function glossaryDetails(id, state, results, view, lenses) {
+  const { term, from } = parseGlossary(id);
+  const entry = lookup('glossary.terms')[term];
+  if (!entry) return null;
+  const { t } = forView(view);
+  const origin = from ? detailsFor(from, state, results, view, lenses) : null;
+  return {
+    lens: entry.lens,
+    eyebrow: t('details.glossary.eyebrow', { lens: t(`editor.lensNames.${entry.lens}`) }),
+    heading: term,
+    body: [entry.text],
+    math: null,
+    mathTitle: null,
+    rule: null,
+    source: null,
+    commonMistake: null,
+    facts: [],
+    notModeled: null,
+    actions: [],
+    related: [],
+    back: origin?.heading ? { selection: from, label: t('details.glossary.back', { label: origin.heading }) } : null,
   };
 }
 

@@ -1402,7 +1402,8 @@
       "sub": "Matches labels, hints and glossary terms.",
       "clear": "Clear search",
       "glossary": "Glossary",
-      "openGroup": "Open {label}"
+      "openGroup": "Open {label}",
+      "openInDetails": "Open in Details"
     },
     "onlyChanged": {
       "label": "Show only changed",
@@ -2490,7 +2491,7 @@
         "lens": "tax",
         "title": "The withholding gap",
         "body": [
-          "The {spread} spread is wages. Your employer withholds a flat {supplementalRate} federal ({federalWithheld}) plus Social Security and Medicare ({ficaEmployee}). At a {bracket} bracket you'd owe {federalAtBracket} federal, so plan for about {extraAtFiling} more when you file."
+          "The {spread} [[Spread|spread]] is [[Supplemental wages|wages]]. Your employer withholds a flat {supplementalRate} federal ({federalWithheld}) plus [[FICA|Social Security and Medicare]] ({ficaEmployee}). At a {bracket} bracket you'd owe {federalAtBracket} federal, so plan for about {extraAtFiling} more when you file."
         ],
         "math": [
           "Spread: {shares} × ({fmvExercise} − {strike}) = {spread}",
@@ -2501,7 +2502,7 @@
           "At {bracket}: {federalAtBracket} − {federalWithheld} = {extraAtFiling} more at filing"
         ],
         "rule": "Optional flat rate for supplemental wages, Treas. Reg. §31.3402(g)-1",
-        "commonMistake": "the 1099-B may show {reportedBasis} as your basis. Report {costBasis} on Form 8949, or the {spread} already on your W-2 gets taxed twice.",
+        "commonMistake": "the 1099-B may show {reportedBasis} as your basis. Report {costBasis} on Form 8949, or the {spread} already on your [[W-2 Box 12 code V|W-2]] gets taxed twice.",
         "mathExtra": {
           "additionalMedicare": "Additional Medicare at {addlMedicareRate} = {addlMedicareTax}"
         }
@@ -2511,10 +2512,10 @@
         "lens": "tax",
         "title": "Withholding on the spread",
         "body": [
-          "The spread is supplemental wages. Withhold federal income tax at the {supplementalRate} flat rate plus the employee's Social Security and Medicare, collect it in cash at exercise, and deposit it with payroll taxes."
+          "The [[Spread|spread]] is [[Supplemental wages|supplemental wages]]. Withhold federal income tax at the {supplementalRate} flat rate plus the employee's [[FICA|Social Security and Medicare]], collect it in cash at exercise, and deposit it with payroll taxes."
         ],
         "facts": {
-          "162m": "Covered employee, so pay above $1M a year isn't deductible"
+          "162m": "[[162(m)|Covered employee]], so pay above $1M a year isn't deductible"
         },
         "rule": "IRC §3402 and Treas. Reg. §31.3402(g)-1; FICA under IRC §§3101 and 3111"
       },
@@ -2523,7 +2524,7 @@
         "lens": "tax",
         "title": "When the over-$1M rule forces {mandatoryRate}",
         "body": [
-          "Once an employee's supplemental wages for the year pass $1 million, withholding on the excess must be at {mandatoryRate}. The flat-rate option no longer applies to that part."
+          "Once an employee's [[Supplemental wages|supplemental wages]] for the year pass $1 million, withholding on the excess must be at {mandatoryRate}. The flat-rate option no longer applies to that part."
         ],
         "rule": "Treas. Reg. §31.3402(g)-1(a)(2)"
       },
@@ -2532,7 +2533,7 @@
         "lens": "tax",
         "title": "The company's deduction",
         "body": [
-          "The company deducts the same {deduction} the employee reports as income, in the year that includes the exercise. It's the tax side of the spread; book expense follows its own schedule."
+          "The company deducts the same {deduction} the employee reports as income, in the year that includes the exercise. It's the tax side of the [[Spread|spread]]; book expense follows its own schedule."
         ],
         "rule": "IRC §83(h)"
       },
@@ -2541,7 +2542,7 @@
         "lens": "tax",
         "title": "162(m): the $1M cap for covered employees",
         "body": [
-          "A public company can't deduct more than $1 million a year of pay to a covered employee. The option spread counts toward that cap with salary and bonus."
+          "A public company can't deduct more than $1 million a year of pay to a [[162(m)|covered employee]]. The option [[Spread|spread]] counts toward that cap with salary and bonus."
         ],
         "rule": "IRC §162(m)"
       },
@@ -2550,7 +2551,7 @@
         "lens": "tax",
         "title": "Your cost basis",
         "body": [
-          "Your basis is what you paid plus the income already taxed at exercise: {exerciseCost} + {spread} = {costBasis}. The broker's 1099-B often shows only {reportedBasis}, so adjust it on Form 8949."
+          "Your [[Cost basis|basis]] is what you paid plus the income already taxed at exercise: {exerciseCost} + {spread} = {costBasis}. The broker's 1099-B often shows only {reportedBasis}, so adjust it on Form 8949."
         ],
         "rule": "IRC §1012; Form 8949 instructions on adjusting basis",
         "commonMistake": "reporting the 1099-B basis as is taxes the {spread} twice."
@@ -2569,7 +2570,7 @@
         "lens": "tax",
         "title": "Why nothing is taxed at grant or vest",
         "body": [
-          "An NSO without a readily ascertainable fair market value isn't taxed when it's granted. Vesting alone isn't a tax event either. Tax waits for the exercise, when the spread becomes wages."
+          "An [[NSO]] without a readily ascertainable [[FMV|fair market value]] isn't taxed when it's granted. [[Vesting]] alone isn't a tax event either. Tax waits for the exercise, when the [[Spread|spread]] becomes wages."
         ],
         "rule": "IRC §83(e)(3) and Treas. Reg. §1.83-7"
       },
@@ -2578,7 +2579,7 @@
         "lens": "tax",
         "title": "The income lands in {year}",
         "body": [
-          "Exercising on {exerciseDate} puts {spread} of wages on your {year} W-2, even after you've left. Your former employer still withholds and reports it."
+          "Exercising on {exerciseDate} puts {spread} of wages on your {year} [[W-2 Box 12 code V|W-2]], even after you've left. Your former employer still withholds and reports it."
         ],
         "rule": "IRC §83(a): income in the year of exercise"
       },
@@ -2590,14 +2591,14 @@
           "Tax was owed on {fmvExercise} shares that later sold for {salePrice}. The {spread} at exercise stays wages. The {gain} loss is a capital loss: it offsets gains first, then only $3,000 a year of ordinary income, with the rest carried forward."
         ],
         "rule": "IRC §§1211(b) and 1212(b)",
-        "commonMistake": "with a {reportedBasis} basis, the 1099-B can make this look like a {phantomGain} gain. Adjust the basis to {costBasis} on Form 8949 and it becomes the {gain} loss it really is."
+        "commonMistake": "with a {reportedBasis} basis, the 1099-B can make this look like a {phantomGain} gain. Adjust the [[Cost basis|basis]] to {costBasis} on Form 8949 and it becomes the {gain} loss it really is."
       },
       "stateFlat": {
         "view": "participant",
         "lens": "tax",
         "title": "State tax: a flat estimate",
         "body": [
-          "You added a {stateRate} rate, so {stateTax} is shown on the {spread} spread."
+          "You added a {stateRate} rate, so {stateTax} is shown on the {spread} [[Spread|spread]]."
         ],
         "notModeled": "real state rules, such as brackets, residency, and splitting income for people who move during vesting.",
         "actions": [
@@ -2609,7 +2610,7 @@
         "lens": "filings",
         "title": "Quarterly blackout",
         "body": [
-          "Insiders can't trade while earnings are pending. Many policies still allow a cash exercise in a blackout, but not a sale. A 10b5-1 plan adopted ahead of time can sell inside it, after a cooling-off of at least 90 days for officers."
+          "Insiders can't trade while earnings are pending. Many policies still allow a cash exercise in a [[Blackout|blackout]], but not a sale. A [[10b5-1 plan]] adopted ahead of time can sell inside it, after a [[Cooling-off period|cooling-off]] of at least 90 days for officers."
         ],
         "rule": "The company's trading window policy · window days set in Filings",
         "actions": [
@@ -2621,7 +2622,7 @@
         "lens": "filings",
         "title": "Why this sale is blocked",
         "body": [
-          "Insiders can't trade while earnings are pending. Your sale lands in the {blackoutStart} – {blackoutEnd} blackout. Many policies still allow a cash exercise in a blackout, but not a sale."
+          "Insiders can't trade while earnings are pending. Your sale lands in the {blackoutStart} – {blackoutEnd} [[Blackout|blackout]]. Many policies still allow a cash exercise in a blackout, but not a sale."
         ],
         "rule": "The company's trading window policy · window days set in Filings"
       },
@@ -2630,7 +2631,7 @@
         "lens": "filings",
         "title": "10b5-1 plans and the cooling-off period",
         "body": [
-          "A plan adopted while you're not aware of inside information can sell on its own schedule, even in a blackout. Officers and directors wait the later of 90 days or 2 business days after the 10-Q or 10-K for the quarter the plan was adopted, up to 120 days."
+          "A plan adopted while you're not aware of [[MNPI|inside information]] can sell on its own schedule, even in a [[Blackout|blackout]]. Officers and directors wait the later of 90 days or 2 business days after the 10-Q or 10-K for the quarter the plan was adopted, up to 120 days."
         ],
         "rule": "Exchange Act Rule 10b5-1(c)(1)(ii)(B)"
       },
@@ -2639,7 +2640,7 @@
         "lens": "filings",
         "title": "Who's responsible for a Form 4",
         "body": [
-          "Companies usually prepare and file Form 4s for their insiders. The duty stays yours: a late form is your late form, and the proxy names late filers."
+          "Companies usually prepare and file [[Form 4|Form 4s]] for their insiders. The duty stays yours: a late form is your late form, and the [[Proxy statement|proxy]] names late filers."
         ],
         "rule": "Exchange Act §16(a) and Rule 16a-3; Regulation S-K Item 405"
       },
@@ -2648,7 +2649,7 @@
         "lens": "filings",
         "title": "Form 144 thresholds",
         "body": [
-          "An affiliate files Form 144 when sales in any three months exceed {form144Shares} shares or {form144Dollars}. It's filed no later than placing the sale order, usually by the broker for you. Affiliate status carries on for 3 months after it ends."
+          "An [[Affiliate|affiliate]] files [[Form 144]] when sales in any three months exceed {form144Shares} shares or {form144Dollars}. It's filed no later than placing the sale order, usually by the broker for you. Affiliate status carries on for 3 months after it ends."
         ],
         "rule": "SEC Rule 144(h) and 144(b)(1) · thresholds from the rules file"
       },
@@ -2657,7 +2658,7 @@
         "lens": "filings",
         "title": "Why there's no Form 144",
         "body": [
-          "An affiliate files Form 144 when sales in any three months exceed {form144Shares} shares or {form144Dollars}. This sale is {shares} shares for {saleValue}, so it exceeds neither limit. At {nextPrice} a share, it would."
+          "An [[Affiliate|affiliate]] files [[Form 144]] when sales in any three months exceed {form144Shares} shares or {form144Dollars}. This sale is {shares} shares for {saleValue}, so it exceeds neither limit. At {nextPrice} a share, it would."
         ],
         "rule": "SEC Rule 144(h) · thresholds from the rules file"
       },
@@ -2666,7 +2667,7 @@
         "lens": "filings",
         "title": "Summary Compensation Table",
         "body": [
-          "The proxy reports the grant at its grant-date fair value, {totalExpense}, in the year it's granted, not the value the officer later realizes. The realized {spread} shows up later, in the Option Exercises and Stock Vested table."
+          "The [[Proxy statement|proxy]] reports the grant at its grant-date [[Fair value|fair value]], {totalExpense}, in the year it's granted, not the value the officer later realizes. The realized {spread} shows up later, in the Option Exercises and Stock Vested table."
         ],
         "rule": "Regulation S-K Item 402(c) · fair value from the Accounting lens",
         "actions": [
@@ -2678,7 +2679,7 @@
         "lens": "filings",
         "title": "Form 4 transaction codes",
         "body": [
-          "A is a grant or award. M is an option exercise. S is an open-market sale. F is shares withheld to pay the exercise price or tax. D is a disposition to the company, as when options convert in a merger."
+          "A is a grant or award. M is an option exercise. S is an open-market sale. F is shares withheld to pay the [[Exercise price|exercise price]] or tax. D is a disposition to the company, as when options convert in a merger."
         ],
         "rule": "Form 4 General Instructions, transaction codes"
       },
@@ -2687,7 +2688,7 @@
         "lens": "filings",
         "title": "Pre-clearance and the trading window policy",
         "body": [
-          "Insiders ask the company before they trade. A request that lands in a blackout is denied or moved; one in an open window is checked for inside information, then cleared."
+          "Insiders ask the company before they trade. A request that lands in a [[Blackout|blackout]] is denied or moved; one in an open window is checked for [[MNPI|inside information]], then cleared."
         ],
         "rule": "The company's insider trading policy"
       },
@@ -2696,7 +2697,7 @@
         "lens": "filings",
         "title": "Item 402(x) grant timing",
         "body": [
-          "If an option goes to a named executive officer within 4 business days before or 1 business day after a 10-Q, 10-K or an 8-K with inside news, the proxy adds a table about that grant.",
+          "If an option goes to a [[Named executive officer|named executive officer]] within 4 business days before or 1 business day after a 10-Q, 10-K or an 8-K with [[MNPI|inside news]], the [[Proxy statement|proxy]] adds a table about that grant.",
           "{grantTiming}"
         ],
         "rule": "Regulation S-K Item 402(x)",
@@ -2711,10 +2712,10 @@
         "lens": "accounting",
         "title": "Grant-date fair value",
         "body": [
-          "An option is worth more than zero even when the stock price equals the exercise price, because it could rise. A pricing model puts that at {fairValue} per option."
+          "An option is worth more than zero even when the stock price equals the [[Exercise price|exercise price]], because it could rise. A [[Black-Scholes|pricing model]] puts that at {fairValue} per option."
         ],
         "facts": {
-          "whereYouSeeIt": "The proxy's Summary Compensation Table shows {totalExpense} for this grant"
+          "whereYouSeeIt": "The [[Proxy statement|proxy's]] Summary Compensation Table shows {totalExpense} for this grant"
         },
         "rule": "ASC 718-10-30 · {model}"
       },
@@ -2731,7 +2732,7 @@
         "lens": "accounting",
         "title": "Fair value per option",
         "body": [
-          "{model} at a {fmvGrant} price and {strike} strike, {volatility} volatility, {riskFreeRate} risk-free rate and {dividendYield} yield, over a {expectedTerm}-year expected term, gives {fairValue}."
+          "{model} at a {fmvGrant} price and {strike} strike, {volatility} volatility, {riskFreeRate} risk-free rate and {dividendYield} yield, over a {expectedTerm}-year [[Expected term|expected term]], gives {fairValue}."
         ],
         "math": [
           "Expected term, simplified method: ({avgVesting} years average vesting + {termYears}-year term) ÷ 2 = {expectedTerm} years",
@@ -2745,7 +2746,7 @@
         "lens": "accounting",
         "title": "Straight-line vs. graded",
         "body": [
-          "Straight-line spreads {totalExpense} evenly by day. Graded treats each vesting tranche as its own award, so expense lands earlier. In {quarter}: {quarterSL} straight-line, {quarterGraded} graded."
+          "Straight-line spreads {totalExpense} evenly by day. [[Graded attribution|Graded]] treats each vesting tranche as its own award, so expense lands earlier. In {quarter}: {quarterSL} straight-line, {quarterGraded} graded."
         ],
         "rule": "ASC 718-10-35-8",
         "ruleIfrs2": "IFRS 2.15 and IG11"
@@ -2755,7 +2756,7 @@
         "lens": "accounting",
         "title": "Why graded is locked",
         "body": [
-          "IFRS 2 treats each vesting tranche as its own award, so expense is recognized tranche by tranche. Straight-line over the whole grant isn't an option."
+          "[[IFRS 2]] treats each vesting tranche as its own award, so expense is recognized tranche by tranche. Straight-line over the whole grant isn't an option."
         ],
         "facts": {
           "graded": "{quarter} under graded",
@@ -2786,7 +2787,7 @@
         "lens": "accounting",
         "title": "Forfeiture accounting",
         "body": [
-          "With an as-they-occur policy, expense already booked for options that never vest comes back out. Straight-line had booked {bookedToDate}; the {keptShares} vested options carry {vestedValue} of grant-date fair value, so {reversal} is reversed. Nothing reverses for vested options, even if they later expire unexercised."
+          "With an as-they-occur policy, expense already booked for options that never vest comes back out. Straight-line had booked {bookedToDate}; the {keptShares} vested options carry {vestedValue} of grant-date [[Fair value|fair value]], so {reversal} is reversed. Nothing reverses for vested options, even if they later expire unexercised."
         ],
         "math": [
           "Booked by {date}: {totalExpense} × {daysElapsed} ÷ {daysTotal} days = {bookedToDate}",
@@ -2809,7 +2810,7 @@
         "lens": "accounting",
         "title": "Recognizing the acceleration",
         "body": [
-          "Before closing, the company had booked {bookedBeforeClosing} of the {totalExpense}. After closing, the acquirer measures the assumed options at their fair value on {closingDate}, not at {fairValue}. Because the double trigger is in the original grant terms, accelerating isn't a modification: whatever cost is left is recognized on {date}, the day the options vest."
+          "Before closing, the company had booked {bookedBeforeClosing} of the {totalExpense}. After closing, the acquirer measures the assumed options at their [[Fair value|fair value]] on {closingDate}, not at {fairValue}. Because the [[Double trigger|double trigger]] is in the original grant terms, accelerating isn't a [[Modification|modification]]: whatever cost is left is recognized on {date}, the day the options vest."
         ],
         "notModeled": "the replacement awards' fair value, and how much of it counts toward the deal price.",
         "rule": "ASC 805-30-30-9 to 30-13; ASC 718-20"
@@ -2819,7 +2820,7 @@
         "lens": "accounting",
         "title": "Why it's a modification",
         "body": [
-          "Changing an award's terms, such as a longer exercise window or a lower price, is a modification. Any increase in fair value, measured just before and just after the change, is expensed: at once for vested options, over the remaining service for unvested ones."
+          "Changing an award's terms, such as a longer [[Window|exercise window]] or a lower price, is a [[Modification|modification]]. Any increase in [[Fair value|fair value]], measured just before and just after the change, is expensed: at once for vested options, over the remaining service for unvested ones."
         ],
         "rule": "ASC 718-20-35-3"
       },
@@ -2828,7 +2829,7 @@
         "lens": "whatIf",
         "title": "Post-termination exercise window",
         "body": [
-          "Vesting stops on your last day. You keep the {keptShares} vested options, but they must be exercised within {duration}, by {windowClose}, or they're cancelled. For NSOs the window comes from the plan; for ISOs, 3 months is also the tax limit."
+          "[[Vesting]] stops on your last day. You keep the {keptShares} vested options, but they must be exercised within {duration}, by {windowClose}, or they're cancelled. For [[NSO|NSOs]] the [[Window|window]] comes from the plan; for ISOs, 3 months is also the tax limit."
         ],
         "facts": {
           "vested": "Vested",
@@ -2849,7 +2850,7 @@
         "lens": "whatIf",
         "title": "No exercise window",
         "body": [
-          "A termination for cause ends the window on the last day, {lastDay}: the plan allows no exercise after it. Vested options not exercised by then are cancelled."
+          "A termination for cause ends the [[Window|window]] on the last day, {lastDay}: the plan allows no exercise after it. Vested options not exercised by then are cancelled."
         ],
         "rule": "The plan's exercise-window terms",
         "related": [
@@ -2861,7 +2862,7 @@
         "lens": "whatIf",
         "title": "For comparison: the ISO 3-month limit",
         "body": [
-          "An ISO exercised more than 3 months after employment ends is taxed as an NSO. The plan can allow a longer window, but the tax treatment changes after 3 months."
+          "An ISO exercised more than 3 months after employment ends is taxed as an [[NSO]]. The plan can allow a longer [[Window|window]], but the tax treatment changes after 3 months."
         ],
         "rule": "IRC §422(a)(2)"
       },
@@ -2870,7 +2871,7 @@
         "lens": "whatIf",
         "title": "Double trigger met",
         "body": [
-          "The deal alone didn't speed anything up: the acquirer assumed the options and they kept vesting. Losing your job without cause within {window} of closing is the second trigger, so all {accelerated} unvested options vest on {date}. Your {length} window starts the same day."
+          "The deal alone didn't speed anything up: the acquirer assumed the options and they kept vesting. Losing your job without cause within {window} of closing is the second [[Double trigger|trigger]], so all {accelerated} unvested options vest on {date}. Your {length} [[Window|window]] starts the same day."
         ],
         "rule": "The plan's change-in-control terms",
         "actions": [
@@ -2882,7 +2883,7 @@
         "lens": "whatIf",
         "title": "Outside the protection window",
         "body": [
-          "A double trigger only covers terminations within {window} of closing. {lastDay} is past it, so vesting simply stops on the last day, as it would have without a deal. Shares already exercised aren't affected."
+          "A [[Double trigger|double trigger]] only covers terminations within {window} of closing. {lastDay} is past it, so vesting simply stops on the last day, as it would have without a deal. Shares already exercised aren't affected."
         ],
         "actions": [
           "Compare with a single trigger"
@@ -2893,7 +2894,7 @@
         "lens": "whatIf",
         "title": "Affiliate status after leaving",
         "body": [
-          "Someone who was an affiliate in the 3 months before a sale is still treated as one. Sales until {lookbackEnds} keep the Rule 144 limits and Form 144."
+          "Someone who was an [[Affiliate|affiliate]] in the 3 months before a sale is still treated as one. Sales until {lookbackEnds} keep the [[Rule 144]] limits and [[Form 144]]."
         ],
         "rule": "SEC Rule 144(b)(1)"
       },
@@ -2902,7 +2903,7 @@
         "lens": "whatIf",
         "title": "Extending the window: why it's a modification",
         "body": [
-          "A longer exercise window makes the options worth more, so the company expenses the increase at once for vested options. The window can't run past the original expiration."
+          "A longer [[Window|exercise window]] makes the options worth more, so the company expenses the increase at once for vested options. The window can't run past the original expiration."
         ],
         "rule": "ASC 718-20-35-3",
         "related": [
@@ -2914,7 +2915,7 @@
         "lens": "whatIf",
         "title": "What happens to unvested options",
         "body": [
-          "Most events stop vesting and forfeit what hasn't vested. A change in control can carry options over, cash them out or speed up vesting, as the plan says. A split adjusts the count and price but keeps the dates."
+          "Most events stop [[Vesting|vesting]] and [[Forfeiture|forfeit]] what hasn't vested. A [[Change in control|change in control]] can carry options over, cash them out or speed up vesting, as the plan says. A split adjusts the count and price but keeps the dates."
         ]
       },
       "notModeledYear": {
@@ -2942,8 +2943,8 @@
         "title": "Who files a Form 4",
         "body": [
           {
-            "participant": "Your company doesn't file insiders' Form 4s, so you file each one yourself, within 2 business days of the trade. A late form is yours, and the proxy names late filers.",
-            "admin": "The company doesn't file insiders' Form 4s here, so the officer files each one, within 2 business days of the trade. The proxy still names late filers."
+            "participant": "Your company doesn't file insiders' [[Form 4|Form 4s]], so you file each one yourself, within 2 business days of the trade. A late form is yours, and the [[Proxy statement|proxy]] names late filers.",
+            "admin": "The company doesn't file insiders' [[Form 4|Form 4s]] here, so the officer files each one, within 2 business days of the trade. The [[Proxy statement|proxy]] still names late filers."
           }
         ],
         "rule": "Exchange Act §16(a) and Rule 16a-3; Regulation S-K Item 405"
@@ -2953,7 +2954,7 @@
         "lens": "filings",
         "title": "Outstanding Equity Awards table",
         "body": [
-          "Each proxy lists the officer's options still outstanding at the fiscal year end, split into exercisable and unexercisable, with the {strike} exercise price and the {expiration} expiration."
+          "Each [[Proxy statement|proxy]] lists the officer's options still outstanding at the fiscal year end, split into exercisable and unexercisable, with the {strike} [[Exercise price|exercise price]] and the {expiration} expiration."
         ],
         "rule": "Regulation S-K Item 402(f)"
       },
@@ -2962,7 +2963,7 @@
         "lens": "filings",
         "title": "Option Exercises and Stock Vested table",
         "body": [
-          "The proxy after the year of the exercise reports the {shares} options exercised and the value realized: the {spread} spread, the same amount taxed as income."
+          "The [[Proxy statement|proxy]] after the year of the exercise reports the {shares} options exercised and the value realized: the {spread} [[Spread|spread]], the same amount taxed as income."
         ],
         "rule": "Regulation S-K Item 402(g)"
       },
@@ -2971,7 +2972,7 @@
         "lens": "accounting",
         "title": "One fair value for every tranche",
         "body": [
-          "IFRS 2 treats each of the {count} vesting tranches as its own award, valued on its own expected term. This tool values them all at {fairValue}, from one expected term of {expectedTerm} years, so each tranche's cost is an approximation."
+          "[[IFRS 2]] treats each of the {count} vesting tranches as its own award, valued on its own [[Expected term|expected term]]. This tool values them all at {fairValue}, from one expected term of {expectedTerm} years, so each tranche's cost is an approximation."
         ],
         "notModeled": "A separate fair value for each tranche.",
         "rule": "IFRS 2.B6 and IG11; the simplified expected term is SEC SAB Topic 14.D.2"
@@ -2986,7 +2987,7 @@
         "grant": {
           "title": "The grant",
           "body": [
-            "{options} options at {strike} each, granted {grantDate}. They vest over time and can be exercised until {expiration}."
+            "{options} options at {strike} each, granted {grantDate}. They [[Vesting|vest]] over time and can be exercised until {expiration}."
           ],
           "rule": "Plan terms in the grant agreement"
         },
@@ -3037,7 +3038,11 @@
         }
       }
     },
-    "related": "More on this"
+    "related": "More on this",
+    "glossary": {
+      "eyebrow": "Glossary · {lens}",
+      "back": "Back to {label}"
+    }
   },
   "events": {
     "applyOrder": "Events apply in date order. On the same date, a change in control applies before a termination, so double-trigger acceleration sees the deal first.",
@@ -3230,7 +3235,7 @@
     "terms": {
       "10b5-1 plan": {
         "lens": "filings",
-        "text": "A trading plan adopted while not aware of inside information. After a cooling-off period it can sell even in a blackout."
+        "text": "A trading plan adopted while not aware of [[MNPI|inside information]]. After a [[Cooling-off period|cooling-off period]] it can sell even in a [[Blackout|blackout]]."
       },
       "162(m)": {
         "lens": "tax",
@@ -3238,11 +3243,11 @@
       },
       "Section 409A": {
         "lens": "tax",
-        "text": "Tax rules for deferred pay. An option priced below FMV at grant can fall under them, with penalties for the holder."
+        "text": "Tax rules for deferred pay. An option priced below [[FMV]] at grant can fall under them, with penalties for the holder."
       },
       "Affiliate": {
         "lens": "filings",
-        "text": "An officer, director or large holder who can influence the company. Sells under Rule 144."
+        "text": "An officer, director or large holder who can influence the company. Sells under [[Rule 144]]."
       },
       "APIC": {
         "lens": "accounting",
@@ -3254,11 +3259,11 @@
       },
       "Attribution": {
         "lens": "accounting",
-        "text": "How expense is spread over the service period: straight-line, or graded by vesting tranche."
+        "text": "How expense is spread over the service period: straight-line, or [[Graded attribution|graded]] by vesting tranche."
       },
       "Black-Scholes": {
         "lens": "accounting",
-        "text": "A formula that values an option from the share price, exercise price, expected term, volatility, interest rate and dividend yield."
+        "text": "A formula that values an option from the share price, exercise price, [[Expected term|expected term]], volatility, interest rate and dividend yield."
       },
       "Blackout": {
         "lens": "filings",
@@ -3274,7 +3279,7 @@
       },
       "Cooling-off period": {
         "lens": "filings",
-        "text": "The wait between adopting a 10b5-1 plan and its first trade."
+        "text": "The wait between adopting a [[10b5-1 plan]] and its first trade."
       },
       "Cost basis": {
         "lens": "tax",
@@ -3282,7 +3287,7 @@
       },
       "Double trigger": {
         "lens": "whatIf",
-        "text": "Acceleration that needs both a change in control and a qualifying termination."
+        "text": "Acceleration that needs both a [[Change in control|change in control]] and a qualifying termination."
       },
       "Excess tax benefit": {
         "lens": "accounting",
@@ -3294,11 +3299,11 @@
       },
       "Expected term": {
         "lens": "accounting",
-        "text": "How long options are expected to stay outstanding. An input to fair value."
+        "text": "How long options are expected to stay outstanding. An input to [[Fair value|fair value]]."
       },
       "Fair value": {
         "lens": "accounting",
-        "text": "What an option is worth on the grant date under the pricing model. Sets the total expense."
+        "text": "What an option is worth on the grant date under the [[Black-Scholes|pricing model]]. Sets the total expense."
       },
       "FICA": {
         "lens": "tax",
@@ -3318,7 +3323,7 @@
       },
       "Form 144": {
         "lens": "filings",
-        "text": "An affiliate's notice of a sale above 5,000 shares or $50,000 in three months."
+        "text": "An [[Affiliate|affiliate's]] notice of a sale above 5,000 shares or $50,000 in three months."
       },
       "Graded attribution": {
         "lens": "accounting",
@@ -3330,7 +3335,7 @@
       },
       "Item 402(x)": {
         "lens": "filings",
-        "text": "A proxy disclosure on option grants made close to the release of inside information."
+        "text": "A [[Proxy statement|proxy]] disclosure on option grants made close to the release of [[MNPI|inside information]]."
       },
       "MNPI": {
         "lens": "filings",
@@ -3338,11 +3343,11 @@
       },
       "Modification": {
         "lens": "accounting",
-        "text": "A change to an award's terms. Any increase in fair value is expensed."
+        "text": "A change to an award's terms. Any increase in [[Fair value|fair value]] is expensed."
       },
       "Named executive officer": {
         "lens": "filings",
-        "text": "An executive whose pay the proxy must report in detail: the CEO, the CFO and the three other most highly paid executive officers."
+        "text": "An executive whose pay the [[Proxy statement|proxy]] must report in detail: the CEO, the CFO and the three other most highly paid executive officers."
       },
       "NIIT": {
         "lens": "tax",
@@ -3350,7 +3355,7 @@
       },
       "NSO": {
         "lens": "tax",
-        "text": "A nonqualified stock option: the spread is taxed as wages at exercise."
+        "text": "A nonqualified stock option: the [[Spread|spread]] is taxed as wages at exercise."
       },
       "Pre-clearance": {
         "lens": "filings",
@@ -3362,7 +3367,7 @@
       },
       "Rule 144": {
         "lens": "filings",
-        "text": "The SEC rule for resales by affiliates and of restricted shares."
+        "text": "The SEC rule for resales by [[Affiliate|affiliates]] and of restricted shares."
       },
       "Section 16": {
         "lens": "filings",
@@ -3370,15 +3375,15 @@
       },
       "Spread": {
         "lens": "tax",
-        "text": "FMV at exercise minus the exercise price, times the shares exercised."
+        "text": "[[FMV]] at exercise minus the [[Exercise price|exercise price]], times the shares exercised."
       },
       "Supplemental wages": {
         "lens": "tax",
-        "text": "Pay outside regular wages, like an option spread. Can be withheld at a flat 22%, and must be at 37% above $1 million."
+        "text": "Pay outside regular wages, like an option [[Spread|spread]]. Can be withheld at a flat 22%, and must be at 37% above $1 million."
       },
       "True-up": {
         "lens": "accounting",
-        "text": "The adjustment from estimated forfeitures to the actual ones."
+        "text": "The adjustment from estimated [[Forfeiture|forfeitures]] to the actual ones."
       },
       "Vesting": {
         "lens": "timeline",
@@ -3394,7 +3399,7 @@
       },
       "W-2 Box 12 code V": {
         "lens": "tax",
-        "text": "Where the W-2 reports income from an NSO exercise."
+        "text": "Where the W-2 reports income from an [[NSO]] exercise."
       }
     }
   },

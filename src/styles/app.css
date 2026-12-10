@@ -2787,6 +2787,41 @@ mark {
   grid-column: 1 / -1;
 }
 
+/* ── Glossary links (CLAUDE.md 7.12.2, How It Works sheet 15) ─────────── */
+
+/* A term in Details text that opens its glossary entry: underlined words that
+   read as part of the sentence. */
+.term-link {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--ink-600);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.term-link:hover {
+  text-decoration-thickness: 2px;
+}
+
+.details .details-back {
+  margin-top: 12px;
+}
+
+/* The heading takes focus after a glossary link so a screen reader reads the
+   new entry; it isn't a control, so it draws no focus ring. */
+#details-heading:focus,
+#details-heading:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
 /* ── Focus wins (milestone 8) ─────────────────────────────────────────
    A selected or pressed control draws its own ring or shadow, which would
    hide the focus ring (CLAUDE.md section 3: visible focus). Last in the file,
@@ -2797,3 +2832,4 @@ mark {
 .window.selected:focus-visible {
   box-shadow: var(--focus-ring);
 }
+

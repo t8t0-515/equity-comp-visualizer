@@ -3,11 +3,15 @@
 // figures in both views.
 
 import { describe, expect, it } from 'vitest';
-import { detailsFor } from '../../src/components/DetailsPanel/details.js';
+import { detailsFor as linkedDetailsFor } from '../../src/components/DetailsPanel/details.js';
 import { filingsBand } from '../../src/components/Timeline/filingsBand.js';
 import { compute } from '../../src/engine/compute.js';
 import { applyChanges } from '../../src/state/changes.js';
 import { defaults } from '../../src/state/defaults.js';
+import { readable } from './readable.js';
+
+// Wording checks read the text without its glossary link markup.
+const detailsFor = (...args) => readable(linkedDetailsFor(...args));
 
 const setup = (changes = {}, events = []) => {
   const state = { ...applyChanges(defaults, changes), events };

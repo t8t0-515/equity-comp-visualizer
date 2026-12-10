@@ -2,13 +2,17 @@
 // (walkthrough pages 11, 13, 15 and 17; How It Works sheet 11).
 
 import { describe, expect, it } from 'vitest';
-import { detailsFor } from '../../src/components/DetailsPanel/details.js';
+import { detailsFor as linkedDetailsFor } from '../../src/components/DetailsPanel/details.js';
 import { stripParts, whatIfPill } from '../../src/components/GrantStrip/phrases.js';
 import { adminWhatIfPanel } from '../../src/components/panels/admin/whatIf.js';
 import { participantWhatIfPanel } from '../../src/components/panels/participant/whatIf.js';
 import { compute } from '../../src/engine/compute.js';
 import { applyChanges } from '../../src/state/changes.js';
 import { defaults } from '../../src/state/defaults.js';
+import { readable } from './readable.js';
+
+// Wording checks read the text without its glossary link markup.
+const detailsFor = (...args) => readable(linkedDetailsFor(...args));
 
 const termination = (date = '2027-10-01', reason = 'withoutCause') => ({ id: 'e1', type: 'termination', date, reason });
 const cic = { id: 'e2', type: 'changeInControl', date: '2027-06-01', treatment: 'assumed', dealPrice: 30 };

@@ -16,7 +16,7 @@ import { canReset, changedSinceLink, useAppState } from './state/useAppState.js'
 import { bannerMessage, conflictCount, dismissedFindings, dismissKey, fixedMessage } from './components/ConflictBanner/banner.js';
 import { ConflictBanner } from './components/ConflictBanner/ConflictBanner.jsx';
 import { DetailsPanel } from './components/DetailsPanel/DetailsPanel.jsx';
-import { detailsFor, suggestionsFor } from './components/DetailsPanel/details.js';
+import { detailsFor, glossarySelection, suggestionsFor } from './components/DetailsPanel/details.js';
 import { GrantStrip } from './components/GrantStrip/GrantStrip.jsx';
 import { Header, LinkNotice } from './components/Header/Header.jsx';
 import { LensBar } from './components/LensBar/LensBar.jsx';
@@ -229,6 +229,13 @@ export default function App() {
     const back = opener.current;
     if (back && document.contains(back)) setTimeout(() => back.focus(), 0);
   };
+  // "Open in Details" on a glossary match: the editor closes, the entry opens
+  // in Details, and its heading takes focus (CLAUDE.md 7.12.3).
+  const openTermFromEditor = (term) => {
+    setEditor(null);
+    actions.select(glossarySelection(term, state.ui.selection));
+    setTimeout(() => document.getElementById('details-heading')?.focus(), 0);
+  };
   const onApplyDraft = (changes) => {
     const after = applyChanges(state, changes);
     setApplied({ ...appliedNote({ before: state, after, beforeResults: results, afterResults: compute(after), view }), firstPath: Object.keys(changes)[0] });
@@ -326,6 +333,7 @@ export default function App() {
           onApply={onApplyDraft}
           onClose={closeEditor}
           onSetView={actions.setView}
+          onOpenTerm={openTermFromEditor}
         />
       )}
     </>
