@@ -1,5 +1,29 @@
 # Changelog
 
+## Milestone 6: What-if lens (Dec 10, 2026)
+
+The What-if lens in both views: termination and change in control as event cards, the band with the baseline ghost and the vesting stop, the plan conflicts a what-if breaks with their fixes, the bottom panels, Details topics and the grant strip pill. Built from How It Works sheets 10, 11, 14 and 23, Participant vs Admin screens 4 and 8, and walkthrough pages 11 to 17. `npm test`: 886 passed.
+
+- **Brief:** open questions 18, 19, 20 and 28 settled with Alex and recorded as CLAUDE.md 7.3.4 (only a termination without cause is a qualifying termination), 7.7.5 (cash-out and cancel are Not modeled) and 7.11.7 (what a what-if breaks). 7.8.14 records the band and panel choices. Sections 4 and 6 add the duration control, the event field templates and their limits.
+- **Engine:** an exercise after the window is a stage-7 conflict (`exerciseAfterWindow`), and so is exercising more than the events leave (`exerciseMoreThanVested`). A change in control on or before the exercise skips stage 2's vested checks, since acceleration can change them. `exercisableOn` says what can be exercised on a date. The participant's fix writes the window's close date and every kept option ("Exercise 1,666 by Dec 30"). The administrator gets "Add to the notice" (Next), "Extend the window" and "Try a 12-month window". The lapse warning plans or raises the exercise.
+- **Settings:** the What-if settings join the registry (group `wi`): show the baseline, the three exercise windows as durations that keep their unit, extend the window, and acceleration with its window. Events are cards drawn from `eventFields` templates, with an "+ Add event" menu that shows the seven later events dimmed with "Next". Each card states its result ("Keeps 1,666 vested · forfeits 2,334 · window closes Dec 30, 2027 · affiliate until Jan 1, 2028").
+- **Band** (`Timeline/whatIfBand.js`): purple diamonds under the spine, the cancelled baseline dashed and struck through, the vesting row cut short on the last day with the forfeited rest dashed, the acceleration tick, and the window drawn from the last day to its close. With no events the band offers quick-add buttons, a stock split marked Next. Participant chips speak to the person, administrator chips to the work and the 280G flag.
+- **Bottom panels:** "Baseline vs. with termination" (4,000 → 1,666 vested, 0 → 2,334 forfeited, Jan 15, 2036 → Dec 30, 2027, $40,000 → $16,660) and "Administrator tasks", a dated list from the termination or closing to the end of the lookback, or "No what-if tasks".
+- **Details:** the post-termination window (with "Try a 12-month window" where it would reach the exercise), no window after a termination for cause, the double trigger and the protection window (each with "Try a single trigger"), the acceleration in a deal, extending the window, forfeiture accounting, and "More on this" links to the ISO comparison, unvested options at each event, and affiliate status after leaving.
+- **Grant strip:** a purple "What-if: termination Oct 1, 2027" pill, or "What-if: 2 events", and the plan the event cancels dimmed and struck through.
+- **Section 8 figures on screen:** termination Oct 1, 2027 keeps 1,666, forfeits 2,334, window closes Dec 30, 2027, affiliate until Jan 1, 2028, reversal $193; exercise Dec 1, 2027 withholds $7,409 with $1,911 employer FICA and a $3,656 excess tax benefit; change in control Jun 1, 2027 with $6,254 booked before closing and the conversion Form 4 due Jun 3; let go Sep 1, 2027 accelerates 2,417 with the window closing Nov 30, 2027; let go Aug 1, 2028 falls outside the protection window.
+- **Fixed in passing:** `setPath` turned an array into an object when writing a path inside it (`events.0.date`).
+
+### Differences from the wireframes
+
+- **The fix date:** "Exercise 1,666 by Dec 30" writes Dec 30, 2027, the date its button names, not the walkthrough's Dec 1 (CLAUDE.md 7.9).
+- **Event cards:** the administrator sees the full card (last day, reason, window and result), as the participant does. Page 13 draws a compact card. The reason is a select rather than a segment, which didn't fit four reasons in the side panel.
+- **Prices** in panel notes show cents ("At $25.00", "the $30.00 deal price"), as per-share prices do everywhere (7.1.5). The walkthrough writes "$25" and "$30".
+- **Administrator tasks** are sorted by date, so "Cancel anything still unexercised" (Dec 30, 2027) comes before the lookback (to Jan 1, 2028); sheet 11 lists them the other way. The recognition task reads "the rest of the cost", from `content.json`, where page 17 says "the replacement awards' cost".
+- **"Add to calendar"** (Participant vs Admin screen 8) isn't built: it doesn't change state, and exporting a calendar waits on open question 22.
+- **"Send the window notice"** shows in the administrator's side panel, dimmed with "Next", since the tool sends nothing.
+- **Two events close together** put their diamond labels on two lines, so they never overlap.
+
 ## Milestone 5: Accounting lens (Dec 10, 2026)
 
 The Accounting lens in both views: its settings with the IFRS 2 locks, the quarterly bars with the compare outline, its chips, its bottom panels with the journal, and its Details topics. Built from How It Works sheets 6, 9, 11, 23 and 24, Participant vs Admin screens 3 and 7, and the Walkthrough. `npm test`: 822 passed.
