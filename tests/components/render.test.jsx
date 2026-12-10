@@ -235,12 +235,12 @@ describe('Lens settings (sheets 13 and 18)', () => {
     expect(lensPanel(bad)).toContain('Enter a value from 0% to 15%.');
   });
 
-  it('adds a tab for each open band, in band order, and names a lens with no settings yet', () => {
+  it('adds a tab for each open band, in band order', () => {
     const two = applyChanges(defaults, { 'ui.lenses': ['whatIf', 'tax'], 'ui.focus': 'whatIf' });
     const markup = html(<LensSettings view="participant" ui={two.ui} state={two} results={compute(two)} eventCount={0} onChange={noop} onFocusLens={noop} />);
     expect(text(markup)).toMatch(/Tax .*What-if/);
     expect(markup).toMatch(/aria-pressed="true"[^>]*>.*?What-if/);
-    expect(text(markup)).toContain(t('lenses.whatIf.question', {}, 'participant'));
+    expect(text(markup)).toContain(t('lensSettings.whatIf.addEvent', {}, 'participant'));
     expect(lensPanel(defaults)).not.toContain('Accounting');
   });
 });

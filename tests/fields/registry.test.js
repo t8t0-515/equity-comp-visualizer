@@ -151,7 +151,7 @@ describe('showing and editing', () => {
     expect(sale({ 'plan.exercise.method': 'sameDaySale', 'plan.sale.allExercised': false })).toEqual(['plan.sale.enabled']);
   });
 
-  it('makes vesting start, rounding, company payroll, company filing duties and accounting policy read-only for participants (CLAUDE.md 7.11.4, sheet 6)', () => {
+  it('makes vesting start, rounding, company payroll, company filing duties, accounting policy and plan terms read-only for participants (CLAUDE.md 7.11.4, sheets 6 and editor group 8)', () => {
     const readOnly = registry.filter((f) => !isEditable(f, 'participant')).map((f) => f.path);
     expect(readOnly).toEqual([
       'vesting.start',
@@ -177,6 +177,12 @@ describe('showing and editing', () => {
       'settings.accounting.volatility',
       'settings.accounting.riskFreeRate',
       'settings.accounting.dividendYield',
+      'settings.whatIf.windows.voluntaryOrWithoutCause',
+      'settings.whatIf.windows.deathOrDisability',
+      'settings.whatIf.windows.forCause',
+      'settings.whatIf.extendWindow',
+      'settings.whatIf.acceleration.type',
+      'settings.whatIf.acceleration.windowMonths',
     ]);
     expect(registry.every((f) => isEditable(f, 'admin'))).toBe(true);
   });

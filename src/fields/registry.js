@@ -16,6 +16,8 @@
 //             Settings editor shows every field in both views.
 //   optionFormat  options that are numbers labeled by a format ('percent'),
 //             not by content keys.
+//   duration  (control) a length kept with its unit, { days } or { months },
+//             as the plan states it: 90 days, 12 months (sheet 6).
 //   links     (value) → changes: other settings a change to this one turns on
 //             with it, in the same Undo step (CLAUDE.md section 6: Section 16
 //             turns Affiliate on, and Affiliate can then be turned off).
@@ -29,7 +31,7 @@ import { getPath } from '../state/changes.js';
 import { defaults } from '../state/defaults.js';
 
 export const GROUPS = ['grant', 'vest', 'plan', 'holder', 'tax', 'fil', 'acct', 'wi'];
-export const CONTROLS = ['number', 'money', 'percent', 'date', 'select', 'segment', 'toggle', 'fixed', 'derived'];
+export const CONTROLS = ['number', 'money', 'percent', 'date', 'select', 'segment', 'toggle', 'duration', 'fixed', 'derived'];
 export const LENS_TAGS = ['timeline', 'tax', 'filings', 'accounting', 'whatIf'];
 export const PANELS = ['both', 'participant', 'admin'];
 
@@ -39,6 +41,8 @@ export const helpers = { vestedOnExerciseDate, heldOnSaleDate, cliffPercentFromL
 const EVERY_BAND = LENS_TAGS;
 const VESTING_ROW = ['timeline', 'accounting', 'whatIf']; // sheet 11: vesting schedule and start
 const SALE_ROW = ['timeline', 'tax', 'filings', 'whatIf']; // sheet 11: sale date, shares, price
+const WINDOW_ROW = ['timeline', 'whatIf']; // sheet 11: exercise windows, show the baseline
+const PLAN_TERM_ROW = ['timeline', 'accounting', 'whatIf']; // sheet 11: extend the window, acceleration
 
 const exercising = (s) => s.plan.exercise.enabled;
 const selling = (s) => s.plan.exercise.enabled && s.plan.sale.enabled;
@@ -334,7 +338,73 @@ export const registry = [
   field({ path: 'settings.accounting.riskFreeRate', group: 'acct', control: 'percent', owner: 'admin', panel: 'admin', lenses: ['filings', 'accounting'], key: 'fields.riskFreeRate' }),
   field({ path: 'settings.accounting.dividendYield', group: 'acct', control: 'percent', owner: 'admin', panel: 'admin', lenses: ['filings', 'accounting'], key: 'fields.dividendYield' }),
   field({ path: 'settings.accounting.plainLanguage', group: 'acct', control: 'toggle', panel: 'participant', lenses: ['accounting'], key: 'fields.plainLanguage' }),
+
+  // What-if and plan terms: editor group 8, How It Works sheets 6 and 11.
+  // Events are cards (eventFields below); these are the rules they follow.
+  // Plan terms are the administrator's; the participant's event card reads
+  // the window "From the plan" (Settings editor groups sheet 8).
+  field({ path: 'settings.whatIf.showBaseline', group: 'wi', control: 'toggle', lenses: WINDOW_ROW, key: 'fields.showBaseline' }),
+  field({ path: 'settings.whatIf.windows.voluntaryOrWithoutCause', group: 'wi', control: 'duration', owner: 'admin', panel: 'admin', lenses: WINDOW_ROW, key: 'fields.windowVoluntary' }),
+  field({ path: 'settings.whatIf.windows.deathOrDisability', group: 'wi', control: 'duration', owner: 'admin', panel: 'admin', lenses: WINDOW_ROW, key: 'fields.windowDeathDisability' }),
+  field({
+    path: 'settings.whatIf.windows.forCause',
+    group: 'wi',
+    control: 'duration',
+    owner: 'admin',
+    panel: 'admin',
+    nullable: { key: 'fields.windowForCause.none' },
+    lenses: WINDOW_ROW,
+    key: 'fields.windowForCause',
+  }),
+  field({ path: 'settings.whatIf.extendWindow', group: 'wi', control: 'toggle', owner: 'admin', panel: 'admin', lenses: PLAN_TERM_ROW, key: 'fields.extendWindow' }),
+  field({
+    path: 'settings.whatIf.acceleration.type',
+    group: 'wi',
+    control: 'segment',
+    options: ['none', 'single', 'double'],
+    owner: 'admin',
+    lenses: PLAN_TERM_ROW,
+    key: 'fields.acceleration',
+  }),
+  field({
+    path: 'settings.whatIf.acceleration.windowMonths',
+    group: 'wi',
+    control: 'number',
+    owner: 'admin',
+    when: (s) => s.settings.whatIf.acceleration.type === 'double',
+    lenses: PLAN_TERM_ROW,
+    key: 'fields.accelerationWindow',
+  }),
 ];
+
+/**
+ * The fields of each event type, as templates: path is relative to the
+ * event. Events live in an array that starts empty, so their fields can't be
+ * entries above; eventEntry() makes one for a given event (CLAUDE.md
+ * section 4). Every event touches every band (sheet 11, "Events").
+ */
+export const EVENT_TYPES = ['termination', 'changeInControl', 'death', 'disability', 'leave', 'stockSplit', 'repricing', 'divorce', 'gift'];
+export const BUILT_EVENTS = ['termination', 'changeInControl'];
+export const eventFields = {
+  termination: [
+    { name: 'date', control: 'date', key: 'fields.lastDay' },
+    { name: 'reason', control: 'segment', options: ['withoutCause', 'voluntary', 'forCause', 'retirement'], key: 'fields.terminationReason' },
+  ],
+  changeInControl: [
+    { name: 'date', control: 'date', key: 'fields.closingDate' },
+    { name: 'dealPrice', control: 'money', key: 'fields.dealPrice' },
+    { name: 'treatment', control: 'select', options: ['assumed', 'cashOut', 'cancelled'], key: 'fields.treatment' },
+  ],
+};
+
+/** The registry entry for one field of the event at index i. */
+export function eventEntry(template, i) {
+  return {
+    ...field({ ...template, path: `events.${i}.${template.name}`, group: 'wi', lenses: EVERY_BAND }),
+    default: null,
+    limits: template.name === 'dealPrice' ? { above: 0 } : null,
+  };
+}
 
 const BY_PATH = new Map(registry.map((entry) => [entry.path, entry]));
 
@@ -366,7 +436,9 @@ export const inPanel = (entry, view) => entry.panel === 'both' || entry.panel ==
  * Choices must be an option that isn't "later"; toggles must be true or false.
  */
 export function acceptsValue(entry, value) {
-  if (entry.control === 'toggle') return typeof value === 'boolean';
+  // A switch that starts unset (null) reads as off.
+  if (entry.control === 'toggle') return typeof value === 'boolean' || (value === null && entry.default === null);
+  if (entry.control === 'duration' && value !== null && typeof value === 'object') return ['days', 'months'].some((unit) => unit in value);
   if (entry.options) return entry.options.includes(value) && !(entry.later ?? []).includes(value);
   if (entry.nullable && value === null) return true;
   return value === null || ['string', 'number', 'boolean'].includes(typeof value);

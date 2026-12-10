@@ -105,8 +105,28 @@ export const groups = [
       { id: 'display', fields: ['settings.accounting.plainLanguage'] },
     ],
   },
-  // Its fields join the registry with the lens (milestone 6).
-  { id: 'wi', key: 'editor.groups.wi', lens: 'whatIf', sections: [] },
+  // Settings editor groups sheet 8: the events (cards, drawn from
+  // eventFields), the baseline switch, then the plan terms.
+  {
+    id: 'wi',
+    key: 'editor.groups.wi',
+    lens: 'whatIf',
+    events: true,
+    sections: [
+      { id: 'display', fields: ['settings.whatIf.showBaseline'] },
+      {
+        id: 'planTerms',
+        fields: [
+          'settings.whatIf.windows.voluntaryOrWithoutCause',
+          'settings.whatIf.windows.deathOrDisability',
+          'settings.whatIf.windows.forCause',
+          'settings.whatIf.extendWindow',
+          'settings.whatIf.acceleration.type',
+          'settings.whatIf.acceleration.windowMonths',
+        ],
+      },
+    ],
+  },
 ];
 
 /** The groups the Scenario tab shows. */

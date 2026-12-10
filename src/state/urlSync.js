@@ -61,13 +61,18 @@ const isPlainObject = (x) => x !== null && typeof x === 'object' && !Array.isArr
 // Same keys as the template all the way down, arrays where it has arrays, and
 // plain values at its leaves. A leaf may hold a string the reader typed that
 // isn't a number yet: stage 2 reports it. A null default may hold anything.
-function sameShape(value, template) {
-  if (template === null) return true;
+// A duration (an exercise window) is one leaf whatever its unit, { days } or
+// { months }: acceptsValue checks it.
+const LEAVES = new Set(registry.filter((field) => field.control === 'duration').map((field) => field.path));
+
+function sameShape(value, template, path = '') {
+  if (template === null || LEAVES.has(path)) return true;
   if (Array.isArray(template)) return Array.isArray(value);
   if (isPlainObject(template)) {
     if (!isPlainObject(value)) return false;
     const keys = Object.keys(template);
-    return Object.keys(value).length === keys.length && keys.every((k) => k in value && sameShape(value[k], template[k]));
+    const at = (k) => (path ? `${path}.${k}` : k);
+    return Object.keys(value).length === keys.length && keys.every((k) => k in value && sameShape(value[k], template[k], at(k)));
   }
   return value === null || ['string', 'number', 'boolean'].includes(typeof value);
 }

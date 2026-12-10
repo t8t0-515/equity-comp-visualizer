@@ -26,11 +26,11 @@ function TextInput({ entry, value, placeholder, invalid, describedBy, onChange }
   const [draft, setDraft] = useState(null);
   const [visit, setVisit] = useState(0);
   const coalesce = `${entry.path}#${visit}`;
-  const unit = lookup(`${entry.key}.unit`);
+  const unit = entry.control === 'duration' ? lookup(`fields.duration.unit.${control.unitOf(value)}`) : lookup(`${entry.key}.unit`);
 
   function commit(text, leaving) {
     const read = control.parse(text);
-    if (read.ok) onChange({ [entry.path]: read.value }, coalesce);
+    if (read.ok) onChange({ [entry.path]: control.toValue ? control.toValue(read.value, value) : read.value }, coalesce);
     else if (read.raw === null && entry.nullable) onChange({ [entry.path]: null }, coalesce);
     else if (leaving) onChange({ [entry.path]: read.raw }, coalesce);
   }

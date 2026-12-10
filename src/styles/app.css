@@ -1855,3 +1855,77 @@ button.band-note[aria-pressed='true'] {
 .vest-note.link-button {
   position: absolute;
 }
+
+/* What-if event cards (Settings editor groups sheet 8, walkthrough page 11) */
+.event-card {
+  border: 1px solid #c4b5fd;
+  background: var(--whatif-fill);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+.event-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.event-card-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 14px;
+  color: var(--whatif-text);
+}
+.event-card .link-button {
+  color: var(--whatif-text);
+}
+.event-card .segment button {
+  padding-left: 6px;
+  padding-right: 6px;
+}
+.event-result {
+  color: var(--whatif-text);
+}
+.diamond {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  background: var(--whatif-line);
+  transform: rotate(45deg);
+  flex: none;
+}
+.add-event {
+  position: relative;
+  margin-bottom: 12px;
+}
+.add-event-menu {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 4px;
+  border: 1px solid #d4d4d8;
+  border-radius: 8px;
+  background: #fff;
+}
+.menu-item {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.menu-item:hover:not([aria-disabled]) {
+  background: #f4f4f5;
+}
+.menu-item[aria-disabled] {
+  color: #52525b;
+  cursor: default;
+}

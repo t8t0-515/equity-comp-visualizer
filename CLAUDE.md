@@ -153,6 +153,8 @@ Each stage reads only what earlier stages produced.
 
 - Fixed values (the Form 4 deadline, the Form 144 thresholds, the year's rates) have entries with `control: 'fixed'` and a `source`. They show as locked rows and are never written to state.
 - A derived value shown beside its inputs (expiration, fair value) has `control: 'derived'` and reads from the results.
+- An exercise window has `control: 'duration'`: its value keeps its unit, `{ days: 90 }` or `{ months: 12 }`, as the plan states it. The field reads the number, and the unit stays.
+- **Event fields.** Events live in an array that starts empty, so their fields aren't registry entries. `eventFields` in `registry.js` holds a template per event type (date, reason, closing date, deal price, treatment), and `eventEntry(template, i)` makes the entry for event *i*, with the path `events.{i}.{name}`. Every editing surface draws event fields from these, and they take the Events row's lens tags (every lens, sheet 11).
 - Validation and limits live in the engine (pipeline stage 2), not in the registry. The registry only names which check applies.
 
 **The editor works on a draft.**
@@ -193,7 +195,7 @@ equity-comp-visualizer/
 ├── tools/                     pdfpage.cjs, a dev tool (section 11)
 ├── src/
 │   ├── main.jsx · App.jsx
-│   ├── state/       defaults.js · useAppState.js · urlSync.js · migrations.js · changes.js · ui.js
+│   ├── state/       defaults.js · useAppState.js · urlSync.js · migrations.js · changes.js · ui.js · events.js
 │   ├── engine/      compute.js · vesting.js · tax.js · filings.js · accounting.js
 │   │                valuation.js · whatIf.js · conflicts.js · locks.js · invariants.js
 │   │                validation.js · limits.js · reference.js
@@ -225,6 +227,7 @@ This differs from the How It's Built doc in five places:
   - A pure helper beside a component that needs one, so its words and layout are tested without a browser: `GrantStrip/phrases.js`, `SettingsPanel/fieldText.js`, `SettingsPanel/accountingSummary.js` (the Accounting panel's summary rows and fair-value box), `Timeline/model.js`, `Timeline/taxBand.js`, `Timeline/filingsBand.js` and `Timeline/accountingBand.js` (one band model per lens), `DetailsPanel/details.js` and `DetailsPanel/accountingValues.js` (the Accounting topics' values), `ConflictBanner/banner.js` (the banner's words, buttons and the lens conflict counts), and the panel models `panels/participant/tax.js`, `panels/admin/tax.js`, `panels/participant/filings.js`, `panels/admin/filings.js`, `panels/participant/accounting.js` and `panels/admin/accounting.js`.
   - `panels/panel.js` (what every bottom panel shares), `panels/filingsCalendar.js` (the dated lines both Filings panels share) and `panels/BottomPanel.jsx`, which draws whichever panel the lens in focus has. The panel folders hold models, not components.
   - `tests/fixtures/dependency-matrix.json`, How It Works sheet 11 as data, which the registry's lens tags are checked against.
+  - `state/events.js` (adding and removing what-if events, and a new event's starting values), with `SettingsPanel/eventCards.js` (the event cards' words) and `SettingsPanel/EventCards.jsx` (the cards and the Add event menu).
   - `tools/pdfpage.cjs`, which extracts a wireframe page as an image (section 11). Nothing in `src/` or `tests/` imports it.
 
 ### Using content.json
@@ -287,6 +290,8 @@ export const defaults = {
 - State income tax rate: 0% to 15%, or empty for none (open question 49).
 - Acceleration window: 3 to 24 months.
 - Trading window days (close day and closed-through day): whole days from 1 to 31. A day past the end of a short month means its last day (open question 53).
+- Exercise windows: a whole number of days or months, 1 or more. For cause may be empty, for none. There's no upper limit, since a window never runs past the original expiration (7.7.3).
+- Deal price: above $0.
 - Event dates fall within the grant's life.
 
 **One definition per setting:**

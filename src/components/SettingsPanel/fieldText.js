@@ -56,6 +56,7 @@ const HINT_VALUES = {
   },
   'settings.tax.corporateRate': (entry) => rangeValues(entry),
   'settings.accounting.forfeitureRate': (entry) => rangeValues(entry),
+  'settings.whatIf.acceleration.windowMonths': (entry) => rangeValues(entry),
   'settings.accounting.volatility': (entry) => rangeValues(entry),
   'settings.accounting.riskFreeRate': (entry) => rangeValues(entry),
   'settings.accounting.dividendYield': (entry) => rangeValues(entry),
@@ -184,6 +185,10 @@ export function displayValue(entry, value, view, state = null, results = null) {
     return option ? option.label : String(value);
   }
   if (entry.control === 'toggle') return translate(value ? 'editor.toggle.on' : 'editor.toggle.off', {}, view);
+  if (entry.control === 'duration' && value && typeof value === 'object') {
+    const unit = controls.duration.unitOf(value);
+    return translate(`fields.duration.${unit}`, { count: shares(value[unit]) }, view);
+  }
   return controls[entry.control] ? controls[entry.control].display(value) : String(value ?? '');
 }
 

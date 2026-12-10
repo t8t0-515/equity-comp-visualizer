@@ -56,6 +56,26 @@
       "paths": ["settings.accounting.model", "settings.accounting.expectedTerm.method", "settings.accounting.volatility", "settings.accounting.riskFreeRate", "settings.accounting.dividendYield"],
       "lenses": ["filings", "accounting"]
     },
-    { "setting": "Explain in plain language", "source": "Settings editor groups, sheet 7", "paths": ["settings.accounting.plainLanguage"], "lenses": ["accounting"] }
+    { "setting": "Explain in plain language", "source": "Settings editor groups, sheet 7", "paths": ["settings.accounting.plainLanguage"], "lenses": ["accounting"] },
+    {
+      "setting": "Events",
+      "source": "sheet 11; each event's fields (date, reason, closing, deal price, treatment) take these tags",
+      "paths": ["events"],
+      "lenses": ["timeline", "tax", "filings", "accounting", "whatIf"]
+    },
+    {
+      "setting": "Exercise windows",
+      "source": "sheet 11",
+      "paths": ["settings.whatIf.windows.voluntaryOrWithoutCause", "settings.whatIf.windows.deathOrDisability", "settings.whatIf.windows.forCause"],
+      "lenses": ["timeline", "whatIf"]
+    },
+    { "setting": "Extend the window", "source": "sheet 11", "paths": ["settings.whatIf.extendWindow"], "lenses": ["timeline", "accounting", "whatIf"] },
+    {
+      "setting": "Acceleration",
+      "source": "sheet 11; the window takes the type's tags, as Settings editor groups sheet 8 shows",
+      "paths": ["settings.whatIf.acceleration.type", "settings.whatIf.acceleration.windowMonths"],
+      "lenses": ["timeline", "accounting", "whatIf"]
+    },
+    { "setting": "Show the baseline", "source": "sheet 11", "paths": ["settings.whatIf.showBaseline"], "lenses": ["timeline", "whatIf"] }
   ]
 }
