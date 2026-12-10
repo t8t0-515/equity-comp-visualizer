@@ -26,6 +26,8 @@
   --whatif-line: #6d28d9;
   --whatif-fill: #ede9fe;
   --whatif-text: #4c1d95;
+  /* A lighter What-if line, for the border of an event card on its fill. */
+  --whatif-border: #c4b5fd;
 
   /* Banners */
   --conflict-fill: #fef2f2;
@@ -39,10 +41,19 @@
   --fixed-border: #86efac;
   --fixed-text: #14532d;
 
+  /* Search matches in the Settings editor (screen 7). */
+  --highlight: #fef08a;
+
   /* Shape */
   --radius-lg: 14px;
   --radius: 10px;
   --radius-sm: 8px;
   --pill: 999px;
   --focus-ring: 0 0 0 2px var(--white), 0 0 0 4px var(--ink-900);
+
+  /* Depth: shadows and the dialog's backdrop, all in ink 900. */
+  --shadow-sm: 0 1px 2px rgb(24 24 27 / 0.12);
+  --shadow-pop: 0 12px 32px rgb(24 24 27 / 0.22);
+  --shadow-dialog: 0 24px 64px rgb(24 24 27 / 0.28);
+  --backdrop: rgb(24 24 27 / 0.45);
 }

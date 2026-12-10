@@ -39,7 +39,7 @@ import { cashAndNet, exerciseTax, filingEstimate, formDueDate, saleTax, stateTax
 import { validateFields, validatePlan } from './validation.js';
 import { grantFairValue } from './valuation.js';
 import { expirationDate, vestingSchedule } from './vesting.js';
-import { applyEvents } from './whatIf.js';
+import { applyEvents, exercisableOn } from './whatIf.js';
 
 const notModeled = (id, items, values = {}, cite = 'Scope of version 1 (CLAUDE.md section 2)') => ({
   id,
@@ -125,6 +125,8 @@ export function compute(state) {
     rulesFor: (date) => rulesForDate(date) ?? rulesForYear(Infinity).values,
   });
   for (const n of outcome.notModeled) findings.push(notModeled(n.reason, [n.eventId], n));
+  // What the planned exercise can use once the events apply (7.11.7).
+  outcome.exercisable = ex ? exercisableOn({ outcome, schedule, options: working.grant.options, date: ex.date }) : null;
   const cic = outcome.changeInControl;
   if (cic) {
     tx.conversion = { date: cic.closing };
@@ -149,6 +151,7 @@ export function compute(state) {
       r: results,
       blackoutOn: (date) => blackoutOn(filings.blackouts, date),
       blackoutAppliesOn: filings.blackoutAppliesOn,
+      addMonths: addCalendarMonths,
     }),
   );
   delete filings.blackoutAppliesOn; // results stay plain data

@@ -5,7 +5,7 @@
 
 import { useState } from 'react';
 import { groupById, SCENARIO_GROUPS } from '../../fields/groups.js';
-import { fieldAt, isShown } from '../../fields/registry.js';
+import { fieldAt, inSidePanel, isShown } from '../../fields/registry.js';
 import { forView } from '../../lib/text.js';
 import { Field } from './Field.jsx';
 
@@ -15,12 +15,12 @@ export function erroredPaths(results) {
   return [...new Set(results.findings.filter((f) => f.level === 'inputError').map((f) => f.items[0]))];
 }
 
-/** The sections of one group as they show for this state: [{ id, heading, main, more }]. */
+/** The sections of one group as the Scenario tab shows them for this state: [{ id, heading, main, more }]. */
 export function visibleSections(groupId, state, view) {
   const { t } = forView(view);
   const group = groupById(groupId);
   return group.sections.map((section) => {
-    const entries = section.fields.map(fieldAt).filter((entry) => isShown(entry, state));
+    const entries = section.fields.map(fieldAt).filter((entry) => inSidePanel(entry) && isShown(entry, state));
     return {
       id: section.id ?? groupId,
       heading: section.id ? t(`${group.key}.sections.${section.id}`) : t(`${group.key}.name`),
@@ -73,9 +73,9 @@ export function ScenarioTab({ view, state, results, onChange }) {
       const open = Boolean(moreOpen[section.id]) || needsFix;
       return (
         <section key={section.id} className="scenario-group" aria-labelledby={headingId}>
-          <h3 className="eyebrow" id={headingId}>
+          <h2 className="eyebrow" id={headingId}>
             {section.heading}
-          </h3>
+          </h2>
           {section.main.map(renderField)}
           {section.more.length > 0 && (
             <MoreFields

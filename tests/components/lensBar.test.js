@@ -18,6 +18,12 @@ describe('lens bar (How It Works sheet 20)', () => {
     expect(lensButton('filings', ui(['tax'])).inFocus).toBe(false);
   });
 
+  it('starts its name with the words on the button, so a voice command reaches it (WCAG 2.5.3)', () => {
+    const filings = lensButton('filings', ui(['filings']), 0, 'participant', 1);
+    expect(filings.ariaLabel).toBe('Filings 1 conflict · in focus');
+    expect(filings.ariaLabel.startsWith(`${filings.label.slice(2)} ${filings.conflicts}`)).toBe(true);
+  });
+
   it('counts the what-if events on the What-if button (20E)', () => {
     expect(lensButton('whatIf', ui(['whatIf']), 2).label).toBe('✓ What-if events · 2');
     expect(lensButton('whatIf', ui([]), 0).label).toBe('+ What-if events');

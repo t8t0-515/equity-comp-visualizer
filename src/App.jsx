@@ -3,13 +3,14 @@
 // Details. Every change goes through the one state object and reruns the
 // whole pipeline (CLAUDE.md section 4).
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { compute } from './engine/compute.js';
 import { applyChanges } from './state/changes.js';
 import { groupById } from './fields/groups.js';
 import { fieldAt, withLinks } from './fields/registry.js';
 import { forView } from './lib/text.js';
 import { canOpenLens, LENSES } from './state/ui.js';
+import { addEvent } from './state/events.js';
 import { decodeHash, shareUrl, useUrlSync } from './state/urlSync.js';
 import { canReset, changedSinceLink, useAppState } from './state/useAppState.js';
 import { bannerMessage, conflictCount, dismissedFindings, dismissKey, fixedMessage } from './components/ConflictBanner/banner.js';
@@ -23,6 +24,11 @@ import { BottomPanel, bottomPanel } from './components/panels/BottomPanel.jsx';
 import { fieldId } from './components/SettingsPanel/Field.jsx';
 import { SettingsPanel } from './components/SettingsPanel/SettingsPanel.jsx';
 import { Timeline } from './components/Timeline/Timeline.jsx';
+import { chipSelection } from './components/Timeline/taxBand.js';
+import { ADD_EVENT } from './components/SettingsPanel/EventCards.jsx';
+import { SettingsEditor } from './components/SettingsEditor/SettingsEditor.jsx';
+import { AppliedNote } from './components/SettingsEditor/AppliedNote.jsx';
+import { appliedNote } from './components/SettingsEditor/impact.js';
 
 const FIRST_FIELD = 'grant.date';
 
@@ -74,6 +80,12 @@ export default function App() {
   // Scenario with no lens open (open question 36, settled).
   const [tab, setTab] = useState('lens');
   const [focusField, setFocusField] = useState(null);
+  // The Settings editor, while open: the group and field it opened at. Which
+  // group is open and what's typed in it are the dialog's own (section 4).
+  const [editor, setEditor] = useState(null);
+  // The green note after Apply, and the bands the change moved (screen 4).
+  const [applied, setApplied] = useState(null);
+  const opener = useRef(null);
   const view = state.ui.view;
   const { t } = forView(view);
 
@@ -134,6 +146,8 @@ export default function App() {
 
   useEffect(() => {
     const onKeyDown = (event) => {
+      // The Settings editor takes its own keys: Escape cancels it, and Undo waits.
+      if (document.querySelector('dialog.settings-editor[open]')) return;
       // Escape empties Details (sheet 24A), unless a field is being typed in.
       if (event.key === 'Escape' && !isTextField(document.activeElement)) {
         actions.select(null);
@@ -149,7 +163,8 @@ export default function App() {
   }, [actions]);
 
   // The banner's buttons (CLAUDE.md 7.11.2): a fix changes state in one Undo
-  // step and says what moved; open goes to the setting; dismiss hides a warning.
+  // step and says what moved; open opens the Settings editor at the setting,
+  // where the impact preview shows the effect; dismiss hides a warning.
   const [fixed, setFixed] = useState(null);
   useEffect(() => {
     if (!fixed) return undefined;
@@ -162,11 +177,33 @@ export default function App() {
       setFixed(fixedMessage(finding, button, compute(applyChanges(state, button.change)), view));
       actions.change(button.change);
     } else if (button.kind === 'open') {
-      goToField(button.field);
+      openEditor(button.field);
     } else if (button.kind === 'dismiss') {
       actions.change({ 'ui.dismissed': [...state.ui.dismissed, button.key] });
     }
   };
+  // A what-if diamond opens its event's chip in Details, opening the What-if
+  // lens when there's room for it (sheet 10).
+  const onWhatIfMark = (chip) => {
+    if (!state.ui.lenses.includes('whatIf')) {
+      if (!canOpenLens(state.ui, 'whatIf')) return;
+      onToggleLens('whatIf');
+    } else actions.focusLens('whatIf');
+    actions.select(chipSelection('whatIf', chip));
+  };
+  // The band's quick-add buttons: one adds an event, "More events" opens the
+  // What-if settings at the Add event menu.
+  const onAddEvent = (type) => {
+    if (type !== 'more') {
+      actions.change(addEvent(state, type));
+      return;
+    }
+    if (state.ui.lenses.includes('whatIf')) actions.focusLens('whatIf');
+    else onToggleLens('whatIf');
+    setTab('lens');
+    setFocusField(ADD_EVENT);
+  };
+
   const onUndoFix = () => {
     actions.undo();
     setFixed(null);
@@ -177,6 +214,38 @@ export default function App() {
   const onFieldChange = useCallback((changes, coalesce) => actions.change(withLinks(changes), coalesce), [actions]);
 
   const getLink = () => shareUrl(state, window.location);
+
+  // The editor opens at a setting: its group, with the field focused (screen 1).
+  const openEditor = (path) => {
+    opener.current = document.activeElement;
+    const entry = fieldAt(path);
+    const group = path === 'events' || path?.startsWith('events.') ? 'wi' : entry?.group ?? 'grant';
+    const field = path === 'events' ? (state.events.length ? 'events.0.date' : ADD_EVENT) : path;
+    setEditor({ group, field });
+  };
+  // Focus goes back to whatever opened the editor (design doc, page 3).
+  const closeEditor = () => {
+    setEditor(null);
+    const back = opener.current;
+    if (back && document.contains(back)) setTimeout(() => back.focus(), 0);
+  };
+  const onApplyDraft = (changes) => {
+    const after = applyChanges(state, changes);
+    setApplied({ ...appliedNote({ before: state, after, beforeResults: results, afterResults: compute(after), view }), firstPath: Object.keys(changes)[0] });
+    actions.change(changes);
+    closeEditor();
+  };
+  // The note stays until the next change to the scenario.
+  const appliedFor = useRef(null);
+  useEffect(() => {
+    if (!applied) {
+      appliedFor.current = null;
+      return;
+    }
+    if (appliedFor.current === null) appliedFor.current = results;
+    else if (appliedFor.current !== results) setApplied(null);
+  }, [applied, results]);
+  const updated = applied ? applied.lenses : [];
 
   return (
     <>
@@ -210,10 +279,23 @@ export default function App() {
             shown={shown}
             currentState={state}
             current={results}
-            onEdit={() => goToField(FIRST_FIELD)}
+            onEdit={() => openEditor(FIRST_FIELD)}
             onFixField={goToField}
+            onOpenField={openEditor}
           />
-          <LensBar view={view} ui={state.ui} eventCount={state.events.length} conflicts={conflicts} onToggle={onToggleLens} />
+          <LensBar view={view} ui={state.ui} eventCount={state.events.length} conflicts={conflicts} changed={updated} onToggle={onToggleLens} />
+          {applied && (
+            <AppliedNote
+              view={view}
+              note={applied}
+              onUndo={() => {
+                actions.undo();
+                setApplied(null);
+              }}
+              onEditAgain={() => openEditor(applied.firstPath)}
+              onDismiss={() => setApplied(null)}
+            />
+          )}
           {shown && (
             <ConflictBanner view={view} state={shown.state} results={shown.results} fixed={fixed} onButton={onBannerButton} onUndo={onUndoFix} />
           )}
@@ -222,9 +304,12 @@ export default function App() {
             shown={shown}
             dimmed={needsFix}
             ui={state.ui}
+            updated={updated}
             onSelect={actions.select}
             onFocusLens={actions.focusLens}
             onPlanExercise={() => goToField('plan.exercise.enabled')}
+            onWhatIfMark={onWhatIfMark}
+            onAddEvent={onAddEvent}
           />
           <BottomRow view={view} shown={shown} ui={state.ui} dimmed={needsFix} actions={actions} />
         </main>
@@ -232,6 +317,17 @@ export default function App() {
       <footer className="footer">
         <p>{t('app.disclaimer')}</p>
       </footer>
+      {editor && (
+        <SettingsEditor
+          view={view}
+          state={state}
+          base={shown ?? { state, results }}
+          start={editor}
+          onApply={onApplyDraft}
+          onClose={closeEditor}
+          onSetView={actions.setView}
+        />
+      )}
     </>
   );
 }

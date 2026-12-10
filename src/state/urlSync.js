@@ -7,7 +7,7 @@
 
 import { useEffect, useRef } from 'react';
 import { compute } from '../engine/compute.js';
-import { acceptsValue, registry } from '../fields/registry.js';
+import { acceptsValue, settings } from '../fields/registry.js';
 import { getPath, isEqual } from './changes.js';
 import { defaults } from './defaults.js';
 import { migrate } from './migrations.js';
@@ -61,13 +61,18 @@ const isPlainObject = (x) => x !== null && typeof x === 'object' && !Array.isArr
 // Same keys as the template all the way down, arrays where it has arrays, and
 // plain values at its leaves. A leaf may hold a string the reader typed that
 // isn't a number yet: stage 2 reports it. A null default may hold anything.
-function sameShape(value, template) {
-  if (template === null) return true;
+// A duration (an exercise window) is one leaf whatever its unit, { days } or
+// { months }: acceptsValue checks it.
+const LEAVES = new Set(settings.filter((field) => field.control === 'duration').map((field) => field.path));
+
+function sameShape(value, template, path = '') {
+  if (template === null || LEAVES.has(path)) return true;
   if (Array.isArray(template)) return Array.isArray(value);
   if (isPlainObject(template)) {
     if (!isPlainObject(value)) return false;
     const keys = Object.keys(template);
-    return Object.keys(value).length === keys.length && keys.every((k) => k in value && sameShape(value[k], template[k]));
+    const at = (k) => (path ? `${path}.${k}` : k);
+    return Object.keys(value).length === keys.length && keys.every((k) => k in value && sameShape(value[k], template[k], at(k)));
   }
   return value === null || ['string', 'number', 'boolean'].includes(typeof value);
 }
@@ -97,7 +102,7 @@ export function decodeHash(hash) {
   if (!isPlainObject(linked.ui)) return unreadable;
   const state = { ...linked, ui: { ...linked.ui, selection: null } };
   if (!sameShape(state, defaults) || !isValidUi(state.ui)) return unreadable;
-  if (!registry.every((field) => acceptsValue(field, getPath(state, field.path)))) return unreadable;
+  if (!settings.every((field) => acceptsValue(field, getPath(state, field.path)))) return unreadable;
 
   // Last check: the engine must be able to run on it. Bad values the reader
   // could type come back as input errors; anything that throws wasn't made here.

@@ -11,6 +11,7 @@ import { forView, hasKey } from '../../lib/text.js';
 import { date as formatDate, percent } from '../../lib/format.js';
 import { sharesSold } from '../../engine/limits.js';
 import { vestingStart } from '../../engine/vesting.js';
+import { sortEvents } from '../../engine/whatIf.js';
 import { FINDING_LENS } from '../ConflictBanner/banner.js';
 
 // The axis runs past the last dated item by this much, so its label has room.
@@ -101,31 +102,100 @@ function markConflicts(list, state, results, view, lenses) {
 }
 
 /**
+ * What a what-if cancels on the spine (CLAUDE.md 7.8.4, walkthrough page 11):
+ * the exercise when it falls after the window, the sale that follows it, and
+ * the baseline's fully vested date when vesting stops or speeds up. The
+ * reader sees them dashed and struck through, or not at all with "Show the
+ * baseline" off.
+ */
+/**
+ * The baseline items a what-if cancels (walkthrough page 11): the full vest
+ * when vesting stops early, and the exercise and sale when the exercise falls
+ * after the window. The spine dashes them; the grant strip dims them.
+ */
+export function cancelledItems(state, results) {
+  if (results?.status !== 'ok') return new Set();
+  const { outcome, schedule } = results;
+  const lastVest = schedule.tranches.at(-1).date;
+  const stopsOn = outcome.acceleratedOn ?? outcome.lastDay;
+  const exerciseLate = Boolean(outcome.window && state.plan.exercise.enabled && state.plan.exercise.date > outcome.window.closes);
+  return new Set([...(stopsOn && stopsOn < lastVest ? ['fullyVested'] : []), ...(exerciseLate ? ['exercise', 'sale'] : [])]);
+}
+
+function markCancelled(list, state, results) {
+  if (results.status !== 'ok') return list;
+  const cancelled = cancelledItems(state, results);
+  const marked = list.map((mark) => (cancelled.has(mark.id) ? { ...mark, cancelled: true, conflict: false } : mark));
+  return state.settings.whatIf.showBaseline ? marked : marked.filter((mark) => !mark.cancelled);
+}
+
+/** The what-if events, as purple diamonds below the spine (sheet 10). */
+function whatIfMarks(state, view) {
+  const { t, tf } = forView(view);
+  return sortEvents(state.events).map((event) => ({
+    id: event.id,
+    type: event.type,
+    date: event.date,
+    name: tf('timeline.whatIfMark', { event: t(`events.types.${event.type}.name`), date: event.date }),
+  }));
+}
+
+// Where vesting stops or speeds up, and what it leaves (walkthrough pages
+// 11 and 13): the kept count, the forfeited remainder and any acceleration.
+function vestingStop(state, results, view, lastVest) {
+  const { tf } = forView(view);
+  const { outcome } = results;
+  const stopsOn = outcome.acceleratedOn ?? outcome.lastDay;
+  if (!stopsOn || stopsOn >= lastVest) return null;
+  const forfeitedKey = view === 'admin' ? 'timeline.vesting.cancelledLastDay' : 'timeline.vesting.forfeitedLastDay';
+  const single = outcome.changeInControl?.acceleration === 'single' && outcome.acceleratedOn === outcome.changeInControl.closing;
+  return {
+    date: stopsOn,
+    baselineEnd: lastVest,
+    showBaseline: state.settings.whatIf.showBaseline,
+    kept: tf('timeline.vesting.vestedForfeited', { vested: outcome.kept }),
+    forfeited: outcome.forfeited > 0 ? tf(forfeitedKey, { forfeited: outcome.forfeited }) : null,
+    accelerated:
+      outcome.accelerated > 0
+        ? tf(single ? 'timeline.vesting.acceleratedSingle' : 'timeline.vesting.accelerated', { accelerated: outcome.accelerated, date: outcome.acceleratedOn })
+        : null,
+  };
+}
+
+/**
  * The timeline for a scenario that has results (status 'ok' or 'notModeled').
- * Returns { domain, range, years, events, expiry, vesting }:
+ * Returns { domain, range, years, events, whatIf, expiry, vesting }:
  * - domain: [first day, day after the last day] of the axis.
  * - years: [{ year, date }] for each Jan 1 on the axis.
  * - events: the spine's marks in date order, [{ id, kind, date, name, dateText }].
  *   kind 'event' is a filled dot, 'milestone' a hollow one (CLAUDE.md 7.8.4);
  *   conflict marks one a conflict names, while its lens is open.
+ * - whatIf: the what-if events, below the spine: [{ id, type, date, name }].
+ *   events marks a mark cancelled when a what-if cancels it (7.8.4).
  * - expiry: the expiration, which sits at the right end, past the axis when
  *   it's later (sheet 22A).
- * - vesting: { status: 'ok', start, firstVest, lastVest, vests: [{ date, cliff }], summary }
+ * - vesting: { status: 'ok', start, firstVest, lastVest, vests: [{ date, cliff }], summary, stop }
+ *   stop: null, or where a what-if stops or speeds up vesting, with its words.
  *   or { status: 'notModeled', start, end }.
  */
 export function timelineModel(state, results, view = 'participant', lenses = []) {
   const { t, tf } = forView(view);
   const start = vestingStart(state) < state.grant.date ? vestingStart(state) : state.grant.date;
-  const marks = markConflicts(
-    events(state, results, view).map((e) => ({ ...e, dateText: formatDate(e.date) })),
+  const marks = markCancelled(
+    markConflicts(
+      events(state, results, view).map((e) => ({ ...e, dateText: formatDate(e.date) })),
+      state,
+      results,
+      view,
+      lenses,
+    ),
     state,
     results,
-    view,
-    lenses,
   );
+  const whatIf = whatIfMarks(state, view);
   const tranches = results.status === 'ok' ? results.schedule.tranches : null;
   const vestEnd = tranches ? tranches.at(-1).date : addCalendarMonths(vestingStart(state), state.vesting.lengthMonths);
-  const last = maxDate([vestEnd, ...marks.map((e) => e.date)]);
+  const last = maxDate([vestEnd, ...marks.map((e) => e.date), ...whatIf.map((e) => e.date)]);
   const expiration = results.status === 'ok' ? results.expiration : null;
 
   let end = monthStart(addCalendarMonths(last, TAIL_MONTHS));
@@ -152,6 +222,7 @@ export function timelineModel(state, results, view = 'participant', lenses = [])
       lastVest: tranches.at(-1).date,
       vests: tranches.map((tr, i) => ({ date: tr.date, cliff: i === 0 && state.vesting.schedule !== 'periodic' })),
       summary: vestingSummary(state, tranches, view),
+      stop: vestingStop(state, results, view, tranches.at(-1).date),
     };
   } else {
     // Name what's left out (open question 46), from the finding stage 1 raised.
@@ -166,21 +237,5 @@ export function timelineModel(state, results, view = 'participant', lenses = [])
     };
   }
 
-  return { domain, range, years, events: marks, expiry, vesting };
-}
-
-/**
- * Lifts event labels that would overlap onto a second line (sheet 22 shows
- * one line; the full label layout is the design pass, milestone 8). widths
- * are the labels' widths in pixels; x their centers. Returns a row (0 or 1)
- * for each label, in the order given, which must be by date.
- */
-export function stackLabels(labels, gap = 12) {
-  const rightEdge = [-Infinity, -Infinity];
-  return labels.map(({ x, width }) => {
-    const left = x - width / 2;
-    const row = left >= rightEdge[0] + gap ? 0 : left >= rightEdge[1] + gap ? 1 : 0;
-    rightEdge[row] = Math.max(rightEdge[row], x + width / 2);
-    return row;
-  });
+  return { domain, range, years, events: marks, whatIf, expiry, vesting };
 }

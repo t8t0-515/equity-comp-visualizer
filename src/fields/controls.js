@@ -68,6 +68,16 @@ export const controls = {
       }),
     inputMode: 'decimal',
   },
+  // An exercise window, kept with its unit: { days: 90 } or { months: 12 }.
+  // The field shows and reads the number; the unit stays as the plan states
+  // it, and a window typed into an empty field is in days.
+  duration: {
+    display: (value) => (value && typeof value === 'object' ? shares(value.days ?? value.months) : shown(value, String)),
+    parse: (text) => reading(text, plainNumber),
+    inputMode: 'numeric',
+    unitOf: (value) => (value && typeof value === 'object' && 'months' in value ? 'months' : 'days'),
+    toValue: (n, current) => ({ [controls.duration.unitOf(current)]: n }),
+  },
   date: {
     display: (value) => (typeof value === 'string' && isIsoDate(value) ? formatDate(value) : shown(value, String)),
     parse: (text) => reading(text, readDate),

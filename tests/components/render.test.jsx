@@ -135,7 +135,9 @@ describe('settings panel (sheet 18)', () => {
           for (const path of section.fields) {
             const entry = fieldAt(path);
             if (!isShown(entry, state) || entry.more) continue;
-            expect(plain).toContain(t(`${entry.key}.label`, {}, view));
+            // Rows only the Settings editor shows (the vehicle, the expiration) stay out.
+            if (entry.panel === 'none') expect(plain).not.toContain(t(`${entry.key}.label`, {}, view));
+            else expect(plain).toContain(t(`${entry.key}.label`, {}, view));
           }
         }
       }
@@ -235,13 +237,22 @@ describe('Lens settings (sheets 13 and 18)', () => {
     expect(lensPanel(bad)).toContain('Enter a value from 0% to 15%.');
   });
 
-  it('adds a tab for each open band, in band order, and names a lens with no settings yet', () => {
+  it('adds a tab for each open band, in band order', () => {
     const two = applyChanges(defaults, { 'ui.lenses': ['whatIf', 'tax'], 'ui.focus': 'whatIf' });
     const markup = html(<LensSettings view="participant" ui={two.ui} state={two} results={compute(two)} eventCount={0} onChange={noop} onFocusLens={noop} />);
     expect(text(markup)).toMatch(/Tax .*What-if/);
     expect(markup).toMatch(/aria-pressed="true"[^>]*>.*?What-if/);
-    expect(text(markup)).toContain(t('lenses.whatIf.question', {}, 'participant'));
+    expect(text(markup)).toContain(t('lensSettings.whatIf.addEvent', {}, 'participant'));
     expect(lensPanel(defaults)).not.toContain('Accounting');
+  });
+
+  it('shows the Rule 144 lookback as a fixed row from the registry, in both views (sheet 6)', () => {
+    for (const view of VIEWS) {
+      const state = applyChanges(defaults, { 'ui.view': view, 'ui.lenses': ['whatIf'], 'ui.focus': 'whatIf' });
+      const plain = lensPanel(state);
+      expect(plain).toContain('Rule 144 lookback 3 months');
+      expect(plain).not.toContain('Form 144 still applies after leaving');
+    }
   });
 });
 
@@ -359,8 +370,12 @@ describe('timeline (sheet 22) and Details (sheet 24)', () => {
     const admin = html(<BottomPanel panel={bottomPanel(defaults, compute(defaults), 'admin', 'tax')} dimmed />);
     expect(admin).toContain('<th scope="col">W-2 box</th>');
     expect(admin).toContain('dimmed');
-    expect(bottomPanel(defaults, compute(defaults), 'participant', 'whatIf')).toBeNull();
     expect(bottomPanel(defaults, compute(defaults), 'participant', null)).toBeNull();
+    // What-if compares two columns (walkthrough page 11).
+    const term = { ...defaults, events: [{ id: 'e1', type: 'termination', date: '2027-10-01', reason: 'withoutCause' }] };
+    const whatIf = html(<BottomPanel panel={bottomPanel(term, compute(term), 'participant', 'whatIf')} dimmed={false} />);
+    expect(whatIf).toContain('<th scope="col" class="amount">Baseline</th><th scope="col" class="amount">With termination</th>');
+    expect(whatIf).toContain('<th scope="row">Forfeited</th><td class="amount">0</td><td class="amount">2,334</td>');
   });
 
   it('draws the Accounting panels: two cards, or the journal with debits and credits (screens 3 and 7)', () => {

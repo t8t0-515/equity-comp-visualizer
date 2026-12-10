@@ -10,6 +10,7 @@ import { hasKey, forView } from '../../lib/text.js';
 import { LENSES } from '../../state/ui.js';
 import { getPath } from '../../state/changes.js';
 import { accountingSummary } from './accountingSummary.js';
+import { EventCards } from './EventCards.jsx';
 import { Field } from './Field.jsx';
 import { displayValue, fieldLabel } from './fieldText.js';
 import { erroredPaths } from './ScenarioTab.jsx';
@@ -112,11 +113,12 @@ export function LensSettings({ view, ui, state, results, eventCount, onChange, o
   return (
     <div>
       {ui.lenses.length > 1 && <LensTabs view={view} lenses={ui.lenses} focus={lens} onFocusLens={onFocusLens} />}
-      <h3 className="eyebrow lens-settings-title">
+      <h2 className="eyebrow lens-settings-title">
         <span className={`lens-dot ${lens}`} aria-hidden="true" />
         {title}
-      </h3>
+      </h2>
       {entries.length === 0 && borrowed.length === 0 && <p className="field-hint">{t(`lenses.${lens}.question`)}</p>}
+      {groupForLens(lens).events && <EventCards view={view} state={state} results={results} onChange={onChange} />}
       {!last && borrowedList}
       {entries.map((entry) => (
         <Field
@@ -130,6 +132,12 @@ export function LensSettings({ view, ui, state, results, eventCount, onChange, o
         />
       ))}
       {last && borrowedList}
+      {/* Sending the notice is an admin task outside the model (CLAUDE.md 7.11.2). */}
+      {lens === 'whatIf' && view === 'admin' && (
+        <button type="button" className="button" aria-disabled="true" title={t('app.nextHelp')}>
+          {t('lensSettings.whatIf.admin.sendNotice')} <span className="badge-next">{t('app.next')}</span>
+        </button>
+      )}
       {lens === 'accounting' && <AccountingSummary summary={accountingSummary(state, results, view)} />}
       {entries.length > 0 && hasKey(note) && <p className="panel-note">{t(note)}</p>}
       {/* Accounting is the administrator's: participants get a way there (sheet 9, "Read-only state"). */}

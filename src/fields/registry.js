@@ -16,22 +16,33 @@
 //             Settings editor shows every field in both views.
 //   optionFormat  options that are numbers labeled by a format ('percent'),
 //             not by content keys.
+//   duration  (control) a length kept with its unit, { days } or { months },
+//             as the plan states it: 90 days, 12 months (sheet 6).
 //   links     (value) → changes: other settings a change to this one turns on
 //             with it, in the same Undo step (CLAUDE.md section 6: Section 16
 //             turns Affiliate on, and Affiliate can then be turned off).
+//   read      (fixed and derived rows) (state, results) → the raw values its
+//             words name, or null while they can't be known. These rows have
+//             a path under fixed. or derived. that is never in state.
+//
+// panel 'none' marks a row only the Settings editor shows.
 
 import { FIELD_LIMITS } from '../engine/validation.js';
 import { heldOnSaleDate, sellsAllHeld, separateSale, vestedOnExerciseDate } from '../engine/limits.js';
-import { latestRules } from '../engine/reference.js';
+import { latestRules, rulesForYear, yearOf } from '../engine/reference.js';
+import { isIsoDate } from '../lib/dates.js';
 import { effectiveValue } from '../engine/locks.js';
 import { cliffPercentFromLength } from '../engine/vesting.js';
 import { getPath } from '../state/changes.js';
 import { defaults } from '../state/defaults.js';
 
 export const GROUPS = ['grant', 'vest', 'plan', 'holder', 'tax', 'fil', 'acct', 'wi'];
-export const CONTROLS = ['number', 'money', 'percent', 'date', 'select', 'segment', 'toggle', 'fixed', 'derived'];
+export const CONTROLS = ['number', 'money', 'percent', 'date', 'select', 'segment', 'toggle', 'duration', 'fixed', 'derived'];
 export const LENS_TAGS = ['timeline', 'tax', 'filings', 'accounting', 'whatIf'];
-export const PANELS = ['both', 'participant', 'admin'];
+export const PANELS = ['both', 'participant', 'admin', 'none'];
+// Rows shown beside the settings that the reader can't change: a value set by
+// law or a rule (fixed), or one that follows from the settings (derived).
+export const READ_ONLY_CONTROLS = ['fixed', 'derived'];
 
 /** Engine helpers a registry entry can name, in limits or nullable.value. */
 export const helpers = { vestedOnExerciseDate, heldOnSaleDate, cliffPercentFromLength };
@@ -39,6 +50,8 @@ export const helpers = { vestedOnExerciseDate, heldOnSaleDate, cliffPercentFromL
 const EVERY_BAND = LENS_TAGS;
 const VESTING_ROW = ['timeline', 'accounting', 'whatIf']; // sheet 11: vesting schedule and start
 const SALE_ROW = ['timeline', 'tax', 'filings', 'whatIf']; // sheet 11: sale date, shares, price
+const WINDOW_ROW = ['timeline', 'whatIf']; // sheet 11: exercise windows, show the baseline
+const PLAN_TERM_ROW = ['timeline', 'accounting', 'whatIf']; // sheet 11: extend the window, acceleration
 
 const exercising = (s) => s.plan.exercise.enabled;
 const selling = (s) => s.plan.exercise.enabled && s.plan.sale.enabled;
@@ -72,13 +85,46 @@ function field(entry) {
   };
 }
 
+// A fixed or derived row: never in state, never edited, shown by the editor
+// (and by a side panel only where its panel says so).
+function readOnlyRow(entry) {
+  return { ...field({ panel: 'none', ...entry }), default: null, limits: null };
+}
+
+// The rules file for the exercise's year, or the latest one (CLAUDE.md 7.2.13).
+function exerciseRules(state) {
+  const { enabled, date } = state.plan.exercise;
+  const r = enabled && isIsoDate(date) ? rulesForYear(yearOf(date)) : null;
+  return r?.status === 'ok' ? r : rulesForYear(Infinity);
+}
+
 export const registry = [
+  // The vehicle: only NSO is modeled; the others show so the scope is visible
+  // (Settings editor groups sheet 1). The header's tabs show it too.
+  field({
+    path: 'vehicle',
+    group: 'grant',
+    control: 'select',
+    options: ['nso', 'iso', 'rsu', 'rsa', 'sar', 'espp'],
+    later: ['iso', 'rsu', 'rsa', 'sar', 'espp'],
+    panel: 'none',
+    lenses: EVERY_BAND,
+    key: 'fields.vehicle',
+  }),
   // Grant: editor group 1, How It Works sheet 4
   field({ path: 'grant.date', group: 'grant', control: 'date', lenses: EVERY_BAND, key: 'fields.grantDate' }),
   field({ path: 'grant.options', group: 'grant', control: 'number', lenses: ['timeline', 'filings', 'accounting', 'whatIf'], key: 'fields.optionsGranted' }),
   field({ path: 'grant.strike', group: 'grant', control: 'money', lenses: ['tax', 'accounting', 'whatIf'], key: 'fields.exercisePrice' }),
   field({ path: 'grant.fmvAtGrant', group: 'grant', control: 'money', lenses: ['accounting'], key: 'fields.fmvAtGrant' }),
   field({ path: 'grant.termYears', group: 'grant', control: 'segment', options: [5, 7, 10], lenses: ['timeline', 'accounting', 'whatIf'], key: 'fields.term' }),
+  readOnlyRow({
+    path: 'derived.expiration',
+    group: 'grant',
+    control: 'derived',
+    lenses: ['timeline', 'whatIf'],
+    read: (state, results) => (results?.status === 'ok' ? { expiration: results.expiration } : null),
+    key: 'fields.expiration',
+  }),
 
   // Vesting: editor group 2. "All at once" hides the cliff and rhythm fields.
   field({ path: 'vesting.schedule', group: 'vest', control: 'select', options: ['cliffThenPeriodic', 'periodic', 'allAtOnce'], lenses: VESTING_ROW, key: 'fields.vestingSchedule' }),
@@ -211,6 +257,27 @@ export const registry = [
     key: 'fields.stateRate',
   }),
   field({ path: 'settings.tax.participant.niit', group: 'tax', control: 'toggle', panel: 'participant', lenses: ['tax'], key: 'fields.niit' }),
+  // Set by law: the year's rates, from the rules file (Settings editor groups sheet 5).
+  readOnlyRow({
+    path: 'fixed.payrollRates',
+    group: 'tax',
+    control: 'fixed',
+    lenses: ['tax'],
+    read: (state) => {
+      const r = exerciseRules(state);
+      const v = r.values;
+      return {
+        supplementalRate: v.supplementalFlatRate,
+        mandatoryRate: v.mandatorySupplementalRate,
+        ssRate: v.socialSecurityRate,
+        medicareRate: v.medicareRate,
+        // With no exercise the latest file's own year; otherwise the exercise's, and the file it's projected from.
+        year: r.year === Infinity ? r.projectedFrom : r.year,
+        fromYear: r.year === Infinity ? null : r.projectedFrom,
+      };
+    },
+    key: 'fields.payrollRates',
+  }),
 
   // Filings: editor group 6, How It Works sheet 5. Company duties and the
   // window days are the administrator's; the 10b5-1 plan is the holder's.
@@ -262,6 +329,26 @@ export const registry = [
     nullable: { key: 'fields.tenb51Adoption.none' },
     lenses: ['filings'],
     key: 'fields.tenb51Adoption',
+  }),
+  // Set by rule (Settings editor groups sheet 6).
+  readOnlyRow({
+    path: 'fixed.form4Deadline',
+    group: 'fil',
+    control: 'fixed',
+    lenses: ['filings'],
+    read: (state) => ({ count: exerciseRules(state).values.form4BusinessDays }),
+    key: 'fields.form4Deadline',
+  }),
+  readOnlyRow({
+    path: 'fixed.form144Thresholds',
+    group: 'fil',
+    control: 'fixed',
+    lenses: ['filings'],
+    read: (state) => {
+      const { shares, dollars } = exerciseRules(state).values.form144;
+      return { form144Shares: shares, form144Dollars: dollars };
+    },
+    key: 'fields.form144Thresholds',
   }),
   // Accounting: editor group 7, How It Works sheet 6. Every setting is the
   // administrator's except plain language, which only changes the
@@ -333,8 +420,99 @@ export const registry = [
   field({ path: 'settings.accounting.volatility', group: 'acct', control: 'percent', owner: 'admin', panel: 'admin', lenses: ['filings', 'accounting'], key: 'fields.volatility' }),
   field({ path: 'settings.accounting.riskFreeRate', group: 'acct', control: 'percent', owner: 'admin', panel: 'admin', lenses: ['filings', 'accounting'], key: 'fields.riskFreeRate' }),
   field({ path: 'settings.accounting.dividendYield', group: 'acct', control: 'percent', owner: 'admin', panel: 'admin', lenses: ['filings', 'accounting'], key: 'fields.dividendYield' }),
+  // The fair value, under the inputs that produce it (Settings editor groups sheet 7).
+  readOnlyRow({
+    path: 'derived.fairValue',
+    group: 'acct',
+    control: 'derived',
+    lenses: ['filings', 'accounting'],
+    read: (state, results) => {
+      const a = results?.status === 'ok' ? results.accounting : null;
+      return a?.status === 'ok' ? { fairValue: a.fairValue.perOption, options: state.grant.options, totalExpense: a.fairValue.total } : null;
+    },
+    key: 'fields.fairValue',
+  }),
   field({ path: 'settings.accounting.plainLanguage', group: 'acct', control: 'toggle', panel: 'participant', lenses: ['accounting'], key: 'fields.plainLanguage' }),
+
+  // What-if and plan terms: editor group 8, How It Works sheets 6 and 11.
+  // Events are cards (eventFields below); these are the rules they follow.
+  // Plan terms are the administrator's; the participant's event card reads
+  // the window "From the plan" (Settings editor groups sheet 8).
+  field({ path: 'settings.whatIf.showBaseline', group: 'wi', control: 'toggle', lenses: WINDOW_ROW, key: 'fields.showBaseline' }),
+  field({ path: 'settings.whatIf.windows.voluntaryOrWithoutCause', group: 'wi', control: 'duration', owner: 'admin', panel: 'admin', lenses: WINDOW_ROW, key: 'fields.windowVoluntary' }),
+  field({ path: 'settings.whatIf.windows.deathOrDisability', group: 'wi', control: 'duration', owner: 'admin', panel: 'admin', lenses: WINDOW_ROW, key: 'fields.windowDeathDisability' }),
+  field({
+    path: 'settings.whatIf.windows.forCause',
+    group: 'wi',
+    control: 'duration',
+    owner: 'admin',
+    panel: 'admin',
+    nullable: { key: 'fields.windowForCause.none' },
+    lenses: WINDOW_ROW,
+    key: 'fields.windowForCause',
+  }),
+  field({ path: 'settings.whatIf.extendWindow', group: 'wi', control: 'toggle', owner: 'admin', panel: 'admin', lenses: PLAN_TERM_ROW, key: 'fields.extendWindow' }),
+  field({
+    path: 'settings.whatIf.acceleration.type',
+    group: 'wi',
+    control: 'segment',
+    options: ['none', 'single', 'double'],
+    owner: 'admin',
+    lenses: PLAN_TERM_ROW,
+    key: 'fields.acceleration',
+  }),
+  field({
+    path: 'settings.whatIf.acceleration.windowMonths',
+    group: 'wi',
+    control: 'number',
+    owner: 'admin',
+    when: (s) => s.settings.whatIf.acceleration.type === 'double',
+    lenses: PLAN_TERM_ROW,
+    key: 'fields.accelerationWindow',
+  }),
+  // Affiliate status after the last day (CLAUDE.md 7.2.10); the side panel shows it too.
+  readOnlyRow({
+    path: 'fixed.rule144Lookback',
+    group: 'wi',
+    control: 'fixed',
+    panel: 'both',
+    lenses: ['filings', 'whatIf'],
+    read: (state) => ({ count: exerciseRules(state).values.rule144LookbackMonths }),
+    key: 'fields.rule144Lookback',
+  }),
 ];
+
+/** The entries that are settings, each at a state path. */
+export const settings = registry.filter((entry) => !READ_ONLY_CONTROLS.includes(entry.control));
+
+/**
+ * The fields of each event type, as templates: path is relative to the
+ * event. Events live in an array that starts empty, so their fields can't be
+ * entries above; eventEntry() makes one for a given event (CLAUDE.md
+ * section 4). Every event touches every band (sheet 11, "Events").
+ */
+export const EVENT_TYPES = ['termination', 'changeInControl', 'death', 'disability', 'leave', 'stockSplit', 'repricing', 'divorce', 'gift'];
+export const BUILT_EVENTS = ['termination', 'changeInControl'];
+export const eventFields = {
+  termination: [
+    { name: 'date', control: 'date', key: 'fields.lastDay' },
+    { name: 'reason', control: 'select', options: ['withoutCause', 'voluntary', 'forCause', 'retirement'], key: 'fields.terminationReason' },
+  ],
+  changeInControl: [
+    { name: 'date', control: 'date', key: 'fields.closingDate' },
+    { name: 'dealPrice', control: 'money', key: 'fields.dealPrice' },
+    { name: 'treatment', control: 'select', options: ['assumed', 'cashOut', 'cancelled'], key: 'fields.treatment' },
+  ],
+};
+
+/** The registry entry for one field of the event at index i. */
+export function eventEntry(template, i) {
+  return {
+    ...field({ ...template, path: `events.${i}.${template.name}`, group: 'wi', lenses: EVERY_BAND }),
+    default: null,
+    limits: template.name === 'dealPrice' ? { above: 0 } : null,
+  };
+}
 
 const BY_PATH = new Map(registry.map((entry) => [entry.path, entry]));
 
@@ -354,11 +532,14 @@ export function withLinks(changes) {
 /** Whether a field shows for this state. */
 export const isShown = (entry, state) => (entry.when ? entry.when(state) : true);
 
-/** Whether the field can be edited in this view: admin-owned fields are read-only for participants. */
-export const isEditable = (entry, view) => entry.owner === 'both' || view === 'admin';
+/** Whether the field can be edited in this view: admin-owned fields are read-only for participants, and fixed and derived rows for everyone. */
+export const isEditable = (entry, view) => !READ_ONLY_CONTROLS.includes(entry.control) && (entry.owner === 'both' || view === 'admin');
 
 /** Whether this view's lens side panel shows the field (sheet 5, "Shown in"). */
 export const inPanel = (entry, view) => entry.panel === 'both' || entry.panel === view;
+
+/** Whether a side panel (the Scenario tab or a lens's) shows the field at all. */
+export const inSidePanel = (entry) => entry.panel !== 'none';
 
 /**
  * Whether a value is one this field could hold. Typed fields accept any plain
@@ -366,7 +547,9 @@ export const inPanel = (entry, view) => entry.panel === 'both' || entry.panel ==
  * Choices must be an option that isn't "later"; toggles must be true or false.
  */
 export function acceptsValue(entry, value) {
-  if (entry.control === 'toggle') return typeof value === 'boolean';
+  // A switch that starts unset (null) reads as off.
+  if (entry.control === 'toggle') return typeof value === 'boolean' || (value === null && entry.default === null);
+  if (entry.control === 'duration' && value !== null && typeof value === 'object') return ['days', 'months'].some((unit) => unit in value);
   if (entry.options) return entry.options.includes(value) && !(entry.later ?? []).includes(value);
   if (entry.nullable && value === null) return true;
   return value === null || ['string', 'number', 'boolean'].includes(typeof value);

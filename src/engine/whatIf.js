@@ -8,8 +8,8 @@ import { vestedOn } from './vesting.js';
 const BUILT = new Set(['termination', 'changeInControl']);
 const TYPE_ORDER = { changeInControl: 0, termination: 1 }; // same date: change in control first (7.7.1)
 
-// Reasons treated as a qualifying termination for a double trigger.
-// Open question 29: confirm only "without cause" qualifies.
+// Reasons treated as a qualifying termination for a double trigger: only
+// "without cause" (CLAUDE.md 7.3.4, open question 28, settled Dec 10, 2026).
 const QUALIFYING = new Set(['withoutCause']);
 
 export function sortEvents(events) {
@@ -125,4 +125,16 @@ export function applyEvents({ state, schedule, expiration, rulesFor }) {
     forfeited: grant.options - kept,
     notModeled,
   };
+}
+
+/**
+ * Options the holder can exercise on a date once the events apply (CLAUDE.md
+ * 7.11.7): vested on the schedule, everything after an acceleration, and
+ * from the last day on, only what was kept. Stage 7 checks the exercise
+ * against it.
+ */
+export function exercisableOn({ outcome, schedule, options, date }) {
+  if (outcome.acceleratedOn && date >= outcome.acceleratedOn) return options;
+  if (outcome.lastDay && date >= outcome.lastDay) return outcome.kept;
+  return vestedOn(schedule, date);
 }

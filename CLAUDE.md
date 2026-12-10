@@ -151,8 +151,12 @@ Each stage reads only what earlier stages produced.
 }
 ```
 
-- Fixed values (the Form 4 deadline, the Form 144 thresholds, the year's rates) have entries with `control: 'fixed'` and a `source`. They show as locked rows and are never written to state.
+- Fixed values (the Form 4 deadline, the Form 144 thresholds, the year's rates, the Rule 144 lookback) have entries with `control: 'fixed'`. They show as locked rows and are never written to state.
 - A derived value shown beside its inputs (expiration, fair value) has `control: 'derived'` and reads from the results.
+- Both kinds have a path under `fixed.` or `derived.`, which is never in state, and a `read(state, results)` that gives the values their words name: fixed ones from the year file, derived ones from the results. Their source line ("Fixed · Rule 144(h)", "Calculated") is in `content.json` with their label.
+- `panel` names the views whose side panel shows a field. `panel: 'none'` marks a row only the Settings editor shows: the vehicle, and fixed and derived rows unless they say otherwise.
+- An exercise window has `control: 'duration'`: its value keeps its unit, `{ days: 90 }` or `{ months: 12 }`, as the plan states it. The field reads the number, and the unit stays.
+- **Event fields.** Events live in an array that starts empty, so their fields aren't registry entries. `eventFields` in `registry.js` holds a template per event type (date, reason, closing date, deal price, treatment), and `eventEntry(template, i)` makes the entry for event *i*, with the path `events.{i}.{name}`. Every editing surface draws event fields from these, and they take the Events row's lens tags (every lens, sheet 11).
 - Validation and limits live in the engine (pipeline stage 2), not in the registry. The registry only names which check applies.
 
 **The editor works on a draft.**
@@ -193,7 +197,7 @@ equity-comp-visualizer/
 ├── tools/                     pdfpage.cjs, a dev tool (section 11)
 ├── src/
 │   ├── main.jsx · App.jsx
-│   ├── state/       defaults.js · useAppState.js · urlSync.js · migrations.js · changes.js · ui.js
+│   ├── state/       defaults.js · useAppState.js · urlSync.js · migrations.js · changes.js · ui.js · events.js
 │   ├── engine/      compute.js · vesting.js · tax.js · filings.js · accounting.js
 │   │                valuation.js · whatIf.js · conflicts.js · locks.js · invariants.js
 │   │                validation.js · limits.js · reference.js
@@ -222,9 +226,12 @@ This differs from the How It's Built doc in five places:
   - `engine/validation.js` (stage 2), `engine/limits.js` (limits that depend on the scenario, such as shares held on the sale date) and `engine/reference.js` (stage 1, the year files).
   - `state/changes.js` (reading and writing state paths) and `state/ui.js` (the view, lenses, focus and selection).
   - `fields/controls.js` (how each control shows, parses and formats a value).
-  - A pure helper beside a component that needs one, so its words and layout are tested without a browser: `GrantStrip/phrases.js`, `SettingsPanel/fieldText.js`, `SettingsPanel/accountingSummary.js` (the Accounting panel's summary rows and fair-value box), `Timeline/model.js`, `Timeline/taxBand.js`, `Timeline/filingsBand.js` and `Timeline/accountingBand.js` (one band model per lens), `DetailsPanel/details.js` and `DetailsPanel/accountingValues.js` (the Accounting topics' values), `ConflictBanner/banner.js` (the banner's words, buttons and the lens conflict counts), and the panel models `panels/participant/tax.js`, `panels/admin/tax.js`, `panels/participant/filings.js`, `panels/admin/filings.js`, `panels/participant/accounting.js` and `panels/admin/accounting.js`.
+  - A pure helper beside a component that needs one, so its words and layout are tested without a browser: `GrantStrip/phrases.js`, `SettingsPanel/fieldText.js`, `SettingsPanel/accountingSummary.js` (the Accounting panel's summary rows and fair-value box), `Timeline/model.js`, `Timeline/taxBand.js`, `Timeline/filingsBand.js`, `Timeline/accountingBand.js` and `Timeline/whatIfBand.js` (one band model per lens), `DetailsPanel/details.js` and `DetailsPanel/accountingValues.js` (the Accounting topics' values), `ConflictBanner/banner.js` (the banner's words, buttons and the lens conflict counts), and the panel models `panels/participant/tax.js`, `panels/admin/tax.js`, `panels/participant/filings.js`, `panels/admin/filings.js`, `panels/participant/accounting.js`, `panels/admin/accounting.js`, `panels/participant/whatIf.js` and `panels/admin/whatIf.js`.
   - `panels/panel.js` (what every bottom panel shares), `panels/filingsCalendar.js` (the dated lines both Filings panels share) and `panels/BottomPanel.jsx`, which draws whichever panel the lens in focus has. The panel folders hold models, not components.
   - `tests/fixtures/dependency-matrix.json`, How It Works sheet 11 as data, which the registry's lens tags are checked against.
+  - `state/events.js` (adding and removing what-if events, and a new event's starting values), with `SettingsPanel/eventCards.js` (the event cards' words) and `SettingsPanel/EventCards.jsx` (the cards and the Add event menu).
+  - The Settings editor's pure models beside its components: `SettingsEditor/draft.js` (the draft, its changes and the change counts), `SettingsEditor/impact.js` (the impact preview, the notes under fields and the note after Apply) and `SettingsEditor/editorModel.js` (the groups, their rows, read-only blocks, search and "Show only changed"). `SettingsEditor/SettingsEditor.jsx` is the dialog, and `SettingsEditor/AppliedNote.jsx` the note after Apply. `tests/fields/editor.test.jsx` holds section 4's editor tests.
+  - `Timeline/measure.js` (text widths for the timeline's layout, measured with a canvas), with the pure placement in `lib/layout.js`.
   - `tools/pdfpage.cjs`, which extracts a wireframe page as an image (section 11). Nothing in `src/` or `tests/` imports it.
 
 ### Using content.json
@@ -287,6 +294,8 @@ export const defaults = {
 - State income tax rate: 0% to 15%, or empty for none (open question 49).
 - Acceleration window: 3 to 24 months.
 - Trading window days (close day and closed-through day): whole days from 1 to 31. A day past the end of a short month means its last day (open question 53).
+- Exercise windows: a whole number of days or months, 1 or more. For cause may be empty, for none. There's no upper limit, since a window never runs past the original expiration (7.7.3).
+- Deal price: above $0.
 - Event dates fall within the grant's life.
 
 **One definition per setting:**
@@ -367,7 +376,7 @@ These are the judgment calls. Each one is decided here so the engine, the tests 
    - The cliff vests floor(options × cliff months ÷ length) unless a percent is typed.
    - The last vest brings the total to the grant.
 3. **Termination:** vests dated on or before the last day count. Everything later is forfeited.
-4. **Change in control, double trigger:** a qualifying termination within the window, counted with `addMonths` from closing, accelerates every unvested option on the termination date.
+4. **Change in control, double trigger:** a qualifying termination within the window, counted with `addMonths` from closing, accelerates every unvested option on the termination date. Only a termination without cause qualifies (open question 28, settled Dec 10, 2026).
 
 ### 7.4 Tax
 
@@ -483,6 +492,7 @@ These are the judgment calls. Each one is decided here so the engine, the tests 
    - All three are settings.
 3. Extending a window is a modification (ASC 718-20-35-3). The window can't run past the original expiration.
 4. Assumed options are shown in the original share terms.
+5. **Cash-out and cancel** (open question 20, settled Dec 10, 2026): a change in control's treatment can be picked as either, but only Assumed has rules in version 1. The other two show as Not modeled, with no numbers, and change no outcome.
 
 ### 7.8 Display
 
@@ -537,6 +547,24 @@ These are the judgment calls. Each one is decided here so the engine, the tests 
    - The participant caption's "about {amount} a full quarter" = total cost × 3 ÷ months of service, to whole dollars, counting months from the grant date to the last vest date: $18,200 × 3 ÷ 48 = $1,138. It shows only for straight-line attribution with no termination or change in control. It describes the pace; the bars still post 7.6.3's amounts.
    - The administrator's journal shows one quarter: its expense and deferred tax entries, then the dated entries that fall in it (a reversal, the exercise, an expiry). With no bar selected it shows the last quarter that ends before the exercise, or the last quarter when there's no exercise. By default that's Q4 2027: $1,146 and $241, then the exercise entries.
    - "Explain in plain language" changes only the Participant view's words. With it off, the participant reads the administrator's terms. It never changes a number (open question 55).
+14. **The What-if band and panels** (milestone 6):
+   - A new event starts on the wireframes' example date (a termination Oct 1, 2027 without cause; a change in control Jun 1, 2027, assumed, at $30), or 12 months after the grant when that date falls outside the grant's life. The reader then edits it.
+   - What an event cancels stays on screen: dashed and struck through on the spine, dimmed and struck through in the grant strip, unless "Show the baseline" is off. It cancels the full vest when vesting stops before the last vest, and the exercise and sale when the exercise falls after the window.
+   - The purple pill names a single event and its date ("What-if: termination Oct 1, 2027"), or counts several ("What-if: 2 events").
+   - The participant panel compares the baseline with the events. Without acceleration it shows options that vest, forfeited, last day to exercise and cash to exercise all vested (walkthrough page 11). With acceleration it shows vested on schedule, accelerated, forfeited and last day to exercise (page 15). Its note values every kept option at the deal price when a deal accelerated them, or else at the plan's FMV in the year the exercise would happen, with the plan's date moved into the window.
+   - The administrator's tasks are dated and sorted by date. The window notice and the 280G check carry a month, not a day. The Rule 144 lookback reads "To {date}". An exercise inside the window adds its withholding and its excess tax benefit (or shortfall). "Cancel anything still unexercised" shows on the close date only while the plan leaves kept options unexercised.
+   - Events the tool doesn't model show in both panels as notes, with no numbers (section 4).
+   - Details topics that no chip opens (the ISO comparison, what happens to unvested options, affiliate status after leaving) are listed under the topic they belong to as "More on this". A termination for cause, which has no window, opens "No exercise window" (7.7.2) instead of the window topic.
+15. **Layout and accessibility** (milestone 8, settled Dec 10, 2026; open questions 40 and 43):
+   - **Labels never collide.** Timeline labels, chips and span words are sized from their text, measured in the browser with a canvas in the page's font (`Timeline/measure.js`). Tests, which have no canvas, use `estimateWidth` in `lib/layout.js`, which leans wide.
+   - Spine labels are centered on their dates, kept inside the track, and lifted a line for each label they'd run into, with no limit on lines. Chips stack the same way in their band.
+   - A span is packed together with its words. The holding period's words sit under it. A what-if window's words sit after the bar, or before it when they'd run off the end. Trading windows are cut at the ends of the axis.
+   - `tests/components/timelineLayout.test.js` lays out every answer-key scenario in both views at three widths and checks that nothing overlaps or leaves its track.
+   - **The holder phrase** in the grant strip is segments: who holds the grant and whether they're an insider, a director's "Section 16 · affiliate", and the company. Each is outlined only when its own settings differ from the default (sheets 19B and 19E). Plain neighbors keep the "·" between them.
+   - **Colors live in `tokens.css` only.** Lens text, banner text and the text neutrals (ink 900, 700 and 600) meet WCAG AA on white, on the lightest gray and on their fills; lens lines meet 3:1. Ink 400 is only for inactive controls (dimmed, disabled, "Next"), which WCAG 1.4.3 exempts.
+   - **Focus is always visible.** One `:focus-visible` ring for every control, and the end of `app.css` keeps it on controls that draw their own selected or pressed ring.
+   - **Names include the visible words.** A control whose name adds words puts its visible text first ("Filings 1 conflict · in focus", WCAG 2.5.3).
+   - **Tooltips stay on the page.** On the right-hand lens buttons they open leftward, so nothing makes the page scroll sideways at 1,100px.
 
 ### 7.9 Known differences from the wireframes
 
@@ -549,6 +577,8 @@ Three figures differ by $1. The wireframes still show the old values, and the an
 | IFRS 2 expense for 2026, 5% forfeiture estimate | $9,461 | $9,460 | Settings editor screen 6 |
 
 With $40, the deferred tax account closes to exactly zero: $1,632 booked, then $40 reversed and $1,592 written off. With $41 it would be off by $1.
+
+One fix also differs. The walkthrough (page 12) applies "Exercise 1,666 by Dec 30" as an exercise on Dec 1, 2027. The fix writes Dec 30, 2027, the date its button names (7.11.7). Every tax figure is the same: the same FMV, and wages on the 2027 W-2. Section 8's "exercise Dec 1, 2027" rows stay as their own scenario.
 
 One severity also differs. The rules doc lists "withholding below the estimated tax" as a warning, but the screens show it only in Details, as the withholding gap. Treat it as a notice, so the default screen has no amber banner.
 
@@ -591,6 +621,28 @@ Everything else open is listed in `docs/open-questions.md`, each with the milest
    - Switching the view, opening or closing lenses, moving the focus and selecting aren't steps. Undo leaves them as they are, unless the step it undoes changed them (Reset changes the lenses). Everything else returns exactly to the state before the step.
    - A typed field updates state on every keystroke that reads as a value. On leaving the field, text that doesn't is stored as typed, so it stays in the field, shows its input error and travels in the link. A field that can follow another value stores null when left empty.
    - A link opened in the tab starts a fresh history.
+7. **What a what-if breaks** (open questions 18 and 19, settled Dec 10, 2026).
+   - Stage 2 checks the exercise against the baseline schedule only. A plan that a what-if breaks is a stage-7 conflict: an exercise after the window (`exerciseAfterWindow`), or more options exercised than the events leave (`exerciseMoreThanVested`, checked only when the exercise is inside any window).
+   - A change in control on or before the exercise date can accelerate vesting, so stage 2 skips its vested checks then, and `exerciseMoreThanVested` does the checking. What can be exercised on a date: vested on the schedule; every option from an acceleration on; and from the last day on, only what was kept.
+   - The participant's fix for an exercise after the window writes the window's close date and every kept option: "Exercise 1,666 by Dec 30" writes Dec 30, 2027 and 1,666. The walkthrough's Dec 1, 2027 is listed in 7.9.
+   - The lapse warning's fix: with no exercise planned, it plans one for every kept option on the close date. With an exercise in the window for fewer, it raises the shares to every kept option and keeps the date. With the exercise before the last day it offers none, since version 1 has one exercise.
+   - The administrator's words offer no exercise fix. They offer "Add to the notice" (Next), "Extend the window" (opens the setting) and "Try a 12-month window", which sets the voluntary or without-cause window to 12 months. It shows only when that window would reach the exercise date and the original expiration, and not for cause. The 12 months is a suggestion to try, not a rule; it lives in `rules/conflictRules.js`. The participant's Details topic on the window offers the same button.
+8. **The Settings editor** (milestone 7, settled Dec 10, 2026).
+   - **Counting changes.** A change is one registry setting that differs, plus one for each event added, removed or edited (matched by id). An exercise window is one change whatever its unit. The header chip counts the draft against the defaults ("3 changes from the defaults"). Apply, its button and the note after it count the draft against the live state.
+   - **The impact preview** compares a fixed list of values per lens, read from both sides' results:
+     - Timeline: expiration, the first vest and its shares, fully vested.
+     - Tax: income at exercise, withheld, the gain, net, extra at filing, cash needed; employer FICA for the administrator and state tax for the participant.
+     - Filings: each Form 4 (its due date when that moves, else its shares), Form 144, the first sale under a 10b5-1 plan, the income form and the 1099-B.
+     - Accounting: expense by fiscal year, fair value, total cost, a reversal, the excess tax benefit or shortfall and where it goes, the cash at exercise, a deferred tax write-off.
+     - What-if: options kept, forfeited and accelerated, and the window's close.
+   - Only values that differ show, old → new, four to a card, the rest under "+ N more". A value one side lacks reads "None", a lens one side can't model reads "Not modeled", and a fiscal year with no quarters on one side reads $0. The Timeline card shows only when it moves, and the What-if card only when either side has an event.
+   - Conflicts and warnings the draft clears or adds show on their lens's card (the lens whose button counts them, 7.5.4; the 409A warning under Tax) and in the summary line ("9 values change · 1 date moves · 1 conflict clears"). Notices aren't listed.
+   - "Withholding unchanged" tops a Tax card without a withholding row, and "Expense unchanged" an Accounting card where no year's expense moved. When the participant's Tax card changes but withholding doesn't, the summary adds "Withholding stays {amount}: the company sets it" (screen 5). Otherwise it names the lenses that didn't change.
+   - **Notes under fields.** Each conflict or warning in the draft shows under the first setting its fix writes, or else the setting its first item names (sale → sale date, exercise → shares exercised, grant → exercise price). One the draft clears says so in the same place.
+   - **Read-only rows.** In the Participant view, `owner: 'admin'` rows sit in a block headed "Set by the company · read-only in this view" ("From the plan" for What-if), with "Edit as Administrator". A group the participant can only reword reads "View only" (Accounting). The Accounting group also shows the corporate rate, read-only, with "Change in Tax" (groups sheet 7); it stays a Tax setting.
+   - **Search** looks at labels, hints and glossary term names in every group, read-only rows included.
+   - **After Apply** a green note lists each setting old → new and the conflicts cleared, with Undo and Edit again, until the scenario next changes. An open band the change moved reads "Updated", and a closed lens's button gets a dot. A band moved when its impact card would show; the Events row moved when the exercise, the sale or an event changed.
+   - **Where it opens.** Each part of the grant strip opens the editor at its setting, the What-if pill at the events, the administrator's accounting pill at the standard, "Edit scenario" at the grant date, and a banner's open button at its setting (section 4). The strip's red "needs a fix" pills still go to the side panel field, where the bad value is.
 
 ---
 

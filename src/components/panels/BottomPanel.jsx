@@ -9,12 +9,15 @@ import { adminTaxPanel } from './admin/tax.js';
 import { participantAccountingPanel } from './participant/accounting.js';
 import { participantFilingsPanel } from './participant/filings.js';
 import { participantTaxPanel } from './participant/tax.js';
+import { adminWhatIfPanel } from './admin/whatIf.js';
+import { participantWhatIfPanel } from './participant/whatIf.js';
 
-// The panel each lens draws, by view. What-if joins with its milestone (6).
+// The panel each lens draws, by view.
 const PANELS = {
   tax: { participant: participantTaxPanel, admin: adminTaxPanel },
   filings: { participant: participantFilingsPanel, admin: adminFilingsPanel },
   accounting: { participant: participantAccountingPanel, admin: adminAccountingPanel },
+  whatIf: { participant: participantWhatIfPanel, admin: adminWhatIfPanel },
 };
 
 /** The panel for the lens in focus, or null when it has none. The selection picks the journal's quarter. */
@@ -37,10 +40,12 @@ export function BottomPanel({ panel, dimmed }) {
           {panel.columns && (
             <thead>
               <tr>
-                <th scope="col">{panel.columns[0]}</th>
-                <th scope="col" className="amount">
-                  {panel.columns[1]}
-                </th>
+                <th scope="col">{panel.cornerHidden ? <span className="sr-only">{panel.columns[0]}</span> : panel.columns[0]}</th>
+                {panel.columns.slice(1).map((c) => (
+                  <th key={c} scope="col" className="amount">
+                    {c}
+                  </th>
+                ))}
               </tr>
             </thead>
           )}
@@ -51,7 +56,11 @@ export function BottomPanel({ panel, dimmed }) {
                   {r.label}
                   {r.tag && <span className="row-tag">{r.tag}</span>}
                 </th>
-                <td className="amount">{r.amount}</td>
+                {(r.values ?? [r.amount]).map((v, i) => (
+                  <td key={i} className="amount">
+                    {v}
+                  </td>
+                ))}
               </tr>
             ))}
           </tbody>

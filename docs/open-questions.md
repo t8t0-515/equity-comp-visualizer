@@ -9,12 +9,6 @@ These questions came from comparing CLAUDE.md with the docs. Each one is settled
     - Are shares rounded up to whole shares?
     - Where does leftover cash go?
 
-## Before milestone 6 (What-if)
-
-18. **Exercise after the window: input error or conflict?** content.json has both `scenarioTab.errors.afterWindow` and `banner.messages.exerciseAfterWindow`. *Recommended:* stage 2 checks only the baseline vesting schedule, and anything a what-if causes is a stage-7 conflict. That includes exercising 2,000 shares when only 1,666 are kept.
-19. **Fix date.** Which date does "Exercise 1,666 by Dec 30" write? The walkthrough and section 8 use Dec 1, 2027.
-20. **Change in control.** "Cash-out" and "Cancel" appear on the event card, but there are rules only for "Assumed". Build them, or show them as Not modeled?
-
 ## Raised in milestone 1 (vesting)
 
 23. **Typed cliff percent.** When a cliff percent is typed, how do the remaining options vest after the cliff? The engine shows it as Not modeled for now.
@@ -24,7 +18,6 @@ These questions came from comparing CLAUDE.md with the docs. Each one is settled
 
 ## Raised in milestone 1 (engine)
 
-28. **Which terminations trigger double-trigger acceleration.** The engine accelerates only on "without cause". Should "good reason" (if added) or death and disability also qualify? CLAUDE.md 7.3.4 says "a qualifying termination" without listing them.
 29. **Form 144 due date.** The engine dates the Form 144 on the sale date (filed no later than placing the order, Rule 144(h)). Confirm the timeline should show it there.
 30. **Gain tax rounding.** The engine rounds the income-tax part and the NIIT part separately, then adds them (7.1.3: round each component). Every section 8 figure is the same either way. Confirm.
 32. **Blackouts and a 10b5-1 plan.** The engine doesn't raise the blackout conflict for a sale on or after the plan's first permitted sale date. The banner text implies this ("or set up a 10b5-1 plan well before"), but the brief doesn't say it. Confirm.
@@ -44,6 +37,10 @@ These questions came from comparing CLAUDE.md with the docs. Each one is settled
 
 ## Settled
 
+- **18. Exercise after the window:** a stage-7 conflict, as is exercising more than the events leave; stage 2 checks only the baseline schedule (CLAUDE.md 7.11.7). Settled Dec 10, 2026.
+- **19. Fix date:** the window's close date, with every kept option (CLAUDE.md 7.11.7). The walkthrough's Dec 1 is in 7.9. Settled Dec 10, 2026.
+- **20. Cash-out and cancel:** Not modeled in version 1 (CLAUDE.md 7.7.5). Settled Dec 10, 2026.
+- **28. Qualifying terminations:** only without cause triggers double-trigger acceleration (CLAUDE.md 7.3.4). Settled Dec 10, 2026.
 - **12. Earnings dates:** 10-Q 40 days and 10-K 60 days after period end, fixed in `rules/filingRules.js`; MNPI 8-Ks aren't modeled (CLAUDE.md 7.5.5). Settled Dec 9, 2026, with 31.
 - **13. Proxy date:** 120 days after the fiscal year end, one row per proxy from the grant through the exercise (CLAUDE.md 7.5.6). Settled Dec 9, 2026.
 - **14. Pre-clearance banner:** the same conflict and fix in the admin voice (CLAUDE.md 7.5.7). Settled Dec 9, 2026.
@@ -63,9 +60,9 @@ These questions came from comparing CLAUDE.md with the docs. Each one is settled
 - **37. When the band count names the focus:** the band count names the lens in focus whenever two or more bands are open, so it reads the same in every state.
 - **38. Term and FMV at grant in the strip:** the strip adds "7-yr term" for a term other than the default, and "FMV $12.00 at grant" for an FMV at grant other than the exercise price, each as its own outlined part (`grantStrip.term`, `grantStrip.fmvAtGrant`). The FMV is compared with the price, not the default, so a grant priced at FMV never mentions it.
 - **39. Same-day sale fields:** a same-day sale sells every share held on the exercise date at the FMV at exercise. The sale date, price and "all exercised" switch leave the Scenario tab, and their stored values are kept (CLAUDE.md 7.11.1, sheet 19C).
-- **40. Outlining part of the holder phrase:** split the company part of the holder phrase into its own content key in the design pass (milestone 8), so only the holder part is outlined, as on sheets 19B and 19E.
+- **40. Outlining part of the holder phrase:** the holder phrase is segments, each outlined only when its own settings differ, as on sheets 19B and 19E (CLAUDE.md 7.8.15). Built in milestone 8.
 - **42. Hints that read an invalid field:** a hint whose value comes from a field that needs a fix is hidden (`HINT_SOURCES` in `SettingsPanel/fieldText.js`).
-- **43. Timeline labels that collide:** lifting a colliding label onto a second line stays until the design pass (milestone 8) settles the layout with `lib/layout.js`.
+- **43. Timeline labels that collide:** labels are sized from measured text and stack into as many lines as they need, so none collides or leaves the track (CLAUDE.md 7.8.15, `lib/layout.js`). Built in milestone 8.
 - **44. Cents in the strip:** per-share prices show cents in the strip too ("$25.00"), per CLAUDE.md 7.1.2. Sheet 19's "$25" is the wireframe's shorthand.
 - **45. Vesting in words for other shapes:** `timeline.vesting.summaryPeriodic` ("1/48 a month, with no cliff", also used for a 0-month cliff) and `summaryAllAtOnce` ("All at once on Jan 15, 2030").
 - **46. Why vesting is Not modeled:** `states.notModeledItems.cliffPercent` and `roundEachSettleLast` each name what's left out. The vesting row shows the label and gives screen readers the line; Details shows them once it has topics (milestone 3).
@@ -75,4 +72,4 @@ These questions came from comparing CLAUDE.md with the docs. Each one is settled
 ## Minor
 
 21. **Partial crossings.** Does "partial crossings show as Not modeled" (CLAUDE.md 7.4.3) mean the spread itself crosses the threshold? The engine can't see other wages.
-22. **Export and proxy preview.** "Export CSV" and "Preview the table row" appear in the wireframes, but sheet 16 lists both as Next. Leave them out of v1?
+22. **Export and proxy preview.** "Export CSV" and "Preview the table row" appear in the wireframes, but sheet 16 lists both as Next. Leave them out of v1? "Add to calendar" on the administrator's What-if tasks (Participant vs Admin screen 8) is the same kind of export, and is left out until this is settled.

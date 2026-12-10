@@ -10,21 +10,42 @@
 // (sheets 8 and 22C).
 
 import { addCalendarDays } from '../../lib/dates.js';
-import { packRows } from '../../lib/layout.js';
+import { centeredLeft, packRows } from '../../lib/layout.js';
 import { forView, tf as fill } from '../../lib/text.js';
+import { textWidth } from './measure.js';
 import { chipSelection } from './taxBand.js';
 
-// Rough widths of a character in a chip's title (12px, semibold) and sub
-// line (11px), for laying out before anything is measured.
-const TITLE_CHAR = 6.9;
-const SUB_CHAR = 6.1;
+// A chip's padding and border, left and right; its title is 12px semibold
+// and its sub line 11px (app.css).
 const CHIP_PADDING = 22;
 const CHIP_ROW = 46;
 const SPAN_ROW = 30;
-const PROMPT_CHAR = 6.6;
 const GAP = 8;
 
-const chipWidth = (chip) => Math.ceil(Math.max(chip.title.length * TITLE_CHAR, (chip.sub ?? '').length * SUB_CHAR) + CHIP_PADDING);
+const chipWidth = (chip) => Math.max(textWidth(chip.title, 12, 600), textWidth(chip.sub ?? '', 11)) + CHIP_PADDING;
+// The prompt's words and its link, 13px, with the space between.
+const promptWidth = (prompt) => textWidth(`${prompt.text} ${prompt.action}`, 13) + 4;
+
+// The gap between a span's bar and words beside it.
+const SPAN_LABEL_GAP = 8;
+
+/**
+ * A span's bar and its words, in pixels. Words go under the bar, centered
+ * (the holding period), or beside it (a what-if window): after the bar when
+ * they fit, else before it, else under it. Either way they stay inside the
+ * track. textLeft is relative to the bar's left edge.
+ */
+export function placeSpan(span, at, width) {
+  const left = Math.min(Math.max(at(span.from), 0), width);
+  const w = Math.max(Math.min(at(span.to), width) - left, 1);
+  const textW = Math.min(textWidth(span.text, 12, 600), width);
+  const under = centeredLeft(left + w / 2, textW, width) - left;
+  if (span.label === 'beside') {
+    if (left + w + SPAN_LABEL_GAP + textW <= width) return { ...span, left, w, textW, textLeft: w + SPAN_LABEL_GAP, labelAt: 'beside' };
+    if (left - SPAN_LABEL_GAP - textW >= 0) return { ...span, left, w, textW, textLeft: -SPAN_LABEL_GAP - textW, labelAt: 'beside' };
+  }
+  return { ...span, left, w, textW, textLeft: under, labelAt: 'below' };
+}
 
 /**
  * Where each chip, span and the prompt go, in pixels. Chips are centered on
@@ -34,13 +55,13 @@ const chipWidth = (chip) => Math.ceil(Math.max(chip.title.length * TITLE_CHAR, (
 export function layoutBand(band, at, width) {
   const chips = band.chips.map((chip) => {
     const w = Math.min(chipWidth(chip), width);
-    const left = Math.min(Math.max(at(chip.date) - w / 2, 0), width - w);
+    const left = centeredLeft(at(chip.date), w, width);
     return { ...chip, left, w };
   });
   const items = chips.map((c) => ({ left: c.left, right: c.left + c.w }));
   let prompt = null;
   if (band.prompt) {
-    const w = Math.ceil((band.prompt.text.length + band.prompt.action.length + 2) * PROMPT_CHAR);
+    const w = Math.min(promptWidth(band.prompt), width);
     const after = Math.max(0, ...items.map((i) => i.right)) + 16;
     const left = Math.min(after, Math.max(width - w, 0));
     prompt = { ...band.prompt, left, w };
@@ -53,23 +74,26 @@ export function layoutBand(band, at, width) {
   const chipRows = items.length ? Math.max(...rows) + 1 : 0;
   if (prompt) prompt.top = rows.at(-1) * CHIP_ROW + 12;
 
-  const spanRows = packRows(band.spans.map((s) => ({ left: at(s.from), right: at(s.to) })), GAP);
-  const spans = band.spans.map((s, i) => ({ ...s, left: at(s.from), w: Math.max(at(s.to) - at(s.from), 1), top: chipRows * CHIP_ROW + spanRows[i] * SPAN_ROW }));
+  const placedSpans = band.spans.map((s) => placeSpan(s, at, width));
+  const spanRows = packRows(placedSpans.map((s) => ({ left: Math.min(s.left, s.left + s.textLeft), right: Math.max(s.left + s.w, s.left + s.textLeft + s.textW) })), GAP);
+  const spans = placedSpans.map((s, i) => ({ ...s, top: chipRows * CHIP_ROW + spanRows[i] * SPAN_ROW }));
   const spanRowCount = spans.length ? Math.max(...spanRows) + 1 : 0;
 
   return { chips, spans, prompt, height: Math.max(chipRows * CHIP_ROW + spanRowCount * SPAN_ROW, CHIP_ROW) + 4 };
 }
 
-export function BandLabel({ view, lens, inFocus, onFocusLens }) {
+export function BandLabel({ view, lens, inFocus, onFocusLens, updated = false }) {
   const { t } = forView(view);
   return (
     <div className="row-label band-label">
       <button type="button" className={`band-name ${lens}`} aria-pressed={inFocus} onClick={() => onFocusLens(lens)}>
         <span className="band-lens">
           <span className={`lens-dot ${lens}`} aria-hidden="true" />
-          {t(`lenses.${lens}.name`)}
+          {t(lens === 'whatIf' ? 'lenses.whatIf.short' : `lenses.${lens}.name`)}
         </span>
         <span className="band-side">{t(`lenses.${lens}.band`)}</span>
+        {/* After the Settings editor applies a change that moved this band (screen 4). */}
+        {updated && <span className="updated-tag">{t('editor.applied.updated')}</span>}
       </button>
     </div>
   );
@@ -79,14 +103,18 @@ const WINDOW_ROW = 34;
 const WINDOW_CAPTION = 18;
 const MIN_WINDOW = 6;
 
-/** The shaded windows that fall on the axis, in pixels: [{ ...window, left, w }]. */
+/**
+ * The shaded windows that fall on the axis, in pixels: [{ ...window, left, w }].
+ * A window that runs past either end of the track is cut at the end.
+ */
 export function layoutWindows(windows, at, width) {
   return windows
+    .filter((w) => at(w.end) > 0 && at(w.start) < width)
     .map((w) => {
-      const left = at(w.start);
-      return { ...w, left, w: Math.max(at(w.end) - left, MIN_WINDOW) };
-    })
-    .filter((w) => w.left + w.w > 0 && w.left < width);
+      const right = Math.min(at(w.end), width);
+      const w0 = Math.max(right - Math.max(at(w.start), 0), MIN_WINDOW);
+      return { ...w, left: Math.max(Math.min(at(w.start), width - w0), 0), w: w0 };
+    });
 }
 
 // The label of a row under the band's own: what it shows and how to read it.
@@ -165,7 +193,9 @@ function ChipTrack({ lens, layout, selection, pick, onPlanExercise }) {
             aria-pressed={selected}
             onClick={() => pick(span.id)}
           >
-            <span className="band-span-text">{span.text}</span>
+            <span className={`band-span-text ${span.labelAt}`} style={{ left: span.textLeft }}>
+              {span.text}
+            </span>
           </button>
         );
       })}
@@ -297,7 +327,33 @@ function BarsTrack({ view, lens, bars, at, selection, pick }) {
   );
 }
 
-export function Band({ view, lens, band, at, width, selection, onSelect, onFocusLens, onPlanExercise }) {
+// With no events, the What-if band offers quick-add buttons (sheet 10).
+function QuickAdd({ view, band, onAddEvent }) {
+  const { t } = forView(view);
+  return (
+    <div className="track band quick-add">
+      <p className="band-empty">{band.text}</p>
+      <div className="quick-add-buttons">
+        {band.quickAdd.map((q) => (
+          <button
+            key={q.type}
+            type="button"
+            className="button small"
+            aria-disabled={q.next || undefined}
+            title={q.next ? t('app.nextHelp') : undefined}
+            onClick={() => (q.next ? null : onAddEvent(q.type))}
+          >
+            {q.label}
+            {q.next && <span className="badge-next">{t('app.next')}</span>}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function Band({ view, lens, band, at, width, selection, onSelect, onFocusLens, onPlanExercise, onAddEvent = () => {} }) {
+  if (band.quickAdd) return <QuickAdd view={view} band={band} onAddEvent={onAddEvent} />;
   if (band.status === 'modelError') {
     return (
       <div className="track band band-error-row">

@@ -8,7 +8,8 @@ export function setPath(obj, path, value) {
   if (rest.length === 0) return Array.isArray(obj) ? Object.assign([...obj], { [head]: value }) : { ...obj, [head]: value };
   const child = obj[head];
   if (child === null || typeof child !== 'object') throw new Error(`Unknown state path: ${path}`);
-  return { ...obj, [head]: setPath(child, rest.join('.'), value) };
+  const next = setPath(child, rest.join('.'), value);
+  return Array.isArray(obj) ? Object.assign([...obj], { [head]: next }) : { ...obj, [head]: next };
 }
 
 export function getPath(obj, path) {

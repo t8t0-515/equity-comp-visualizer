@@ -1,5 +1,79 @@
 # Changelog
 
+## Milestone 8: Design pass (Dec 10, 2026)
+
+Labels that never collide, the 1,100px layout, design tokens, and keyboard and screen-reader checks. Settles open questions 40 and 43. `npm test`: 945 passed.
+
+- **Brief:** 7.8.15 records the layout and accessibility conventions. Section 5 adds `Timeline/measure.js`.
+- **Labels never collide:** spine labels, what-if labels, band chips and the exercise prompt are sized from their text, measured with a canvas in the page's font (`Timeline/measure.js`), with a length estimate in tests. Spine labels stack into as many lines as they need, where they used to stop at two and overlap ("Fully vested" ran into "Expires" at 1,100px). The placement is pure, in `lib/layout.js`.
+- **Spans and windows:** a what-if window's words sit after its bar, or before it when they'd run off the end ("90-day exercise window · closes Oct 30, 2028" was cut off). Every span is packed with its words, and trading windows stop at the ends of the axis.
+- **1,100px:** the tooltip of a right-hand lens button opens leftward; hidden, it had made the page 1,152px wide and scroll sideways.
+- **Tokens:** every color, shadow and the dialog's backdrop in `app.css` is a token. New tokens: the What-if card border, the search highlight, three shadows and the backdrop. `tests/components/tokens.test.js` checks the brief's palette and WCAG AA contrast for every lens, banner and text pair.
+- **Screen readers:** the editor's text fields and selects are named by their labels (they weren't), side panel headings no longer skip a level, a lens button's name starts with its visible words ("Filings 1 conflict · in focus"), and the What-if comparison table's corner header is named.
+- **Keyboard:** a selected chip, bar or window, or a pressed segment, keeps the focus ring when focused (its own ring used to replace it).
+- **Grant strip:** the holder phrase outlines only the segment that changed, as sheets 19B and 19E show: "Employee, not an insider" beside a plain "public", and "Non-employee director" beside a plain "Section 16 · affiliate · public" (open question 40).
+- **Checked in a browser** (headless Chromium, scripts not in the repo):
+  - Every answer-key scenario, in both views, with three sets of open lenses, at 1,100, 1,160, 1,280 and 1,440px. At 1,100px every open lens was also put in focus. Nothing overlaps, leaves its track, is clipped or scrolls sideways, and the header doesn't wrap.
+  - The Settings editor, every group, in both views at 1,100 and 1,440px.
+  - axe-core 4.14 on all 186 scenario pages, a selected chip and the editor (with and without a search): no violations.
+  - Rendered text contrast: every failure was an inactive control.
+  - Tab reaches every control except those skipped on purpose (`tabindex="-1"`: the inactive panel tab and read-only values), and each shows the focus ring.
+
+### Differences from the wireframes
+
+- **Spine labels can take three lines or more** where dates crowd. The sheets draw one or two.
+- **A what-if window near the end of the axis** puts its words before the bar. The walkthrough (page 11) shows them after it, which there would run off the end.
+- **Inactive controls** (a blocked lens button, "Next" options, a dimmed group during search) keep the light gray the sheets draw, below AA contrast. WCAG exempts inactive controls.
+
+## Milestone 7: Settings editor (Dec 10, 2026)
+
+The Settings editor: one dialog with every setting in eight groups, opened from any part of the grant strip. It edits a draft, previews the impact by lens, and applies every change as one Undo step. Built from the Settings editor design doc, Settings editor screens 1 to 7 and groups sheets 1 to 8. `npm test`: 931 passed.
+
+- **Brief:** 7.11.8 records the editor's judgment calls: change counts, the impact preview's values, notes under fields, read-only rows in the Participant view, search, the note after Apply and where the editor opens from. Section 4 adds fixed and derived rows (`read`) and editor-only rows (`panel: 'none'`). Section 5 lists the new files.
+- **Registry:** fixed and derived rows join it under `fixed.` and `derived.` paths, never written to state: the year's payroll rates, the Form 4 deadline, the Form 144 thresholds and the Rule 144 lookback (fixed), and expiration and fair value (derived). The vehicle is an editor-only select with ISO to ESPP marked "coming later". Switches worded as questions read Yes or No. The side panel's Rule 144 lookback row now comes from the registry. The new rows' lens tags join `dependency-matrix.json`, each citing its groups sheet.
+- **The draft** (`SettingsEditor/draft.js`): opening copies state; every edit reruns `compute(draft)` 150 ms after typing stops. Apply writes one change map, one Undo step, and equals the same changes made one at a time (`tests/fields/editor.test.jsx`). Cancel and Escape ask first when the draft changed. "Edit as Administrator" switches the view and keeps the draft.
+- **The impact preview** (`SettingsEditor/impact.js`): Tax, Filings, Accounting and What-if cards list only what differs, old → new, with conflicts and warnings cleared or new, then "9 values change · 1 date moves · 1 conflict clears". Input errors hold the preview ("The impact preview waits until every field is valid") and turn Apply into "Fix 1 error to apply". Notes under fields show a conflict where its fix would go ("Falls in the blackout, Mar 15 – Apr 25") and say when the draft clears it.
+- **Groups and rows** (`SettingsEditor/editorModel.js`): the group list with summaries, change and error counts, and "View only" on Accounting for the participant. Each row shows its default or "Default: 2,000" with Reset, its lens tags ("Every band" when it moves all five), and its lock with "Your choice, kept". Company settings sit under "Set by the company · read-only in this view" in the Participant view ("From the plan" for What-if), and the vesting group shows a live summary ("1,000 vest on Jan 15, 2027, then 83 or 84 a month. Fully vested Jan 15, 2030.").
+- **Search and Show only changed:** search matches labels, hints and glossary terms across all groups, read-only rows included, highlights the match, and counts matches in the group list ("Form 144" finds Affiliate, the Form 144 thresholds and the Rule 144 lookback).
+- **The main screen:** each part of the grant strip, the What-if pill and the administrator's accounting pill open the editor at their setting; "Edit scenario" opens it at the grant date. The banner's open buttons ("Try a 10b5-1 plan", "Adopt earlier", "Extend the window") now open the editor at their setting, as 7.11.2 describes, where they went to the side panel before. After Apply a green note says what changed, with Undo and Edit again. Open bands that moved read "Updated", and closed lenses get a dot with "band changed". Focus returns to whatever opened the editor. Below 1,100px the dialog goes full screen.
+
+### Differences from the wireframes
+
+- **Screen 2 makes two changes, not three:** with "Sell all exercised shares" on (CLAUDE.md 7.11.1), the shares sold follow the shares exercised, so moving the exercise to 2,083 and the sale to May 1, 2029 is two changes. Screens 1 and 2 draw a "Shares sold" field; the build shows the switch.
+- **The header chip** always reads "N changes from the defaults". Screen 6 reads "1 change".
+- **Screen 5:** "Under the Social Security wage base" and "Wages over $200,000 this year" are company settings (7.11.4), so they show under "Set by the company", not with the participant's estimates.
+- **Screen 6's accounting card** lists expense by fiscal year (2026 $4,372 → $9,460, per 7.9), where the screen lists "2026 expense, front-loaded", "Q2 2027 expense" and "Expected at grant, 5% a year forfeiting", and the note "Trued up as options vest". The card note reads "Expense unchanged" only when no year's expense moves.
+- **Screen 4's note** lists each setting old → new ("Shares exercised 2,000 → 2,083 · Sale date Apr 10, 2029 → May 1, 2029. Clears the blackout conflict."), where the screen writes it as prose.
+- **Screen 7:** glossary matches have no "Open in Details", since Details has no glossary topics yet. The Rule 144 lookback's hint is screen 7's "Form 144 still applies after leaving", not groups sheet 8's "Affiliate status after leaving".
+- **Groups sheet 4:** the fiscal year end stays in Filings, as 7.11.6 places it. The holder's summary line is the strip's ("Section 16 officer · affiliate · public").
+- **Groups sheet 6:** Company duties come before Trading, the side panel's order. The window days are two rows under More, and on sheet 7 volatility, risk-free rate and dividend yield are three rows, where the sheets draw one row with several inputs.
+- **Groups sheet 8's footer line** ("Adds a termination: 2,334 options forfeited, window closes Dec 30, 2027") isn't built; the What-if impact card shows the same values.
+- **Discarding a changed draft** asks in a small panel inside the dialog. The design doc says only that it asks first.
+
+## Milestone 6: What-if lens (Dec 10, 2026)
+
+The What-if lens in both views: termination and change in control as event cards, the band with the baseline ghost and the vesting stop, the plan conflicts a what-if breaks with their fixes, the bottom panels, Details topics and the grant strip pill. Built from How It Works sheets 10, 11, 14 and 23, Participant vs Admin screens 4 and 8, and walkthrough pages 11 to 17. `npm test`: 886 passed.
+
+- **Brief:** open questions 18, 19, 20 and 28 settled with Alex and recorded as CLAUDE.md 7.3.4 (only a termination without cause is a qualifying termination), 7.7.5 (cash-out and cancel are Not modeled) and 7.11.7 (what a what-if breaks). 7.8.14 records the band and panel choices. Sections 4 and 6 add the duration control, the event field templates and their limits.
+- **Engine:** an exercise after the window is a stage-7 conflict (`exerciseAfterWindow`), and so is exercising more than the events leave (`exerciseMoreThanVested`). A change in control on or before the exercise skips stage 2's vested checks, since acceleration can change them. `exercisableOn` says what can be exercised on a date. The participant's fix writes the window's close date and every kept option ("Exercise 1,666 by Dec 30"). The administrator gets "Add to the notice" (Next), "Extend the window" and "Try a 12-month window". The lapse warning plans or raises the exercise.
+- **Settings:** the What-if settings join the registry (group `wi`): show the baseline, the three exercise windows as durations that keep their unit, extend the window, and acceleration with its window. Events are cards drawn from `eventFields` templates, with an "+ Add event" menu that shows the seven later events dimmed with "Next". Each card states its result ("Keeps 1,666 vested · forfeits 2,334 · window closes Dec 30, 2027 · affiliate until Jan 1, 2028").
+- **Band** (`Timeline/whatIfBand.js`): purple diamonds under the spine, the cancelled baseline dashed and struck through, the vesting row cut short on the last day with the forfeited rest dashed, the acceleration tick, and the window drawn from the last day to its close. With no events the band offers quick-add buttons, a stock split marked Next. Participant chips speak to the person, administrator chips to the work and the 280G flag.
+- **Bottom panels:** "Baseline vs. with termination" (4,000 → 1,666 vested, 0 → 2,334 forfeited, Jan 15, 2036 → Dec 30, 2027, $40,000 → $16,660) and "Administrator tasks", a dated list from the termination or closing to the end of the lookback, or "No what-if tasks".
+- **Details:** the post-termination window (with "Try a 12-month window" where it would reach the exercise), no window after a termination for cause, the double trigger and the protection window (each with "Try a single trigger"), the acceleration in a deal, extending the window, forfeiture accounting, and "More on this" links to the ISO comparison, unvested options at each event, and affiliate status after leaving.
+- **Grant strip:** a purple "What-if: termination Oct 1, 2027" pill, or "What-if: 2 events", and the plan the event cancels dimmed and struck through.
+- **Section 8 figures on screen:** termination Oct 1, 2027 keeps 1,666, forfeits 2,334, window closes Dec 30, 2027, affiliate until Jan 1, 2028, reversal $193; exercise Dec 1, 2027 withholds $7,409 with $1,911 employer FICA and a $3,656 excess tax benefit; change in control Jun 1, 2027 with $6,254 booked before closing and the conversion Form 4 due Jun 3; let go Sep 1, 2027 accelerates 2,417 with the window closing Nov 30, 2027; let go Aug 1, 2028 falls outside the protection window.
+- **Fixed in passing:** `setPath` turned an array into an object when writing a path inside it (`events.0.date`).
+
+### Differences from the wireframes
+
+- **The fix date:** "Exercise 1,666 by Dec 30" writes Dec 30, 2027, the date its button names, not the walkthrough's Dec 1 (CLAUDE.md 7.9).
+- **Event cards:** the administrator sees the full card (last day, reason, window and result), as the participant does. Page 13 draws a compact card. The reason is a select rather than a segment, which didn't fit four reasons in the side panel.
+- **Prices** in panel notes show cents ("At $25.00", "the $30.00 deal price"), as per-share prices do everywhere (7.1.5). The walkthrough writes "$25" and "$30".
+- **Administrator tasks** are sorted by date, so "Cancel anything still unexercised" (Dec 30, 2027) comes before the lookback (to Jan 1, 2028); sheet 11 lists them the other way. The recognition task reads "the rest of the cost", from `content.json`, where page 17 says "the replacement awards' cost".
+- **"Add to calendar"** (Participant vs Admin screen 8) isn't built: it doesn't change state, and exporting a calendar waits on open question 22.
+- **"Send the window notice"** shows in the administrator's side panel, dimmed with "Next", since the tool sends nothing.
+- **Two events close together** put their diamond labels on two lines, so they never overlap.
+
 ## Milestone 5: Accounting lens (Dec 10, 2026)
 
 The Accounting lens in both views: its settings with the IFRS 2 locks, the quarterly bars with the compare outline, its chips, its bottom panels with the journal, and its Details topics. Built from How It Works sheets 6, 9, 11, 23 and 24, Participant vs Admin screens 3 and 7, and the Walkthrough. `npm test`: 822 passed.
