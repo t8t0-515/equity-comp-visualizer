@@ -37,7 +37,7 @@ These questions came from comparing CLAUDE.md with the docs. Each one is settled
 
 ## Raised in milestone 9 (wiki)
 
-57. **Source for a non-employee's spread on Form 1099-NEC** (CLAUDE.md 7.4.1). The 1099-NEC instructions name directors' fees and other remuneration; no IRS text in hand names an option spread. The Spread and W-2 articles state it as the tool's own treatment. Is there a source to cite?
+57. **Source for a non-employee's spread on Form 1099-NEC** (CLAUDE.md 7.4.1). The 1099-NEC instructions name directors' fees and other remuneration; no IRS text in hand names an option spread. The Spread and W-2 articles state it as the tool's own treatment. Is there a source to cite? *Deferred Dec 10, 2026: the treatment stands, and the articles keep stating it as the tool's own until a source is found. It doesn't block milestone 9.*
 
 ## Settled
 
