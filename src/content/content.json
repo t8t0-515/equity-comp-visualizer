@@ -96,7 +96,9 @@
         "open",
         "total",
         "n",
-        "cliffShares"
+        "cliffShares",
+        "daysElapsed",
+        "daysTotal"
       ]
     },
     "date": {
@@ -178,8 +180,6 @@
         "years",
         "months",
         "days",
-        "daysElapsed",
-        "daysTotal",
         "year",
         "min",
         "max",

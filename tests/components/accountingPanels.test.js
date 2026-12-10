@@ -108,7 +108,7 @@ describe('Accounting topics in Details (sheet 24)', () => {
     const d = details('accounting:reversal', termination);
     expect(d.heading).toBe('Forfeiture accounting');
     expect(d.math).toEqual([
-      'Booked by Oct 1, 2027: $18,200 × 624 ÷ 1461 days = $7,773',
+      'Booked by Oct 1, 2027: $18,200 × 624 ÷ 1,461 days = $7,773',
       'Vested options keep their cost: 1,666 × $4.55 = $7,580',
       'Reversed: $7,773 − $7,580 = $193',
     ]);
