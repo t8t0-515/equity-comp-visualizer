@@ -35,8 +35,13 @@ These questions came from comparing CLAUDE.md with the docs. Each one is settled
 54. **A typed expected term.** The Expected term select shows "Typed" dimmed with "Next", like the lattice model, because section 6 gives no limits for `expectedTerm.years`. If it's built: what range (the contractual term caps it), and is it rounded to 2 decimals like the simplified term (7.6.1)?
 55. **Plain language for administrators.** "Explain in plain language" changes only the Participant view's words (CLAUDE.md 7.8.13), and only the participant's side panel shows the switch. Settings editor groups sheet 7 lists it in the Accounting group without saying whose view it changes. Should it also simplify the Administrator view, or stay a participant setting?
 
+## Raised in milestone 9 (wiki)
+
+57. **Source for a non-employee's spread on Form 1099-NEC** (CLAUDE.md 7.4.1). The 1099-NEC instructions name directors' fees and other remuneration; no IRS text in hand names an option spread. The Spread and W-2 articles state it as the tool's own treatment. Is there a source to cite? *Deferred Dec 10, 2026: the treatment stands, and the articles keep stating it as the tool's own until a source is found. It doesn't block milestone 9.*
+
 ## Settled
 
+- **56. Affiliate status after leaving:** 3 months with `addMonths`, kept, though Rule 144(b)(2) says 90 days; the Rule 144 article says so (CLAUDE.md 7.2.10). Settled Dec 10, 2026.
 - **18. Exercise after the window:** a stage-7 conflict, as is exercising more than the events leave; stage 2 checks only the baseline schedule (CLAUDE.md 7.11.7). Settled Dec 10, 2026.
 - **19. Fix date:** the window's close date, with every kept option (CLAUDE.md 7.11.7). The walkthrough's Dec 1 is in 7.9. Settled Dec 10, 2026.
 - **20. Cash-out and cancel:** Not modeled in version 1 (CLAUDE.md 7.7.5). Settled Dec 10, 2026.

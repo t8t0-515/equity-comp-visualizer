@@ -4,8 +4,10 @@
 // nothing selected it says what it's for and suggests three things to click
 // (CLAUDE.md 7.8.9). Escape clears the selection.
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { forView } from '../../lib/text.js';
+import { LinkedText } from './LinkedText.jsx';
+import { glossarySelection } from './details.js';
 
 function EmptyDetails({ view, suggestions, onPick }) {
   const { t } = forView(view);
@@ -54,13 +56,21 @@ function TopicLinks({ label, links = [], onPick }) {
 }
 
 // The math is open only while its button says so; a new selection starts closed.
-function TopicDetails({ view, details, onChange, onPick }) {
+// A glossary link or "Back to" replaces the topic, and the button that was
+// pressed goes with it, so the heading takes focus instead (focusHeading).
+function TopicDetails({ view, details, focusHeading, onChange, onPick, onTerm, onBack, onReadArticle }) {
   const { t } = forView(view);
   const [showMath, setShowMath] = useState(false);
+  const heading = useRef(null);
+  useEffect(() => {
+    if (focusHeading) heading.current?.focus();
+  }, [focusHeading]);
   return (
     <>
       <p className={`details-eyebrow ${details.lens}`}>{details.eyebrow}</p>
-      <h3 id="details-heading">{showMath && details.mathTitle ? details.mathTitle : details.heading}</h3>
+      <h3 id="details-heading" ref={heading} tabIndex={-1}>
+        {showMath && details.mathTitle ? details.mathTitle : details.heading}
+      </h3>
       {showMath && details.math ? (
         <ol className="details-math">
           {details.math.map((line) => (
@@ -68,16 +78,34 @@ function TopicDetails({ view, details, onChange, onPick }) {
           ))}
         </ol>
       ) : (
-        details.body.map((paragraph) => <p key={paragraph}>{paragraph}</p>)
+        details.body.map((paragraph) => (
+          <p key={paragraph}>
+            <LinkedText text={paragraph} onTerm={onTerm} />
+          </p>
+        ))
       )}
       {details.facts.map((fact) => (
         <p key={fact} className="details-fact">
-          {fact}
+          <LinkedText text={fact} onTerm={onTerm} />
         </p>
       ))}
       {details.notModeled && (
         <p className="details-not-modeled">
-          <strong>{t('details.notModeledPrefix')}</strong> {details.notModeled}
+          <strong>{t('details.notModeledPrefix')}</strong> <LinkedText text={details.notModeled} onTerm={onTerm} />
+        </p>
+      )}
+      {details.article && (
+        <p className="details-read">
+          <button type="button" className="button" onClick={() => onReadArticle(details.article)}>
+            {t('wiki.readArticle')}
+          </button>
+        </p>
+      )}
+      {details.back && (
+        <p className="details-back">
+          <button type="button" className="link-button" onClick={() => onBack(details.back.selection)}>
+            {details.back.label}
+          </button>
         </p>
       )}
       {(details.math || details.actions.length > 0) && (
@@ -96,7 +124,7 @@ function TopicDetails({ view, details, onChange, onPick }) {
       )}
       {details.commonMistake && (
         <p className="details-mistake">
-          <strong>{t('details.commonMistake')}</strong> {details.commonMistake}
+          <strong>{t('details.commonMistake')}</strong> <LinkedText text={details.commonMistake} onTerm={onTerm} />
         </p>
       )}
       <TopicLinks label={t('details.spine.onThisDate')} links={details.onThisDate} onPick={onPick} />
@@ -141,15 +169,38 @@ export function DetailsPanel({
   onFocusLens = noop,
   onChange = noop,
   onShowAgain = noop,
+  onReadArticle = noop,
 }) {
   const pick = (s) => {
     onSelect(s.selection);
     onFocusLens(s.lens);
   };
+  // A glossary link and "Back to" change only the selection: they don't move
+  // the lens focus (CLAUDE.md 7.12.3).
+  // Only the selection a link opened takes focus; a chip clicked later doesn't.
+  const [focusFor, setFocusFor] = useState(null);
+  useEffect(() => {
+    if (focusFor !== null && selection !== focusFor) setFocusFor(null);
+  }, [selection, focusFor]);
+  const goTo = (next) => {
+    setFocusFor(next);
+    onSelect(next);
+  };
+  const openTerm = (term) => goTo(glossarySelection(term, selection));
   return (
     <section className={`card details${dimmed ? ' dimmed' : ''}`} aria-labelledby="details-heading" aria-live="polite">
       {details ? (
-        <TopicDetails key={selection} view={view} details={details} onChange={onChange} onPick={pick} />
+        <TopicDetails
+          key={selection}
+          view={view}
+          details={details}
+          focusHeading={focusFor !== null && focusFor === selection}
+          onChange={onChange}
+          onPick={pick}
+          onTerm={openTerm}
+          onBack={goTo}
+          onReadArticle={onReadArticle}
+        />
       ) : (
         <EmptyDetails view={view} suggestions={suggestions} onPick={pick} />
       )}

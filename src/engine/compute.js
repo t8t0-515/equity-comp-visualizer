@@ -21,6 +21,7 @@ import { checkConflicts } from './conflicts.js';
 import {
   blackoutOn,
   blackoutWindows,
+  blackoutsEnd,
   coolingOff,
   filingItems,
   grantTimingCheck,
@@ -310,6 +311,8 @@ function computeFilings({ working, tx, outcome, expiration, schedule }) {
     affiliateUntil: f.affiliate && lastDay ? outcome.affiliateUntil : null,
     companyFilesForm4: f.companyFilesForm4,
     blackoutAppliesOn: makeBlackoutAppliesOn({ section16: f.section16, lastDay, windows: blackouts }),
+    // After leaving, the last day blackouts still apply to the holder (7.5.3).
+    blackoutsEnd: f.section16 && f.showWindows ? blackoutsEnd({ lastDay, windows: blackouts }) : null,
   };
 }
 

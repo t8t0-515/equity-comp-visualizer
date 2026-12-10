@@ -1,5 +1,82 @@
 # Changelog
 
+## Milestone 9: articles reviewed (Dec 10, 2026)
+
+Alex reviewed the ten articles on Dec 10, 2026 and approved them as written (CLAUDE.md 7.12.5). The Form 4 and Form 144 articles were checked in a browser at 1,280 and 1,100px by keyboard: each opens from its link in the Section 16 and Rule 144 articles, with "Back to" and focus on the title; Escape closes it. No sideways scrolling, no console errors or warnings.
+
+## Open question 56 settled (Dec 10, 2026)
+
+Affiliate status after leaving stays 3 months, counted with `addMonths` (CLAUDE.md 7.2.10), though Rule 144(b)(2) says 90 days. No figure changes: the termination keeps "affiliate until Jan 1, 2028", and the Rule 144 article already says the rule counts 90 days.
+
+## Milestone 9, part 6: Form 4 and Form 144 articles, drafted (Dec 10, 2026)
+
+All ten articles of the first batch are now written. Form 4 and Form 144 are drafted from the eCFR texts of Rule 16a-3, Rule 16b-3(d) and Rule 144(h), current to Dec 8, 2026. `npm test`: 1,026 passed.
+
+- **Form 4:** what it reports, when a filing counts as filed, the two-business-day deadline, which transactions need one, and how a 10b5-1 trade is dated. "In this scenario" lists each Form 4 in date order with its due date: Jan 20, 2026, Mar 6, 2028 and Apr 12, 2029 by default; one form for a same-day sale; Apr 30, 2029 after the blackout fix; Jun 3, 2027 for a change in control. After a termination it says the duty ends on the last day.
+- **Form 144:** a notice of a proposed sale, the 5,000-share and $50,000 thresholds, filed with the sale order, signed with a good-faith intention to sell. The $64,000 sale needs one; exactly $50,000 doesn't, and the article says why.
+- **Still to come, from the SEC's own Form 4 and Form 144 files:** the transaction codes and columns, and the two sample forms. Until then the Form 4 article says its codes aren't explained yet.
+
+## Milestone 9, part 5: articles after a termination (Dec 10, 2026)
+
+Three articles now read correctly after a termination, from Alex's first review pass. `npm test`: 1,018 passed.
+
+- **Section 16:** one Form 4 now reads "files it", not "files them". After a termination it says the Form 4 duty ends with the last day (7.5.8), and names an exercise or sale within six months after it: Rule 16a-2(b) can still cover such a trade, and the tool shows a Not modeled note instead of a Form 4.
+- **Blackout:** after a termination, a later sale is free of blackouts because they stop applying, through the end of any blackout under way on the last day (7.5.3). With the Oct 1, 2027 termination that's Oct 25, 2027. The engine's filings results now give that date (`blackoutsEnd`).
+- **ASC 718:** a termination stops the expense and reverses what never vests: $7,773 booked, $7,580 kept, $193 reversed. Straight-line with a 5% estimate reverses nothing (7.6.13), and says so. Sources add IFRS 2.20.
+- **`tfUsing`** now passes `count` to a plural whose words don't show it.
+
+## Milestone 9, part 4: the W-2 exhibit (Dec 10, 2026)
+
+The Form W-2 article now ends with a sample W-2 filled from the scenario (CLAUDE.md 7.12.6). `npm test`: 1,011 passed.
+
+- **The form:** an HTML recreation with the 2026 Form W-2's box titles: identity boxes a to f reading "Sample", and boxes 1 to 6 and 12 (code V) with what the exercise adds. "Sample, not a filing" is on its face. The 2026 Form W-2 is added to the article's sources.
+- **Beside it,** each filled box's words in the form's order, then the notes: rates projected from 2026 when the exercise year has no file, and what the sample leaves out.
+- **Section 8 figures:** $30,000 in boxes 1, 3, 5 and 12; $6,600, $1,860 and $435 withheld. After a termination with an exercise on Dec 1, 2027: $24,990, and $5,498, $1,549 and $362. Past the wage base, boxes 3 and 4 add nothing; with Additional Medicare on, box 6 reads $705 and names the $270.
+- **No form to show:** with no exercise, for a director or consultant, with an input error, or when withholding isn't modeled, the exhibit says why instead.
+- **Articles fixed on the way:** the Spread and W-2 articles said "No exercise is planned" when the exercise's withholding wasn't modeled; they now say it isn't modeled and show no number. The W-2 article's withholding now says when its rates are projected (7.2.13).
+- **Checked in a browser** at 1,280 and 1,100px: the form and its words sit side by side, nothing scrolls sideways, nothing in the form takes focus, and there are no console errors or warnings.
+
+## Milestone 9, part 3: articles, second batch (Dec 10, 2026)
+
+Three more articles, so eight of the ten are written. `npm test`: 997 passed.
+
+- **Blackout**, from Regulation S-K Item 408(b) and Regulation BTR Rules 100 and 101 (eCFR, current to Dec 8, 2026). A quarterly blackout is company policy; the article says so, and sets apart Regulation BTR's pension-plan blackout, which is law.
+- **Fair value** and **ASC 718** say only what CLAUDE.md 7.6 settles, citing its paragraphs without links: the FASB Codification and IFRS aren't free to read, and the rules doc has no accounting rules. 7.12.5 now says so.
+- **In this scenario:** the Mar 15 – Apr 25 blackout and Apr 26 reopening; $4.55 an option over 6.08 years, $18,200 in all; the $9,100 booked at exercise and the $4,389 excess, to income tax expense under US GAAP and equity under IFRS. A shortfall reads as one.
+- **Tests:** every article renders in both views with no markup or empty placeholder, and lists every source.
+- **Still waiting:** Form 4 and Form 144 need the SEC's forms and instructions.
+
+## Milestone 9, part 2: articles, first batch (Dec 10, 2026)
+
+"Read the full article" on a glossary entry opens a longer article in a dialog (CLAUDE.md 7.12.4 and 7.12.5). Five of the ten articles are written, from the IRS and eCFR texts. `npm test`: 993 passed.
+
+- **Articles:** Spread, Form W-2 and code V, Section 16, Rule 144, and 10b5-1 plans. Each has five parts: what it is, when it applies, in this scenario, what this tool simplifies, and sources, with the date they were checked.
+- **Sources read for this batch** (Dec 10, 2026; eCFR current to Dec 8, 2026):
+  - Treas. Reg. §1.83-7, Rules 16a-1, 16a-2, 16a-3, 16b-3, 16b-6, 10b5-1 and 144.
+  - The 2026 W-2 and W-3 instructions, Publications 15-B (2026) and 525 (2025), and the 1099-MISC and 1099-NEC instructions.
+- **In this scenario:** filled from the results, in the view's voice, with the section 8 figures: the $30,000 spread and $50,000 basis, the W-2 boxes and withholding, the three Form 4s, the $64,000 sale's Form 144, and the 10b5-1 cooling-off through May 30, 2029. With an input error it shows no numbers. Tests check that both views give the same numbers.
+- **The dialog:** links to a term with its own article open it in the dialog, with "Back to"; other terms close it and open their entry in Details. Escape closes it, and focus returns to the button that opened it. Sources open in a new tab, and say so to a screen reader. At 1,100px it goes full screen.
+- **Content checks:** each article belongs to a glossary term, has every part, cites sources that link only to sec.gov, irs.gov or ecfr.gov over https, names its checked date, and never cites the brief.
+- **Brief:** 7.12.4 adds how links and focus work in the dialog; 7.12.5 says article text never cites the brief. Section 11 notes the SEC's contact requirement and eCFR's quirks.
+- **Open questions 56 and 57:** Rule 144 says 90 days where 7.2.10 counts 3 months, and no IRS text in hand names a non-employee's option spread on Form 1099-NEC.
+- **Checked in a browser** at 1,280 and 1,100px, by keyboard: the article opens from the entry, links move between articles and back, a term with no article opens in Details, and Escape returns focus. Nothing scrolls sideways; there are no console errors or warnings.
+- **Not yet written:** Form 4 and Form 144 need the SEC's forms and instructions; Blackout, Fair value and ASC 718 come next.
+
+## Milestone 9, part 1: glossary links (Dec 10, 2026)
+
+Terms in Details text open their glossary entries, as How It Works sheet 15 planned ("each underlined term opens its entry"). Built to CLAUDE.md 7.12.2 and 7.12.3, settled in this change's decision round. `npm test`: 969 passed.
+
+- **Brief:** section 2 adds the wiki to v1 as milestone 9, and Ship moves to 10. 7.12 records the decisions, section 3 allows links out to official sources, 10.3 lets articles explain rules from cited primary sources, and section 11 notes the hosts a session needs for sourcing.
+- **Links:** marked by hand in `content.json` as `[[Term]]` or `[[Term|other words]]` (`lib/links.js`). 103 links: 80 in Details topics and spine markers, 23 between glossary entries. Each links a term's first mention only. "Window" is linked only where it means the exercise window after leaving, never pre-clearance's "open window".
+- **Glossary entries in Details:** the term, "Glossary · {lens}", its definition with its own links, and "Back to {topic}". A link inside an entry keeps the first topic for "Back to". Opening one is a selection: it isn't an Undo step, isn't saved in the link, and doesn't move the lens focus. Keyboard focus moves to the heading.
+- **Settings editor:** glossary matches in search get "Open in Details" (the milestone 7 note said Details had no glossary topics yet).
+- **Content checks:** links sit only in Details text and glossary entries, are well formed, name a term that exists, aren't repeated within one topic's wording, and no entry links to itself.
+- **Checked in a browser** (headless Chromium at 1,280px, scripts not in the repo): by keyboard, a Details link opens its entry, a link inside the entry opens the next, and "Back to" returns to the topic. The lens focus and the address bar don't change. "Open in Details" closes the editor and opens the entry. No `[[` shows anywhere, and there are no console errors or warnings.
+
+### Differences from the wireframes
+
+- **Sheet 15 draws the glossary as a page;** the tool shows each entry in Details (7.12.3). No wireframe shows the entry in Details.
+
 ## Milestone 8: Design pass (Dec 10, 2026)
 
 Labels that never collide, the 1,100px layout, design tokens, and keyboard and screen-reader checks. Settles open questions 40 and 43. `npm test`: 945 passed.
