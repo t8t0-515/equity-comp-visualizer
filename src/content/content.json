@@ -418,12 +418,16 @@
     "noSale": "No sale planned",
     "noExercise": "No exercise planned",
     "holder": {
-      "officerAffiliate": "Section 16 officer · affiliate · public",
-      "officer": "Section 16 officer · public",
-      "affiliate": "Affiliate · public",
-      "notInsider": "Employee, not an insider · public",
-      "director": "Non-employee director · Section 16 · affiliate · public",
-      "consultant": "Consultant, not an insider · public"
+      "officerAffiliate": "Section 16 officer · affiliate",
+      "officer": "Section 16 officer",
+      "affiliate": "Affiliate",
+      "notInsider": "Employee, not an insider",
+      "director": "Non-employee director",
+      "consultant": "Consultant, not an insider",
+      "directorStatus": "Section 16 · affiliate"
+    },
+    "company": {
+      "public": "public"
     },
     "whatIfPill": "What-if: {event} {date}",
     "accountingPill": "{standard} · {attribution} · {fairValue} fair value",

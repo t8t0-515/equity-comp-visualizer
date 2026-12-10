@@ -48,16 +48,35 @@ export function vestingPhrase(state, results, { t, tf }) {
   return t('grantStrip.vesting', { length, cliff, period });
 }
 
-/** The holder part of the strip: "Section 16 officer · affiliate · public". */
-export function holderPhrase(state, { t }) {
+const HOLDER_TYPE = ['holder.type'];
+const INSIDER = ['holder.type', 'settings.filings.section16', 'settings.filings.affiliate'];
+const COMPANY = ['company'];
+
+/**
+ * The holder part of the strip in segments, each outlined only when its own
+ * settings differ from the default (sheets 19B and 19E, open question 40):
+ * who holds the grant and whether they're an insider, then the company.
+ * "Employee, not an insider" is outlined beside a plain "public"; a director
+ * outlines "Non-employee director" and leaves "Section 16 · affiliate" plain.
+ * Returns [{ text, changed }].
+ */
+export function holderSegments(state, { t }) {
   const { type } = state.holder;
-  if (type === 'director') return t('grantStrip.holder.director');
-  if (type === 'consultant') return t('grantStrip.holder.consultant');
+  const company = { text: t(`grantStrip.company.${state.company.type}`), changed: differs(state, COMPANY) };
+  if (type === 'director') {
+    return [{ text: t('grantStrip.holder.director'), changed: differs(state, HOLDER_TYPE) }, { text: t('grantStrip.holder.directorStatus'), changed: false }, company];
+  }
+  if (type === 'consultant') return [{ text: t('grantStrip.holder.consultant'), changed: differs(state, HOLDER_TYPE) }, company];
   const { section16, affiliate } = state.settings.filings;
-  if (section16 && affiliate) return t('grantStrip.holder.officerAffiliate');
-  if (section16) return t('grantStrip.holder.officer');
-  if (affiliate) return t('grantStrip.holder.affiliate');
-  return t('grantStrip.holder.notInsider');
+  const key = section16 && affiliate ? 'officerAffiliate' : section16 ? 'officer' : affiliate ? 'affiliate' : 'notInsider';
+  return [{ text: t(`grantStrip.holder.${key}`), changed: differs(state, INSIDER) }, company];
+}
+
+/** The holder part as one phrase: "Section 16 officer · affiliate · public". The editor's group list reuses it. */
+export function holderPhrase(state, words) {
+  return holderSegments(state, words)
+    .map((s) => s.text)
+    .join(' · ');
 }
 
 /**
@@ -101,7 +120,7 @@ export function stripParts(state, results, view = 'participant') {
     parts.push({ id: 'sale', text: saleText, changed: differs(state, SALE) });
   }
 
-  parts.push({ id: 'holder', text: holderPhrase(state, words), changed: differs(state, HOLDER) });
+  parts.push({ id: 'holder', text: holderPhrase(state, words), changed: differs(state, HOLDER), segments: holderSegments(state, words) });
   // What a what-if cancels stays on the line, dimmed (walkthrough page 11).
   const cancelled = cancelledItems(state, results);
   // Each part is a link to its setting in the Settings editor (screen 1).

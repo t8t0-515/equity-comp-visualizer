@@ -28,7 +28,17 @@ describe('grant strip phrases (How It Works sheet 19)', () => {
 
   it('says what is absent for a rank-and-file employee, and outlines it (19B)', () => {
     const parts = strip({ 'settings.filings.section16': false, 'settings.filings.affiliate': false });
-    expect(parts.at(-1)).toEqual({ id: 'holder', text: 'Employee, not an insider · public', changed: true, field: 'holder.type' });
+    expect(parts.at(-1)).toEqual({
+      id: 'holder',
+      text: 'Employee, not an insider · public',
+      changed: true,
+      field: 'holder.type',
+      // Only the holder part is outlined, not the company (open question 40).
+      segments: [
+        { text: 'Employee, not an insider', changed: true },
+        { text: 'public', changed: false },
+      ],
+    });
   });
 
   it('merges exercise and sale into one phrase for a same-day sale (19C)', () => {
@@ -49,7 +59,13 @@ describe('grant strip phrases (How It Works sheet 19)', () => {
   });
 
   it('leads with the holder type for a non-employee director (19E)', () => {
-    expect(strip({ 'holder.type': 'director' }).at(-1).text).toBe('Non-employee director · Section 16 · affiliate · public');
+    const holder = strip({ 'holder.type': 'director' }).at(-1);
+    expect(holder.text).toBe('Non-employee director · Section 16 · affiliate · public');
+    expect(holder.segments).toEqual([
+      { text: 'Non-employee director', changed: true },
+      { text: 'Section 16 · affiliate', changed: false },
+      { text: 'public', changed: false },
+    ]);
   });
 
   it('names the shares sold when the reader sells part of them', () => {

@@ -724,10 +724,14 @@ button {
   text-decoration: line-through;
 }
 
-.strip-holder {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 0 6px;
+/* The holder part outlines only the segments that changed (sheets 19B, 19E). */
+.strip-segment.changed {
+  padding: 0 6px;
+  border: 1.5px solid var(--ink-900);
+  border-radius: 6px;
+  color: var(--ink-900);
+  font-weight: 600;
+  margin: 0 2px;
 }
 
 .strip-pills {

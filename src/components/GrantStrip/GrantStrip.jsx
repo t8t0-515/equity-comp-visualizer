@@ -26,11 +26,11 @@ export function GrantStrip({ view, lenses, shown, currentState, current, onEdit,
             <button
               key={part.id}
               type="button"
-              className={`strip-part${part.changed ? ' changed' : ''}${part.cancelled ? ' cancelled' : ''}`}
+              className={`strip-part${part.changed && !part.segments ? ' changed' : ''}${part.segments ? ' segmented' : ''}${part.cancelled ? ' cancelled' : ''}`}
               aria-describedby="strip-part-hint"
               onClick={() => onOpenField(part.field)}
             >
-              {part.text}
+              {part.segments ? <Segments segments={part.segments} /> : part.text}
             </button>
           ))}
           <span id="strip-part-hint" className="sr-only">
@@ -71,4 +71,20 @@ export function GrantStrip({ view, lenses, shown, currentState, current, onEdit,
       </button>
     </section>
   );
+}
+
+// A part in segments outlines only the ones that changed (sheets 19B and
+// 19E). Plain neighbors keep the "·" between them; an outline is its own
+// separator.
+function Segments({ segments }) {
+  return segments.map((segment, i) => {
+    const prev = segments[i - 1];
+    const dot = prev && !prev.changed && !segment.changed;
+    return (
+      <span key={segment.text}>
+        {prev && (dot ? ' · ' : ' ')}
+        <span className={`strip-segment${segment.changed ? ' changed' : ''}`}>{segment.text}</span>
+      </span>
+    );
+  });
 }
