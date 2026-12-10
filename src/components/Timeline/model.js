@@ -78,6 +78,71 @@ function events(state, results, view) {
 // Spine items a finding can name, by the id the finding uses.
 const SPINE_ITEMS = ['grant', 'exercise', 'sale'];
 
+// Conflicts that leave the planned exercise impossible: it and its sale are
+// cancelled by the events (walkthrough page 11).
+const CANCELLING = ['exerciseAfterWindow', 'nothingKept'];
+
+/**
+ * The spine marks the events cancel (sheet 22D, CLAUDE.md 7.8.4): an exercise
+ * they rule out and its sale, and every vest milestone after vesting stops or
+ * accelerates. They stay on screen, dashed and struck through, while the
+ * baseline is shown.
+ */
+function cancelledMarks(state, results) {
+  const ids = new Set();
+  if (results.status !== 'ok' || state.events.length === 0) return ids;
+  const o = results.outcome;
+  const stops = o.acceleratedOn ?? o.lastDay;
+  const tranches = results.schedule.tranches;
+  if (stops && stops < tranches.at(-1).date) ids.add('fullyVested');
+  if (stops && stops < tranches[0].date) ids.add('cliff');
+  if (results.findings.some((f) => CANCELLING.includes(f.id))) ['exercise', 'sale'].forEach((id) => ids.add(id));
+  return ids;
+}
+
+/**
+ * The events as purple diamonds below the spine (CLAUDE.md 7.8.4), in date
+ * order: [{ id, eventId, type, date, dateText, name, notModeled }].
+ */
+function diamonds(state, results, view) {
+  const { t, tf } = forView(view);
+  const skipped = new Set(results.findings.filter((f) => f.level === 'notModeled' && f.values?.eventId).map((f) => f.values.eventId));
+  return state.events
+    .map((e) => ({
+      id: `event-${e.id}`,
+      eventId: e.id,
+      type: e.type,
+      date: e.date,
+      dateText: formatDate(e.date),
+      name: tf('timeline.events.whatIf', { event: t(`events.types.${e.type}.name`), date: e.date }),
+      notModeled: skipped.has(e.id),
+    }))
+    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+}
+
+/**
+ * Where vesting stops or speeds up, for the vesting row (sheet 22D–E): the
+ * solid bar ends there, and the rest of the baseline is dashed. Null when
+ * nothing changes the schedule.
+ */
+function vestingStop(state, results, view) {
+  if (results.status !== 'ok' || state.events.length === 0) return null;
+  const o = results.outcome;
+  const date = o.acceleratedOn ?? o.lastDay;
+  if (!date || date >= results.schedule.tranches.at(-1).date) return null;
+  const { tf } = forView(view);
+  const single = o.changeInControl?.acceleration === 'single';
+  return {
+    date,
+    vestedLabel: tf('timeline.vesting.vestedForfeited', { vested: o.vestedOnSchedule }),
+    forfeitedLabel: o.forfeited > 0 ? tf('timeline.vesting.forfeitedLastDay', { forfeited: o.forfeited }) : null,
+    accelerated:
+      o.accelerated > 0
+        ? { date: o.acceleratedOn, label: tf(`timeline.vesting.${single ? 'acceleratedSingle' : 'accelerated'}`, { accelerated: o.accelerated, date: o.acceleratedOn }) }
+        : null,
+  };
+}
+
 /**
  * Marks the spine items a conflict names red, while the conflict's lens is
  * open (sheet 22C, CLAUDE.md 7.8.4). A sale in a blackout says so on the
@@ -123,23 +188,32 @@ export function timelineModel(state, results, view = 'participant', lenses = [])
     view,
     lenses,
   );
+  const showBaseline = state.settings.whatIf.showBaseline;
+  const cancelled = cancelledMarks(state, results);
+  const spine = marks
+    .map((m) => (cancelled.has(m.id) ? { ...m, cancelled: true, conflict: false } : m))
+    .filter((m) => showBaseline || !m.cancelled);
   const tranches = results.schedule?.tranches ?? null; // kept when a deal isn't modeled (7.7.7)
   const vestEnd = tranches ? tranches.at(-1).date : addCalendarMonths(vestingStart(state), state.vesting.lengthMonths);
-  const last = maxDate([vestEnd, ...marks.map((e) => e.date)]);
+  const eventDates = state.events.map((e) => e.date);
+  const last = maxDate([vestEnd, ...marks.map((e) => e.date), ...eventDates]);
   const expiration = results.expiration ?? null;
 
   let end = monthStart(addCalendarMonths(last, TAIL_MONTHS));
   if (expiration && expiration < end) end = addCalendarMonths(monthStart(expiration), 1);
-  const domain = [monthStart(minDate([start, ...marks.map((e) => e.date)])), end];
+  const domain = [monthStart(minDate([start, ...marks.map((e) => e.date), ...eventDates])), end];
 
   const years = [];
   for (let year = Number(domain[0].slice(0, 4)); `${year}-01-01` < domain[1]; year += 1) {
     if (`${year}-01-01` >= domain[0]) years.push({ year, date: `${year}-01-01` });
   }
 
-  const expiry = expiration
+  let expiry = expiration
     ? { date: expiration, name: t('timeline.events.expires'), dateText: formatDate(expiration), past: expiration >= domain[1] }
     : null;
+  // After a termination the options end when the window closes (walkthrough page 11).
+  const window = results.status === 'ok' ? results.outcome.window : null;
+  if (expiry && window) expiry = { ...expiry, cancelled: true, now: tf('timeline.events.expiresNow', { windowClose: window.closes }) };
 
   const range = tf('timeline.range', { startMonth: domain[0], endMonth: addCalendarDays(domain[1], -1) });
 
@@ -152,6 +226,8 @@ export function timelineModel(state, results, view = 'participant', lenses = [])
       lastVest: tranches.at(-1).date,
       vests: tranches.map((tr, i) => ({ date: tr.date, cliff: i === 0 && state.vesting.schedule !== 'periodic' })),
       summary: vestingSummary(state, tranches, view),
+      stop: vestingStop(state, results, view),
+      showBaseline,
     };
   } else {
     // Name what's left out (open question 46), from the finding stage 1 raised.
@@ -166,7 +242,7 @@ export function timelineModel(state, results, view = 'participant', lenses = [])
     };
   }
 
-  return { domain, range, years, events: marks, expiry, vesting };
+  return { domain, range, years, events: spine, diamonds: diamonds(state, results, view), expiry, vesting };
 }
 
 /**

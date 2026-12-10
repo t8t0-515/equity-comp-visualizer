@@ -40,7 +40,9 @@ export function layoutBand(band, at, width) {
   const items = chips.map((c) => ({ left: c.left, right: c.left + c.w }));
   let prompt = null;
   if (band.prompt) {
-    const w = Math.ceil((band.prompt.text.length + band.prompt.action.length + 2) * PROMPT_CHAR);
+    // One action (the Tax band's "Plan an exercise"), or the What-if band's quick-add buttons.
+    const words = band.prompt.actions ? band.prompt.actions.map((a) => a.label).join('    ') : band.prompt.action;
+    const w = Math.ceil((band.prompt.text.length + words.length + 2) * PROMPT_CHAR + (band.prompt.actions?.length ?? 0) * 24);
     const after = Math.max(0, ...items.map((i) => i.right)) + 16;
     const left = Math.min(after, Math.max(width - w, 0));
     prompt = { ...band.prompt, left, w };
@@ -132,7 +134,8 @@ function WindowsTrack({ view, lens, windows, at, width, selection, pick }) {
   );
 }
 
-function ChipTrack({ lens, layout, selection, pick, onPlanExercise }) {
+function ChipTrack({ view, lens, layout, selection, pick, onPlanExercise, onAddEvent }) {
+  const { t } = forView(view);
   return (
     <div className={`track band ${lens}`} style={{ height: layout.height }}>
       <ul className="chip-list">
@@ -160,7 +163,7 @@ function ChipTrack({ lens, layout, selection, pick, onPlanExercise }) {
           <button
             key={span.id}
             type="button"
-            className={`band-span ${lens}${selected ? ' selected' : ''}`}
+            className={`band-span ${lens}${span.kind ? ` ${span.kind}` : ''}${selected ? ' selected' : ''}`}
             style={{ left: span.left, top: span.top, width: span.w }}
             aria-pressed={selected}
             onClick={() => pick(span.id)}
@@ -172,9 +175,23 @@ function ChipTrack({ lens, layout, selection, pick, onPlanExercise }) {
       {layout.prompt && (
         <p className="band-prompt" style={{ left: layout.prompt.left, top: layout.prompt.top }}>
           {layout.prompt.text}{' '}
-          <button type="button" className="link-button" onClick={onPlanExercise}>
-            {layout.prompt.action}
-          </button>
+          {layout.prompt.actions ? (
+            layout.prompt.actions.map((a) =>
+              a.next ? (
+                <button key={a.id} type="button" className="button small" aria-disabled="true" title={t('app.nextHelp')}>
+                  {a.label} <span className="badge-next">{t('app.next')}</span>
+                </button>
+              ) : (
+                <button key={a.id} type="button" className="button small" onClick={() => onAddEvent(a.id)}>
+                  {a.label}
+                </button>
+              ),
+            )
+          ) : (
+            <button type="button" className="link-button" onClick={onPlanExercise}>
+              {layout.prompt.action}
+            </button>
+          )}
         </p>
       )}
     </div>
@@ -297,7 +314,7 @@ function BarsTrack({ view, lens, bars, at, selection, pick }) {
   );
 }
 
-export function Band({ view, lens, band, at, width, selection, onSelect, onFocusLens, onPlanExercise }) {
+export function Band({ view, lens, band, at, width, selection, onSelect, onFocusLens, onPlanExercise, onAddEvent }) {
   if (band.status === 'modelError') {
     return (
       <div className="track band band-error-row">
@@ -320,11 +337,13 @@ export function Band({ view, lens, band, at, width, selection, onSelect, onFocus
       <WindowsTrack view={view} lens={lens} windows={band.windows} at={at} width={width} selection={selection} pick={pick} />
     ) : (
       <ChipTrack
+        view={view}
         lens={lens}
         layout={layoutBand({ ...band, chips: chipsIn(row), spans: row === rows[0] ? band.spans : [], prompt: row === rows[0] ? band.prompt : null }, at, width)}
         selection={selection}
         pick={pick}
         onPlanExercise={onPlanExercise}
+        onAddEvent={onAddEvent}
       />
     );
 

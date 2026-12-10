@@ -1300,7 +1300,8 @@
       "exerciseAndSell": "Exercise and sell · {shares}",
       "fullyVested": "Fully vested",
       "expires": "Expires",
-      "expiresNow": "Now {windowClose}"
+      "expiresNow": "Now {windowClose}",
+      "whatIf": "{event} · {date}"
     },
     "vesting": {
       "summary": "{cliffPct} at the cliff, then {fraction} a {unit}",
@@ -1309,7 +1310,8 @@
       "vestedForfeited": "{vested} vested",
       "forfeitedLastDay": "{forfeited} forfeited on the last day",
       "unvestedForfeited": "{forfeited} unvested options forfeited on the last day",
-      "accelerated": "{accelerated} accelerate on {date} · double trigger met"
+      "accelerated": "{accelerated} accelerate on {date} · double trigger met",
+      "acceleratedSingle": "{accelerated} accelerate on {date} · single trigger"
     },
     "holding": {
       "longTerm": "Held {duration} → long-term",
@@ -1334,7 +1336,10 @@
       "requestLandsIn": "Pre-clearance request lands here",
       "range": "Blackout · {blackoutStart} – {blackoutEnd}, {year}"
     },
-    "whatIfWindow": "{days}-day window · closes {windowClose}",
+    "whatIfWindow": {
+      "participant": "{days}-day exercise window · closes {windowClose}",
+      "admin": "{days}-day window · closes {windowClose}"
+    },
     "bars": {
       "legendAdmin": "Straight-line (selected) · Graded (compare)",
       "legendSolidDashed": "Solid = {attribution} (selected) · Dashed = {method} (compare)",
@@ -1355,7 +1360,15 @@
     "projected": {
       "one": "Tax for {firstYear} uses rates projected from {fromYear}.",
       "two": "Tax for {firstYear} and {lastYear} uses rates projected from {fromYear}."
-    }
+    },
+    "whatIfWindowMonths": {
+      "participant": "{months}-month exercise window · closes {windowClose}",
+      "admin": "{months}-month window · closes {windowClose}"
+    },
+    "whatIfWindowNone": "No exercise window · options end {windowClose}",
+    "whatIfWindowCapped": "Exercise window · closes at expiration, {windowClose}",
+    "protectionWindow": "{months}-month protection window · ends {date}",
+    "cancelled": "cancelled by a what-if"
   },
   "chips": {
     "tax": {
@@ -1684,6 +1697,10 @@
         "outsideWindow": {
           "title": "Outside the {window}",
           "sub": "No acceleration · vesting just stops"
+        },
+        "singleTrigger": {
+          "title": "Single trigger at closing",
+          "sub": "All {accelerated} unvested options vest"
         }
       },
       "admin": {
@@ -1707,7 +1724,8 @@
         "accelerate": {
           "title": "Accelerate {accelerated}",
           "sub": "Double trigger met",
-          "subWindow": "Within {window} of closing"
+          "subWindow": "Within {window} of closing",
+          "subSingle": "Single trigger at closing"
         },
         "section280G": {
           "title": "Section 280G check",
@@ -1723,6 +1741,29 @@
           "more": "+ More events"
         },
         "noTasks": "No what-if tasks"
+      },
+      "months": {
+        "one": "{months} month",
+        "other": "{months} months"
+      },
+      "conflicts": {
+        "exerciseAfterWindow": {
+          "title": "Exercise · after the window",
+          "sub": "Plan conflict"
+        },
+        "exerciseMoreThanKept": {
+          "title": "Exercise · more than kept",
+          "sub": "Plan conflict"
+        },
+        "nothingKept": {
+          "title": "Exercise · nothing kept",
+          "sub": "Plan conflict"
+        }
+      },
+      "notModeled": {
+        "cicTreatment": "Cash-out or cancel · not modeled",
+        "eventAfterTermination": "After the last day · not modeled",
+        "eventNotBuilt": "Not modeled yet"
       }
     }
   },
