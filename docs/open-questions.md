@@ -37,6 +37,11 @@ These questions came from comparing CLAUDE.md with the docs. Each one is settled
 
 52. **Self-employment tax for a director or consultant.** The participant's money card leaves it out and says so; the admin 1099-NEC note says the holder pays it with their own return. Model it (it needs the year's SE rate and wage base), or keep the note? CLAUDE.md 7.4.1 is silent.
 
+## Raised in milestone 5 (Accounting)
+
+54. **A typed expected term.** The Expected term select shows "Typed" dimmed with "Next", like the lattice model, because section 6 gives no limits for `expectedTerm.years`. If it's built: what range (the contractual term caps it), and is it rounded to 2 decimals like the simplified term (7.6.1)?
+55. **Plain language for administrators.** "Explain in plain language" changes only the Participant view's words (CLAUDE.md 7.8.13), and only the participant's side panel shows the switch. Settings editor groups sheet 7 lists it in the Accounting group without saying whose view it changes. Should it also simplify the Administrator view, or stay a participant setting?
+
 ## Settled
 
 - **12. Earnings dates:** 10-Q 40 days and 10-K 60 days after period end, fixed in `rules/filingRules.js`; MNPI 8-Ks aren't modeled (CLAUDE.md 7.5.5). Settled Dec 9, 2026, with 31.

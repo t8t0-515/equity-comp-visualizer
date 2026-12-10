@@ -220,7 +220,7 @@ This differs from the How It's Built doc in five places:
   - `engine/validation.js` (stage 2), `engine/limits.js` (limits that depend on the scenario, such as shares held on the sale date) and `engine/reference.js` (stage 1, the year files).
   - `state/changes.js` (reading and writing state paths) and `state/ui.js` (the view, lenses, focus and selection).
   - `fields/controls.js` (how each control shows, parses and formats a value).
-  - A pure helper beside a component that needs one, so its words and layout are tested without a browser: `GrantStrip/phrases.js`, `SettingsPanel/fieldText.js`, `Timeline/model.js`, `Timeline/taxBand.js` and `Timeline/filingsBand.js` (one band model per lens), `DetailsPanel/details.js`, `ConflictBanner/banner.js` (the banner's words, buttons and the lens conflict counts), and the panel models `panels/participant/tax.js`, `panels/admin/tax.js`, `panels/participant/filings.js` and `panels/admin/filings.js`.
+  - A pure helper beside a component that needs one, so its words and layout are tested without a browser: `GrantStrip/phrases.js`, `SettingsPanel/fieldText.js`, `SettingsPanel/accountingSummary.js` (the Accounting panel's summary rows and fair-value box), `Timeline/model.js`, `Timeline/taxBand.js`, `Timeline/filingsBand.js` and `Timeline/accountingBand.js` (one band model per lens), `DetailsPanel/details.js` and `DetailsPanel/accountingValues.js` (the Accounting topics' values), `ConflictBanner/banner.js` (the banner's words, buttons and the lens conflict counts), and the panel models `panels/participant/tax.js`, `panels/admin/tax.js`, `panels/participant/filings.js`, `panels/admin/filings.js`, `panels/participant/accounting.js` and `panels/admin/accounting.js`.
   - `panels/panel.js` (what every bottom panel shares), `panels/filingsCalendar.js` (the dated lines both Filings panels share) and `panels/BottomPanel.jsx`, which draws whichever panel the lens in focus has. The panel folders hold models, not components.
   - `tests/fixtures/dependency-matrix.json`, How It Works sheet 11 as data, which the registry's lens tags are checked against.
 
@@ -529,6 +529,11 @@ These are the judgment calls. Each one is decided here so the engine, the tests 
    - Below it, "On this date" lists the open bands' chips on the marker's date, each opening its own topic.
    - Clicking a marker doesn't move focus (7.8.6).
    - The vesting row's Not modeled line is clickable too, and Details shows its reason.
+13. **The Accounting band and journal** (milestone 5):
+   - One bar per fiscal quarter, in the attribution in force (7.6.6). In the Administrator view the other attribution is a dashed outline. An outline is drawn only above zero and is left out of the bar scale, so a large graded reversal doesn't flatten the bars.
+   - The participant caption's "about {amount} a full quarter" = total cost × 3 ÷ months of service, to whole dollars, counting months from the grant date to the last vest date: $18,200 × 3 ÷ 48 = $1,138. It shows only for straight-line attribution with no termination or change in control. It describes the pace; the bars still post 7.6.3's amounts.
+   - The administrator's journal shows one quarter: its expense and deferred tax entries, then the dated entries that fall in it (a reversal, the exercise, an expiry). With no bar selected it shows the last quarter that ends before the exercise, or the last quarter when there's no exercise. By default that's Q4 2027: $1,146 and $241, then the exercise entries.
+   - "Explain in plain language" changes only the Participant view's words. With it off, the participant reads the administrator's terms. It never changes a number (open question 55).
 
 ### 7.9 Known differences from the wireframes
 
