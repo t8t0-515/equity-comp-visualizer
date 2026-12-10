@@ -234,6 +234,7 @@ This differs from the How It's Built doc in five places:
   - The Settings editor's pure models beside its components: `SettingsEditor/draft.js` (the draft, its changes and the change counts), `SettingsEditor/impact.js` (the impact preview, the notes under fields and the note after Apply) and `SettingsEditor/editorModel.js` (the groups, their rows, read-only blocks, search and "Show only changed"). `SettingsEditor/SettingsEditor.jsx` is the dialog, and `SettingsEditor/AppliedNote.jsx` the note after Apply. `tests/fields/editor.test.jsx` holds section 4's editor tests.
   - `Timeline/measure.js` (text widths for the timeline's layout, measured with a canvas), with the pure placement in `lib/layout.js`.
   - `tools/pdfpage.cjs`, which extracts a wireframe page as an image (section 11). Nothing in `src/` or `tests/` imports it.
+  - The wiki's glossary links (7.12): `lib/links.js` (reading `[[Term]]` markup) and `DetailsPanel/LinkedText.jsx` (drawing it as links). `tests/components/glossaryDetails.test.jsx` tests the entries, and `tests/components/readable.js` lets wording tests read Details text without its markup.
 
 ### Using content.json
 
@@ -660,7 +661,9 @@ Everything else open is listed in `docs/open-questions.md`, each with the milest
 3. **The glossary entry opens in Details.**
    - It shows the term, its lens, the short definition, "Read the full article" when there is one, and a link back to the topic it was opened from.
    - Opening it is a selection. It isn't an Undo step, isn't saved in the link (section 6), and doesn't move focus (7.8.6).
-   - In the Settings editor's search, each glossary match gets "Open in Details".
+   - Opening an entry, or going back, moves keyboard focus to the Details heading, since the link that was pressed is gone. The heading draws no focus ring: it isn't a control.
+   - The back link names the topic's heading ("Back to The withholding gap"), and disappears when that topic is gone, such as when its band is closed.
+   - In the Settings editor's search, each glossary match gets "Open in Details". It closes the editor like Cancel, asking first if the draft changed, and opens the entry with no back link.
 4. **Articles open in a dialog** like the Settings editor's: full screen at about 1,100px, closed by Escape, with focus back on the link that opened it. It isn't saved in the link either. No wireframe sheet covers it yet.
    - Each article has five parts: what it is, when it applies, in this scenario, what this tool simplifies, and sources.
    - The text is neutral reference that names roles ("the insider files…"), like the glossary. "In this scenario" uses the view's voice (`meta.style`).

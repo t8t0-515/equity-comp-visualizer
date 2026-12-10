@@ -1,5 +1,20 @@
 # Changelog
 
+## Milestone 9, part 1: glossary links (Dec 10, 2026)
+
+Terms in Details text open their glossary entries, as How It Works sheet 15 planned ("each underlined term opens its entry"). Built to CLAUDE.md 7.12.2 and 7.12.3, settled in this change's decision round. `npm test`: 969 passed.
+
+- **Brief:** section 2 adds the wiki to v1 as milestone 9, and Ship moves to 10. 7.12 records the decisions, section 3 allows links out to official sources, 10.3 lets articles explain rules from cited primary sources, and section 11 notes the hosts a session needs for sourcing.
+- **Links:** marked by hand in `content.json` as `[[Term]]` or `[[Term|other words]]` (`lib/links.js`). 103 links: 80 in Details topics and spine markers, 23 between glossary entries. Each links a term's first mention only. "Window" is linked only where it means the exercise window after leaving, never pre-clearance's "open window".
+- **Glossary entries in Details:** the term, "Glossary · {lens}", its definition with its own links, and "Back to {topic}". A link inside an entry keeps the first topic for "Back to". Opening one is a selection: it isn't an Undo step, isn't saved in the link, and doesn't move the lens focus. Keyboard focus moves to the heading.
+- **Settings editor:** glossary matches in search get "Open in Details" (the milestone 7 note said Details had no glossary topics yet).
+- **Content checks:** links sit only in Details text and glossary entries, are well formed, name a term that exists, aren't repeated within one topic's wording, and no entry links to itself.
+- **Checked in a browser** (headless Chromium at 1,280px, scripts not in the repo): by keyboard, a Details link opens its entry, a link inside the entry opens the next, and "Back to" returns to the topic. The lens focus and the address bar don't change. "Open in Details" closes the editor and opens the entry. No `[[` shows anywhere, and there are no console errors or warnings.
+
+### Differences from the wireframes
+
+- **Sheet 15 draws the glossary as a page;** the tool shows each entry in Details (7.12.3). No wireframe shows the entry in Details.
+
 ## Milestone 8: Design pass (Dec 10, 2026)
 
 Labels that never collide, the 1,100px layout, design tokens, and keyboard and screen-reader checks. Settles open questions 40 and 43. `npm test`: 945 passed.
