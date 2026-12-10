@@ -5,7 +5,6 @@
 // one Undo step.
 
 import { useState } from 'react';
-import { latestRules } from '../../engine/reference.js';
 import { forView } from '../../lib/text.js';
 import { addEvent, removeEvent } from '../../state/events.js';
 import { addEventOptions, eventCards } from './eventCards.js';
@@ -82,16 +81,5 @@ export function EventCards({ view, state, results, onChange }) {
       <AddEvent view={view} state={state} onChange={onChange} />
       {cards.length > 0 && <p className="panel-note">{t('events.applyOrder')}</p>}
     </>
-  );
-}
-
-/** The Rule 144 lookback: fixed by rule, shown in both views (sheet 6). */
-export function LookbackRow({ view }) {
-  const { t, tf } = forView(view);
-  return (
-    <div className="field">
-      <span className="field-label">{t('lensSettings.whatIf.admin.rule144Lookback.label')}</span>
-      <div className="read-only locked">{tf('lensSettings.whatIf.admin.rule144Lookback.value', { months: latestRules().rule144LookbackMonths })}</div>
-    </div>
   );
 }

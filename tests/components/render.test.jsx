@@ -135,7 +135,9 @@ describe('settings panel (sheet 18)', () => {
           for (const path of section.fields) {
             const entry = fieldAt(path);
             if (!isShown(entry, state) || entry.more) continue;
-            expect(plain).toContain(t(`${entry.key}.label`, {}, view));
+            // Rows only the Settings editor shows (the vehicle, the expiration) stay out.
+            if (entry.panel === 'none') expect(plain).not.toContain(t(`${entry.key}.label`, {}, view));
+            else expect(plain).toContain(t(`${entry.key}.label`, {}, view));
           }
         }
       }
@@ -242,6 +244,15 @@ describe('Lens settings (sheets 13 and 18)', () => {
     expect(markup).toMatch(/aria-pressed="true"[^>]*>.*?What-if/);
     expect(text(markup)).toContain(t('lensSettings.whatIf.addEvent', {}, 'participant'));
     expect(lensPanel(defaults)).not.toContain('Accounting');
+  });
+
+  it('shows the Rule 144 lookback as a fixed row from the registry, in both views (sheet 6)', () => {
+    for (const view of VIEWS) {
+      const state = applyChanges(defaults, { 'ui.view': view, 'ui.lenses': ['whatIf'], 'ui.focus': 'whatIf' });
+      const plain = lensPanel(state);
+      expect(plain).toContain('Rule 144 lookback 3 months');
+      expect(plain).not.toContain('Affiliate status after leaving');
+    }
   });
 });
 

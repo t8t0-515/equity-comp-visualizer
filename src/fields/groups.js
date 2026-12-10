@@ -7,7 +7,11 @@
 // its group, is in registry.js; a test keeps the two in step.
 
 export const groups = [
-  { id: 'grant', key: 'editor.groups.grant', sections: [{ id: null, fields: ['grant.date', 'grant.options', 'grant.strike', 'grant.fmvAtGrant', 'grant.termYears'] }] },
+  {
+    id: 'grant',
+    key: 'editor.groups.grant',
+    sections: [{ id: null, fields: ['vehicle', 'grant.date', 'grant.options', 'grant.strike', 'grant.fmvAtGrant', 'grant.termYears', 'derived.expiration'] }],
+  },
   {
     id: 'vest',
     key: 'editor.groups.vest',
@@ -34,7 +38,7 @@ export const groups = [
       { id: 'company', fields: ['company.type'] },
     ],
   },
-  // Settings editor groups sheet 5. Rates set by law join as fixed rows with the editor.
+  // Settings editor groups sheet 5, with the rates set by law as a fixed row.
   {
     id: 'tax',
     key: 'editor.groups.tax',
@@ -55,6 +59,7 @@ export const groups = [
         id: 'estimates',
         fields: ['settings.tax.participant.bracket', 'settings.tax.participant.ltRate', 'settings.tax.participant.stateRate', 'settings.tax.participant.niit'],
       },
+      { id: 'law', fields: ['fixed.payrollRates'] },
     ],
   },
   // Settings editor groups sheet 6. Section 16 and Affiliate live in the
@@ -80,6 +85,7 @@ export const groups = [
           'settings.filings.tenb51.adoptionDate',
         ],
       },
+      { id: 'rules', fields: ['fixed.form4Deadline', 'fixed.form144Thresholds'] },
     ],
   },
   // Settings editor groups sheet 7. The corporate rate lives in Tax and shows
@@ -100,6 +106,7 @@ export const groups = [
           'settings.accounting.volatility',
           'settings.accounting.riskFreeRate',
           'settings.accounting.dividendYield',
+          'derived.fairValue',
         ],
       },
       { id: 'display', fields: ['settings.accounting.plainLanguage'] },
@@ -127,6 +134,7 @@ export const groups = [
           'settings.whatIf.extendWindow',
           'settings.whatIf.acceleration.type',
           'settings.whatIf.acceleration.windowMonths',
+          'fixed.rule144Lookback',
         ],
       },
     ],

@@ -76,6 +76,12 @@
       "paths": ["settings.whatIf.acceleration.type", "settings.whatIf.acceleration.windowMonths"],
       "lenses": ["timeline", "accounting", "whatIf"]
     },
-    { "setting": "Show the baseline", "source": "sheet 11", "paths": ["settings.whatIf.showBaseline"], "lenses": ["timeline", "whatIf"] }
+    { "setting": "Show the baseline", "source": "sheet 11", "paths": ["settings.whatIf.showBaseline"], "lenses": ["timeline", "whatIf"] },
+    { "setting": "Vehicle", "source": "Settings editor groups, sheet 1", "paths": ["vehicle"], "lenses": ["timeline", "tax", "filings", "accounting", "whatIf"] },
+    { "setting": "Expiration (calculated)", "source": "Settings editor groups, sheet 1", "paths": ["derived.expiration"], "lenses": ["timeline", "whatIf"] },
+    { "setting": "Supplemental and FICA rates (fixed)", "source": "Settings editor groups, sheet 5", "paths": ["fixed.payrollRates"], "lenses": ["tax"] },
+    { "setting": "Form 4 deadline and Form 144 thresholds (fixed)", "source": "Settings editor groups, sheet 6", "paths": ["fixed.form4Deadline", "fixed.form144Thresholds"], "lenses": ["filings"] },
+    { "setting": "Fair value (calculated)", "source": "Settings editor groups, sheet 7", "paths": ["derived.fairValue"], "lenses": ["filings", "accounting"] },
+    { "setting": "Rule 144 lookback (fixed)", "source": "Settings editor groups, sheet 8", "paths": ["fixed.rule144Lookback"], "lenses": ["filings", "whatIf"] }
   ]
 }

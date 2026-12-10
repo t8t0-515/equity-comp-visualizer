@@ -10,7 +10,7 @@ import { hasKey, forView } from '../../lib/text.js';
 import { LENSES } from '../../state/ui.js';
 import { getPath } from '../../state/changes.js';
 import { accountingSummary } from './accountingSummary.js';
-import { EventCards, LookbackRow } from './EventCards.jsx';
+import { EventCards } from './EventCards.jsx';
 import { Field } from './Field.jsx';
 import { displayValue, fieldLabel } from './fieldText.js';
 import { erroredPaths } from './ScenarioTab.jsx';
@@ -132,7 +132,6 @@ export function LensSettings({ view, ui, state, results, eventCount, onChange, o
         />
       ))}
       {last && borrowedList}
-      {lens === 'whatIf' && <LookbackRow view={view} />}
       {/* Sending the notice is an admin task outside the model (CLAUDE.md 7.11.2). */}
       {lens === 'whatIf' && view === 'admin' && (
         <button type="button" className="button" aria-disabled="true" title={t('app.nextHelp')}>

@@ -7,7 +7,7 @@
 
 import { useEffect, useRef } from 'react';
 import { compute } from '../engine/compute.js';
-import { acceptsValue, registry } from '../fields/registry.js';
+import { acceptsValue, settings } from '../fields/registry.js';
 import { getPath, isEqual } from './changes.js';
 import { defaults } from './defaults.js';
 import { migrate } from './migrations.js';
@@ -63,7 +63,7 @@ const isPlainObject = (x) => x !== null && typeof x === 'object' && !Array.isArr
 // isn't a number yet: stage 2 reports it. A null default may hold anything.
 // A duration (an exercise window) is one leaf whatever its unit, { days } or
 // { months }: acceptsValue checks it.
-const LEAVES = new Set(registry.filter((field) => field.control === 'duration').map((field) => field.path));
+const LEAVES = new Set(settings.filter((field) => field.control === 'duration').map((field) => field.path));
 
 function sameShape(value, template, path = '') {
   if (template === null || LEAVES.has(path)) return true;
@@ -102,7 +102,7 @@ export function decodeHash(hash) {
   if (!isPlainObject(linked.ui)) return unreadable;
   const state = { ...linked, ui: { ...linked.ui, selection: null } };
   if (!sameShape(state, defaults) || !isValidUi(state.ui)) return unreadable;
-  if (!registry.every((field) => acceptsValue(field, getPath(state, field.path)))) return unreadable;
+  if (!settings.every((field) => acceptsValue(field, getPath(state, field.path)))) return unreadable;
 
   // Last check: the engine must be able to run on it. Bad values the reader
   // could type come back as input errors; anything that throws wasn't made here.

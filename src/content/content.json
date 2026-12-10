@@ -678,7 +678,9 @@
     },
     "over1M": {
       "label": "Over $1M supplemental wages this year",
-      "hint": "Forces {mandatoryRate} on the excess"
+      "hint": "Forces {mandatoryRate} on the excess",
+      "on": "Yes",
+      "off": "No"
     },
     "underSSWageBase": {
       "label": "Under the Social Security wage base",
@@ -689,18 +691,24 @@
       "hintOff": {
         "participant": "Set by your employer",
         "admin": "Over the wage base: no {ssRate} on either side"
-      }
+      },
+      "on": "Yes",
+      "off": "No"
     },
     "additionalMedicare": {
       "label": "Wages over $200,000 this year",
       "hint": {
         "participant": "Adds {addlMedicareRate} on the excess",
         "admin": "Adds {addlMedicareRate} withholding on the excess, with no employer match"
-      }
+      },
+      "on": "Yes",
+      "off": "No"
     },
     "covered162m": {
       "label": "Covered employee under 162(m)",
-      "hint": "Caps the deduction at $1M a year"
+      "hint": "Caps the deduction at $1M a year",
+      "on": "Yes",
+      "off": "No"
     },
     "corporateRate": {
       "label": "Corporate tax rate",
@@ -724,11 +732,15 @@
     },
     "section16": {
       "label": "Section 16 officer",
-      "hint": "Adds Form 4s, due in 2 business days"
+      "hint": "Adds Form 4s, due in 2 business days",
+      "on": "Yes",
+      "off": "No"
     },
     "affiliate": {
       "label": "Affiliate (Rule 144)",
-      "hint": "Adds Form 144 above {form144Shares} shares or {form144Dollars}"
+      "hint": "Adds Form 144 above {form144Shares} shares or {form144Dollars}",
+      "on": "Yes",
+      "off": "No"
     },
     "fiscalYearEnd": {
       "label": "Fiscal year end",
@@ -765,15 +777,21 @@
     },
     "companyFilesForm4": {
       "label": "Company files Form 4s for insiders",
-      "hint": "Adds prep tasks two business days out"
+      "hint": "Adds prep tasks two business days out",
+      "on": "Yes",
+      "off": "No"
     },
     "preClearance": {
       "label": "Pre-clearance required",
-      "hint": "Flags trades against the trading windows"
+      "hint": "Flags trades against the trading windows",
+      "on": "Yes",
+      "off": "No"
     },
     "proxy": {
       "label": "Show proxy disclosures",
-      "hint": "Adds the proxy row, for a named executive officer"
+      "hint": "Adds the proxy row, for a named executive officer",
+      "on": "Yes",
+      "off": "No"
     },
     "accountingStandard": {
       "label": "Standard",
@@ -874,7 +892,9 @@
     },
     "extendWindow": {
       "label": "Extend the window",
-      "hint": "Becomes a modification: new fair value math"
+      "hint": "Becomes a modification: new fair value math",
+      "on": "Yes",
+      "off": "No"
     },
     "acceleration": {
       "label": "Acceleration",
@@ -922,6 +942,61 @@
         "cancelled": "Cancel"
       },
       "hint": "Only Assumed is modeled; the others show as Not modeled"
+    },
+    "vehicle": {
+      "label": "Vehicle",
+      "hint": "ISO, RSU, RSA, SAR and ESPP come later",
+      "options": {
+        "nso": "NSO",
+        "iso": "ISO · coming later",
+        "rsu": "RSU · coming later",
+        "rsa": "RSA · coming later",
+        "sar": "SAR · coming later",
+        "espp": "ESPP · coming later"
+      }
+    },
+    "expiration": {
+      "label": "Expiration",
+      "hint": "Grant date plus the term",
+      "value": "{expiration}",
+      "source": "Calculated"
+    },
+    "payrollRates": {
+      "label": "Supplemental and FICA rates",
+      "hint": "From the year's rules file",
+      "value": "{supplementalRate} · {mandatoryRate} · {ssRate} · {medicareRate}",
+      "source": "Fixed · {year} rules",
+      "sourceProjected": "Fixed · {year}, projected from {fromYear}"
+    },
+    "form4Deadline": {
+      "label": "Form 4 deadline",
+      "hint": "Skips weekends and federal holidays",
+      "value": {
+        "one": "{count} business day",
+        "other": "{count} business days"
+      },
+      "source": "Fixed · Section 16(a)"
+    },
+    "form144Thresholds": {
+      "label": "Form 144 thresholds",
+      "hint": "In any three months",
+      "value": "{form144Shares} shares or {form144Dollars}",
+      "source": "Fixed · Rule 144(h)"
+    },
+    "fairValue": {
+      "label": "Fair value",
+      "hint": "Calculated, per option",
+      "value": "{fairValue} × {options} = {totalExpense}",
+      "source": "From the inputs above"
+    },
+    "rule144Lookback": {
+      "label": "Rule 144 lookback",
+      "hint": "Affiliate status after leaving",
+      "value": {
+        "one": "{count} month",
+        "other": "{count} months"
+      },
+      "source": "Fixed · Rule 144"
     }
   },
   "editor": {
@@ -956,7 +1031,8 @@
         "description": "What's withheld at exercise, what's owed at filing, and what the company deducts.",
         "sections": {
           "payroll": "Company payroll",
-          "estimates": "The holder's estimates"
+          "estimates": "The holder's estimates",
+          "law": "Set by law"
         }
       },
       "fil": {
@@ -964,7 +1040,8 @@
         "description": "When the holder can trade, and what has to be filed.",
         "sections": {
           "duties": "Company duties",
-          "trading": "Trading"
+          "trading": "Trading",
+          "rules": "Set by rule"
         }
       },
       "acct": {
@@ -1042,10 +1119,6 @@
       "policyNote": "Policy values come from the Accounting and Filings settings.",
       "admin": {
         "forfeiturePolicy": "Forfeiture policy",
-        "rule144Lookback": {
-          "label": "Rule 144 lookback",
-          "value": "{months} months"
-        },
         "sendNotice": "Send the window notice"
       },
       "crossEvent": {

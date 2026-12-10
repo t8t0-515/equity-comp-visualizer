@@ -3,7 +3,7 @@
 // field's content key (CLAUDE.md section 4, "Words"), so the side panel and
 // the Settings editor say the same thing. Pure: state and results in.
 
-import { lookup, placeholdersIn, t as translate } from '../../lib/text.js';
+import { lookup, placeholdersIn, t as translate, tfUsing } from '../../lib/text.js';
 import { formatValue, money, money2, ordinal, percent, shares, date as formatDate } from '../../lib/format.js';
 import { controls, limitFormat } from '../../fields/controls.js';
 import { helpers } from '../../fields/registry.js';
@@ -184,12 +184,34 @@ export function displayValue(entry, value, view, state = null, results = null) {
     const option = fieldOptions(entry, view, { state }).find((o) => o.value === value);
     return option ? option.label : String(value);
   }
-  if (entry.control === 'toggle') return translate(value ? 'editor.toggle.on' : 'editor.toggle.off', {}, view);
+  if (entry.control === 'toggle') {
+    // A switch worded as a question reads Yes or No (Settings editor groups sheets 4 to 6).
+    const own = `${entry.key}.${value ? 'on' : 'off'}`;
+    return translate(lookup(own) !== undefined ? own : value ? 'editor.toggle.on' : 'editor.toggle.off', {}, view);
+  }
   if (entry.control === 'duration' && value && typeof value === 'object') {
     const unit = controls.duration.unitOf(value);
     return translate(`fields.duration.${unit}`, { count: shares(value[unit]) }, view);
   }
   return controls[entry.control] ? controls[entry.control].display(value) : String(value ?? '');
+}
+
+/**
+ * What a fixed or derived row shows ("5,000 shares or $50,000", "Jan 15,
+ * 2036"), or null while its values can't be known (a derived value with no
+ * valid result).
+ */
+export function readOnlyValue(entry, state, results, view) {
+  const values = entry.read(state, results);
+  if (!values) return null;
+  return tfUsing(`${entry.key}.value`, values, view);
+}
+
+/** Where a fixed or derived row's value comes from: "Fixed · Rule 144(h)", "Calculated". */
+export function readOnlySource(entry, state, results, view) {
+  const values = entry.read(state, results) ?? {};
+  const key = values.fromYear && lookup(`${entry.key}.sourceProjected`) ? 'sourceProjected' : 'source';
+  return tfUsing(`${entry.key}.${key}`, values, view);
 }
 
 /**

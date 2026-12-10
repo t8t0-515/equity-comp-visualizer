@@ -107,9 +107,10 @@ describe('plan terms (sheet 6, editor group 8)', () => {
       'settings.whatIf.extendWindow',
       'settings.whatIf.acceleration.type',
       'settings.whatIf.acceleration.windowMonths',
+      'fixed.rule144Lookback',
     ]);
     const participant = lensSettingsFields('whatIf', defaults, compute(defaults), 'participant').map((e) => e.path);
-    expect(participant).toEqual(['settings.whatIf.showBaseline', 'settings.whatIf.acceleration.type', 'settings.whatIf.acceleration.windowMonths']);
+    expect(participant).toEqual(['settings.whatIf.showBaseline', 'settings.whatIf.acceleration.type', 'settings.whatIf.acceleration.windowMonths', 'fixed.rule144Lookback']);
   });
 
   it('hides the acceleration window unless the trigger is double', () => {

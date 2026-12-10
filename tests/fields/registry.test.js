@@ -17,8 +17,10 @@ import {
   isShown,
   LENS_TAGS,
   PANELS,
+  READ_ONLY_CONTROLS,
   registry,
   resolveLimit,
+  settings,
 } from '../../src/fields/registry.js';
 import { lockRules } from '../../src/rules/lockRules.js';
 import { applyChanges, getPath } from '../../src/state/changes.js';
@@ -39,7 +41,7 @@ describe('every registry entry', () => {
   });
 
   it('points at a real state path and reads its default from defaults.js', () => {
-    for (const f of registry) {
+    for (const f of settings) {
       expect(pathExists(f.path), f.path).toBe(true);
       expect(f.default, f.path).toEqual(getPath(defaults, f.path));
     }
@@ -152,7 +154,7 @@ describe('showing and editing', () => {
   });
 
   it('makes vesting start, rounding, company payroll, company filing duties, accounting policy and plan terms read-only for participants (CLAUDE.md 7.11.4, sheets 6 and editor group 8)', () => {
-    const readOnly = registry.filter((f) => !isEditable(f, 'participant')).map((f) => f.path);
+    const readOnly = settings.filter((f) => !isEditable(f, 'participant')).map((f) => f.path);
     expect(readOnly).toEqual([
       'vesting.start',
       'vesting.rounding',
@@ -184,7 +186,25 @@ describe('showing and editing', () => {
       'settings.whatIf.acceleration.type',
       'settings.whatIf.acceleration.windowMonths',
     ]);
-    expect(registry.every((f) => isEditable(f, 'admin'))).toBe(true);
+    expect(settings.every((f) => isEditable(f, 'admin'))).toBe(true);
+  });
+
+  it('keeps fixed and derived rows out of state, read-only in every view (CLAUDE.md section 4)', () => {
+    const rows = registry.filter((f) => READ_ONLY_CONTROLS.includes(f.control));
+    expect(rows.map((f) => f.path)).toEqual([
+      'derived.expiration',
+      'fixed.payrollRates',
+      'fixed.form4Deadline',
+      'fixed.form144Thresholds',
+      'derived.fairValue',
+      'fixed.rule144Lookback',
+    ]);
+    for (const f of rows) {
+      expect(getPath(defaults, f.path.split('.')[0]), f.path).toBeUndefined();
+      expect(isEditable(f, 'admin'), f.path).toBe(false);
+      expect(typeof f.read, f.path).toBe('function');
+      expect(hasKey(`${f.key}.value`) && hasKey(`${f.key}.source`), f.key).toBe(true);
+    }
   });
 
   it("shows each view's own Tax settings in the side panel (How It Works sheet 5)", () => {
@@ -256,7 +276,7 @@ function otherValue(f) {
 
 describe('the URL', () => {
   it('round-trips every field', () => {
-    for (const f of registry) {
+    for (const f of settings) {
       const state = applyChanges(defaults, { [f.path]: otherValue(f) });
       const { state: back, notice } = decodeHash(hashFor(state));
       expect(notice, f.path).toBeNull();
