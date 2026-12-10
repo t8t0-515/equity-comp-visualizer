@@ -1,5 +1,9 @@
 # Changelog
 
+## Open question 56 settled (Dec 10, 2026)
+
+Affiliate status after leaving stays 3 months, counted with `addMonths` (CLAUDE.md 7.2.10), though Rule 144(b)(2) says 90 days. No figure changes: the termination keeps "affiliate until Jan 1, 2028", and the Rule 144 article already says the rule counts 90 days.
+
 ## Milestone 9, part 6: Form 4 and Form 144 articles, drafted (Dec 10, 2026)
 
 All ten articles of the first batch are now written. Form 4 and Form 144 are drafted from the eCFR texts of Rule 16a-3, Rule 16b-3(d) and Rule 144(h), current to Dec 8, 2026. `npm test`: 1,026 passed.

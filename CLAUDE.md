@@ -359,6 +359,7 @@ These are the judgment calls. Each one is decided here so the engine, the tests 
    - The first permitted trade is the day after it ends. Day 1 is the day after adoption.
    - Mar 1, 2029 → cooling off through May 30, 2029, first sale May 31.
 10. **Rule 144 lookback:** a holder stays an affiliate through the last day of employment plus 3 months (`addMonths`).
+    - Rule 144(b)(2) says 90 days, which can end a day or two earlier: Oct 1, 2027 + 90 days is Dec 30, 2027, against Jan 1, 2028. The tool keeps 3 months (open question 56, settled Dec 10, 2026), and the Rule 144 article's "What this tool simplifies" says so.
 11. **Form 144** is required when sales in the 3 months ending on the sale date are more than 5,000 shares or more than $50,000. Exactly $50,000 does not need one.
     - Compare the unrounded sale value (shares × price, to the cent) with the thresholds. Round only for display. $50,000.40 needs one.
 12. **Long-term holding:**

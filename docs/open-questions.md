@@ -37,11 +37,11 @@ These questions came from comparing CLAUDE.md with the docs. Each one is settled
 
 ## Raised in milestone 9 (wiki)
 
-56. **Affiliate status after leaving: 3 months or 90 days.** Rule 144(b)(2) covers a seller who was an affiliate "at any time during the 90 days immediately before the sale". CLAUDE.md 7.2.10 counts 3 months with `addMonths`: Oct 1, 2027 → Jan 1, 2028, where 90 days gives Dec 30, 2027. The Rule 144 article says so under "What this tool simplifies". Keep 3 months, or count 90 days? The termination answer-key row ("affiliate until Jan 1, 2028") would change.
 57. **Source for a non-employee's spread on Form 1099-NEC** (CLAUDE.md 7.4.1). The 1099-NEC instructions name directors' fees and other remuneration; no IRS text in hand names an option spread. The Spread and W-2 articles state it as the tool's own treatment. Is there a source to cite?
 
 ## Settled
 
+- **56. Affiliate status after leaving:** 3 months with `addMonths`, kept, though Rule 144(b)(2) says 90 days; the Rule 144 article says so (CLAUDE.md 7.2.10). Settled Dec 10, 2026.
 - **18. Exercise after the window:** a stage-7 conflict, as is exercising more than the events leave; stage 2 checks only the baseline schedule (CLAUDE.md 7.11.7). Settled Dec 10, 2026.
 - **19. Fix date:** the window's close date, with every kept option (CLAUDE.md 7.11.7). The walkthrough's Dec 1 is in 7.9. Settled Dec 10, 2026.
 - **20. Cash-out and cancel:** Not modeled in version 1 (CLAUDE.md 7.7.5). Settled Dec 10, 2026.
