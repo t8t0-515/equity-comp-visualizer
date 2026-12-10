@@ -251,7 +251,7 @@ describe('Lens settings (sheets 13 and 18)', () => {
       const state = applyChanges(defaults, { 'ui.view': view, 'ui.lenses': ['whatIf'], 'ui.focus': 'whatIf' });
       const plain = lensPanel(state);
       expect(plain).toContain('Rule 144 lookback 3 months');
-      expect(plain).not.toContain('Affiliate status after leaving');
+      expect(plain).not.toContain('Form 144 still applies after leaving');
     }
   });
 });

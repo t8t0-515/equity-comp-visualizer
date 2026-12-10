@@ -29,7 +29,8 @@ const HOLDER = ['holder', 'company', 'settings.filings.section16', 'settings.fil
 
 const differs = (state, paths) => paths.some((path) => !isEqual(getPath(state, path), getPath(defaults, path)));
 
-function vestingPhrase(state, results, { t, tf }) {
+/** The vesting part of the strip: "4 yrs, 1-yr cliff, monthly". The editor's group list reuses it. */
+export function vestingPhrase(state, results, { t, tf }) {
   const v = state.vesting;
   if (v.schedule === 'allAtOnce') {
     const date = results?.schedule?.tranches?.[0]?.date ?? addCalendarMonths(vestingStart(state), v.lengthMonths);
@@ -47,7 +48,8 @@ function vestingPhrase(state, results, { t, tf }) {
   return t('grantStrip.vesting', { length, cliff, period });
 }
 
-function holderPhrase(state, { t }) {
+/** The holder part of the strip: "Section 16 officer · affiliate · public". */
+export function holderPhrase(state, { t }) {
   const { type } = state.holder;
   if (type === 'director') return t('grantStrip.holder.director');
   if (type === 'consultant') return t('grantStrip.holder.consultant');

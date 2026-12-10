@@ -995,7 +995,7 @@
     },
     "rule144Lookback": {
       "label": "Rule 144 lookback",
-      "hint": "Affiliate status after leaving",
+      "hint": "Form 144 still applies after leaving",
       "value": {
         "one": "{count} month",
         "other": "{count} months"
@@ -1035,7 +1035,10 @@
         "description": "What's withheld at exercise, what's owed at filing, and what the company deducts.",
         "sections": {
           "payroll": "Company payroll",
-          "estimates": "The holder's estimates",
+          "estimates": {
+            "participant": "Your estimates",
+            "admin": "The holder's estimates"
+          },
           "law": "Set by law"
         }
       },
@@ -1335,6 +1338,168 @@
         "name": "Year not modeled",
         "note": "The {year} rules aren't loaded",
         "cleared": "Clears the year warning"
+      }
+    },
+    "subtitle": {
+      "participant": "Participant view · nothing on the screen changes until you apply",
+      "admin": "Administrator view · nothing on the screen changes until you apply"
+    },
+    "close": "Close the editor",
+    "groupList": "Groups",
+    "viewOnly": "View only",
+    "keys": {
+      "tab": "Tab",
+      "next": "next field",
+      "ctrl": "Ctrl",
+      "enter": "Enter",
+      "apply": "apply",
+      "esc": "Esc",
+      "cancel": "cancel"
+    },
+    "chips": {
+      "noChanges": "No changes",
+      "fromDefaults": {
+        "one": "{count} change from the defaults",
+        "other": "{count} changes from the defaults"
+      },
+      "errors": {
+        "one": "{count} error",
+        "other": "{count} errors"
+      },
+      "locked": {
+        "one": "{count} setting locked",
+        "other": "{count} settings locked"
+      }
+    },
+    "badges": {
+      "changed": {
+        "one": "{count} change",
+        "other": "{count} changes"
+      },
+      "errors": {
+        "one": "{count} error",
+        "other": "{count} errors"
+      },
+      "matches": {
+        "one": "{count} match",
+        "other": "{count} matches"
+      }
+    },
+    "search": {
+      "label": "Find a setting",
+      "placeholder": "Find a setting",
+      "clearButton": "Clear the search",
+      "heading": {
+        "one": "{count} setting matches \"{label}\"",
+        "other": "{count} settings match \"{label}\""
+      },
+      "none": "No settings match \"{label}\"",
+      "sub": "Matches labels, hints and glossary terms.",
+      "clear": "Clear search",
+      "glossary": "Glossary",
+      "openGroup": "Open {label}"
+    },
+    "onlyChanged": {
+      "label": "Show only changed",
+      "empty": "Nothing in this group differs from the defaults."
+    },
+    "rows": {
+      "default": "Default",
+      "defaultValue": "Default: {label}",
+      "reset": "Reset",
+      "resetLabel": "Reset {label} to the default",
+      "kept": "Your choice, kept: {label}",
+      "changeIn": "Change in {lens} →",
+      "company": "Set by the company",
+      "plan": "From the plan",
+      "affiliateFollows": "Turned on by Section 16 officer",
+      "everyBand": "Every band",
+      "tagsLabel": "Bands it changes"
+    },
+    "company": {
+      "company": "Set by the company",
+      "plan": "From the plan",
+      "note": "read-only in this view",
+      "editAsAdmin": "Edit as Administrator"
+    },
+    "buttons": {
+      "cancel": "Cancel",
+      "apply": "Apply",
+      "applyCount": {
+        "one": "Apply {count} change",
+        "other": "Apply {count} changes"
+      },
+      "fixErrors": {
+        "one": "Fix {count} error to apply",
+        "other": "Fix {count} errors to apply"
+      }
+    },
+    "discard": {
+      "title": "Discard your changes?",
+      "text": {
+        "one": "The draft has {count} change. Nothing on the screen has changed yet.",
+        "other": "The draft has {count} changes. Nothing on the screen has changed yet."
+      },
+      "keep": "Keep editing",
+      "discard": "Discard"
+    },
+    "applied": {
+      "lead": "Applied:",
+      "text": {
+        "one": "{count} change. The screen now shows the new scenario.",
+        "other": "{count} changes. The screen now shows the new scenario."
+      },
+      "undo": "Undo",
+      "editAgain": "Edit again",
+      "updated": "Updated",
+      "dismiss": "Close"
+    },
+    "vestingSummary": {
+      "cliff": "{cliffShares} vest on {cliffDate}, then {label} a {unit}. Fully vested {fullyVestedDate}.",
+      "periodic": "{label} vest each {unit} from {firstVest}. Fully vested {fullyVestedDate}.",
+      "allAtOnce": "All {options} vest on {fullyVestedDate}.",
+      "each": "{shares}",
+      "range": "{shares} or {held}"
+    },
+    "summaries": {
+      "separator": " · ",
+      "list": "{names} · {label}",
+      "plan": {
+        "noExercise": "No exercise planned",
+        "exercise": "{shares} on {exerciseDate}",
+        "sale": "{label} · sell {saleDate}",
+        "noSale": "{label} · no sale",
+        "sameDay": "{label} · same-day sale"
+      },
+      "tax": {
+        "withheld": "{supplementalRate} withheld",
+        "noWithholding": "No withholding",
+        "participant": "{label} · your bracket {bracket}",
+        "admin": "{label} · {corporateRate} corporate"
+      },
+      "fil": {
+        "windows": {
+          "on": "Windows on",
+          "off": "Windows off"
+        },
+        "noPlan": "no 10b5-1 plan",
+        "plan": "10b5-1 plan adopted {adoptionDate}",
+        "planNoDate": "10b5-1 plan, no date yet"
+      },
+      "acct": {
+        "graded": "graded",
+        "fairValue": "{fairValue} fair value"
+      },
+      "wi": {
+        "noEvents": "No events",
+        "events": {
+          "one": "{count} event",
+          "other": "{count} events"
+        },
+        "window": {
+          "days": "{n}-day window",
+          "months": "{n}-month window"
+        }
       }
     }
   },
