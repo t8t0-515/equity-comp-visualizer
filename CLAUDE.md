@@ -2,7 +2,7 @@
 
 Read this file at the start of every coding session. It is the contract for how the tool is built. When this brief, the design documents and your own judgment disagree, this brief wins. When it says nothing, stop and ask instead of guessing.
 
-Last updated Dec 9, 2026. Owner: Alex.
+Last updated Dec 10, 2026. Owner: Alex.
 
 ---
 
@@ -41,6 +41,7 @@ If two sources disagree on a figure, the conventions in section 7 decide. Sectio
 - What-if events: termination and change in control.
 - Conflict banners with one-click fixes, Undo, a shareable link, and Reset.
 - A Settings editor: one dialog that holds every setting in eight groups, opened from the grant strip. It edits a draft, previews the impact, and applies all changes as one Undo step (section 4).
+- A wiki (7.12): glossary terms in Details text open their entries, ten terms to start have full articles, and Form 4, Form 144 and the W-2 have sample exhibits filled from the scenario.
 
 **Show but don't build:**
 
@@ -66,7 +67,7 @@ If two sources disagree on a figure, the conventions in section 7 decide. Sectio
 **Constraints:**
 
 - No other dependency without asking first.
-- No network requests at runtime.
+- No network requests at runtime. Links out to official sources are allowed: the reader's click opens a new tab, and the app fetches nothing (7.12.5).
 - Scenario state lives in the URL only, not in cookies or localStorage. localStorage is allowed only for UI conveniences, such as a dismissed tip.
 - Desktop first, at 1,100px wide and up. At about 1,100px the vehicle tabs fold into a select, and the Settings editor goes full screen. The phone layout comes later.
 - Current Chrome, Edge, Safari and Firefox.
@@ -644,6 +645,43 @@ Everything else open is listed in `docs/open-questions.md`, each with the milest
    - **After Apply** a green note lists each setting old → new and the conflicts cleared, with Undo and Edit again, until the scenario next changes. An open band the change moved reads "Updated", and a closed lens's button gets a dot. A band moved when its impact card would show; the Events row moved when the exercise, the sale or an event changed.
    - **Where it opens.** Each part of the grant strip opens the editor at its setting, the What-if pill at the events, the administrator's accounting pill at the standard, "Edit scenario" at the grant date, and a banner's open button at its setting (section 4). The strip's red "needs a fix" pills still go to the side panel field, where the bad value is.
 
+### 7.12 The wiki (milestone 9, settled Dec 10, 2026)
+
+1. **What it is.** Three parts, built in this order:
+   - Glossary links: a term in Details text opens its glossary entry in Details (How It Works sheet 15).
+   - Articles: a longer page on a core set of terms, in a dialog.
+   - Form exhibits: Form 4, Form 144 and the W-2, filled with the scenario's own numbers.
+2. **Links are marked by hand.**
+   - In `content.json`, `[[Form 4]]` links to the glossary term of that name, and `[[Form 4|Form 4s]]` shows other words.
+   - Words are never matched automatically. The glossary's "Window" is the exercise window after leaving, not a trading window.
+   - Only a term's first mention in each topic or article is linked.
+   - Links go in Details text, glossary entries and articles. Chips, buttons, banners and field labels have none, since a link can't sit inside another control.
+   - `tests/content.test.js` checks that every link names a term that exists.
+3. **The glossary entry opens in Details.**
+   - It shows the term, its lens, the short definition, "Read the full article" when there is one, and a link back to the topic it was opened from.
+   - Opening it is a selection. It isn't an Undo step, isn't saved in the link (section 6), and doesn't move focus (7.8.6).
+   - In the Settings editor's search, each glossary match gets "Open in Details".
+4. **Articles open in a dialog** like the Settings editor's: full screen at about 1,100px, closed by Escape, with focus back on the link that opened it. It isn't saved in the link either. No wireframe sheet covers it yet.
+   - Each article has five parts: what it is, when it applies, in this scenario, what this tool simplifies, and sources.
+   - The text is neutral reference that names roles ("the insider files…"), like the glossary. "In this scenario" uses the view's voice (`meta.style`).
+   - Every number in "In this scenario" comes from the results, never typed. With an input error, a model error or Not modeled for that item, it shows no number (section 4).
+   - The first batch is ten articles: Form 4, Form 144, W-2 (on the term "W-2 Box 12 code V"), Section 16, Rule 144, 10b5-1 plan, Blackout, Spread, Fair value and ASC 718. Later batches add more.
+   - A term with no article shows no "Read the full article".
+   - The words live in a new `wiki` section of `content.json`.
+5. **Sources and accuracy.**
+   - An article may explain rules this brief doesn't hold, but every fact cites its primary source: the statute, the regulation, the SEC or IRS form and its instructions, or the standard's paragraph. An article never changes what the engine computes.
+   - Where the full rule and the engine's convention differ, "What this tool simplifies" says so and names the section 7 item. For example, 7.5.5 takes every 10-Q as filed 40 days after the quarter.
+   - Each source links to its official page, opening in a new tab. The app fetches nothing (section 3).
+   - ASC 718 and IFRS 2 aren't free to read, so they're cited by paragraph with no link, and articles on them rest on the rules doc.
+   - Each article shows the date its sources were last checked. Alex reviews every article before it merges.
+6. **Form exhibits** are HTML recreations of the parts the article explains, not images of the official form.
+   - Column titles and box numbers follow the official form's current edition, named with its date in the article's sources.
+   - Values come from the current scenario's results, so the exhibit changes with the scenario.
+   - The boxes the article explains are numbered, and each number has its words beside the form, so a screen reader reads them in order.
+   - Every exhibit says "Sample, not a filing" on its face. Names, addresses and identifiers read "Sample" and never look like a real person, company or ticker.
+   - Where the scenario has more than one form (three Form 4s by default), the reader picks which. Where it has none (no sale, or a sale under the Form 144 thresholds), the exhibit says why instead of showing an empty form.
+   - The W-2 shows only what the exercise adds to each box. The rest of the year's wages aren't modeled, and the exhibit says so.
+
 ---
 
 ## 8. Reference figures (seed for the answer key)
@@ -741,7 +779,9 @@ Each milestone ends with every test passing and a short note in `CHANGELOG.md`.
 6. **What-if lens,** with termination, change in control, the baseline ghost and admin tasks.
 7. **Settings editor.** The dialog, the eight groups, search and "Show only changed", the draft, the impact preview, Apply, Cancel and Undo, and links from each part of the grant strip. Done when the 15 editor wireframe screens match, and the draft tests pass.
 8. **Design pass.** Tokens, chip stacking (`lib/layout.js` so labels never collide), keyboard and screen-reader checks, and the 1,100px layout.
-9. **Ship.** README with assumptions and sources, an About page, GitHub Pages, and a short case study.
+9. **Wiki** (7.12). Glossary links in Details, the article dialog with its first ten articles, and the Form 4, Form 144 and W-2 exhibits.
+   - Done when every link names a term that exists, every article cites its sources and has Alex's review, and every exhibit value matches the answer key for its scenario.
+10. **Ship.** README with assumptions and sources, an About page, GitHub Pages, and a short case study.
 
 ---
 
@@ -752,6 +792,7 @@ Each milestone ends with every test passing and a short note in `CHANGELOG.md`.
 3. **Never invent a rule.**
    - Tax, securities and accounting logic must trace to this brief, the rules doc or the answer key.
    - If a rule you need isn't there, stop and ask. Don't fill the gap from memory.
+   - Wiki articles may explain rules beyond this brief, each from a cited primary source (7.12.5). They never change what the engine computes.
    - Every rule result carries a `cite`.
 4. **No hard-coded words.**
    - User-facing text goes in `content.json`, and new placeholders go in its `_placeholders` registry.
@@ -798,6 +839,11 @@ Practical know-how for any session, on Alex's laptop or in the cloud. These are 
 - `src/content/content.json` is written exactly as `JSON.stringify(content, null, 2) + '\n'`. A small Node script can parse it, add keys and write it back without reformatting anything else.
 - Every new `{placeholder}` name goes in `_placeholders.<format>.names` (money, money2, shares, date, percent, number, text…), or `tf()` throws.
 - `tf()` formats every value it's given and throws on null, so pass only the names the template uses. `tfUsing()` in `lib/text.js` picks them from a larger set of values.
+
+### Sourcing wiki articles
+
+- Articles are drafted from primary sources, not memory (7.12.5). A cloud session's environment must allow www.sec.gov, www.irs.gov and www.ecfr.gov, which are blocked by default.
+- The SEC asks automated clients for a descriptive User-Agent. Use a generic client name, and ask Alex before sending any contact details.
 
 ### Git
 
