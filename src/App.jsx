@@ -163,7 +163,8 @@ export default function App() {
   }, [actions]);
 
   // The banner's buttons (CLAUDE.md 7.11.2): a fix changes state in one Undo
-  // step and says what moved; open goes to the setting; dismiss hides a warning.
+  // step and says what moved; open opens the Settings editor at the setting,
+  // where the impact preview shows the effect; dismiss hides a warning.
   const [fixed, setFixed] = useState(null);
   useEffect(() => {
     if (!fixed) return undefined;
@@ -176,7 +177,7 @@ export default function App() {
       setFixed(fixedMessage(finding, button, compute(applyChanges(state, button.change)), view));
       actions.change(button.change);
     } else if (button.kind === 'open') {
-      goToField(button.field);
+      openEditor(button.field);
     } else if (button.kind === 'dismiss') {
       actions.change({ 'ui.dismissed': [...state.ui.dismissed, button.key] });
     }
