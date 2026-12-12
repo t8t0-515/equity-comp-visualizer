@@ -19,6 +19,8 @@ A browser tool that puts one NSO grant on one timeline. Four lenses open bands a
 
 When the scenario breaks a rule, such as a sale in a blackout or an exercise after the window closes, a banner names the conflict and offers a one-click fix, with Undo. Every figure names the rule behind it: click a chip and Details shows the math and the citation. The whole scenario lives in the link, so a shared URL opens the same screen.
 
+A built-in wiki links terms in Details to glossary entries. Ten core terms have full articles that cite primary sources and say plainly where the tool simplifies. Sample Form 4, Form 144 and W-2 forms fill in with the scenario's own numbers.
+
 It's a teaching tool, and it says so: it explains the rules and doesn't advise on anyone's situation.
 
 ## How I approached it

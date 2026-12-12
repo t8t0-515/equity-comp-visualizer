@@ -14,6 +14,7 @@ It's for Certified Equity Professional (CEP) candidates, stock plan administrato
 - **Two views, one set of numbers.** The Participant view speaks to the holder ("what you owe, and when"). The Administrator view speaks to the company ("what to withhold, deposit and report"). Switching views never changes a number.
 - **Conflicts with one-click fixes.** A sale in a blackout, an exercise after the post-termination window, a discounted option under Section 409A: each shows as a banner with a fix that changes the scenario, and Undo.
 - **Every result names its rule.** Click any chip, bar or marker and Details shows the math and the citation.
+- **A built-in wiki.** Terms in Details link to glossary entries. Ten core terms have full articles, each with a section on what the tool simplifies and links to primary sources, and sample Form 4, Form 144 and W-2 forms fill in with the scenario's own numbers.
 - **A Settings editor** holds every setting in eight groups, previews the impact of a change by lens before you apply it, and applies all changes as one Undo step.
 - **The scenario lives in the link.** Share copies a URL that opens the same screen for anyone. Nothing is stored on a server.
 
@@ -27,6 +28,7 @@ It's for Certified Equity Professional (CEP) candidates, stock plan administrato
 | Form 4, Rule 144 and Form 144, trading windows, 10b5-1 plans, pre-clearance, proxy rows | | | Filing anything with the SEC or IRS |
 | ASC 718 and IFRS 2, Black-Scholes, straight-line or graded, forfeitures as they occur or estimated, journal entries | | | Analytics |
 | Termination and change in control | | | |
+| A glossary, ten articles and sample Form 4, Form 144 and W-2 forms | | | |
 
 Sell-to-cover and net exercise can be picked, but show as Not modeled until their rules are settled.
 

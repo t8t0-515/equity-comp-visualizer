@@ -2,7 +2,7 @@
 
 ## Milestone 9: Ship (Dec 10, 2026)
 
-The README, an About page, a check of the deploy, a frozen share-link format, and a case study draft. No open question was settled. `npm test`: 962 passed.
+The README, an About page, a check of the deploy, a frozen share-link format, and a case study draft. No open question was settled. Merged with the wiki work on `main`; the README and About page list the wiki among what version 1 covers. `npm test`: 1,043 passed.
 
 - **Share links:** version 1 is fixed. The site was first published with Share on Dec 9, 2026 (70401d6), and the state's shape hasn't changed since. All 203 links that deploy could write (every setting at each option and limit, typed bad values, each view and lens set, a dismissal) still open with today's code. `tests/fixtures/share-links-v1.json` freezes the key tree and 11 links covering today's features (events, durations, IFRS 2, 10b5-1, a value that needs a fix); `tests/state/shareLinkV1.test.js` fails on a change to the shape until `STATE_VERSION` is bumped and a migration added. The brief's section 6 and the comments in `defaults.js` and `migrations.js` now say version 1 is fixed.
 - **About page** (`components/About/`): a dialog opened from "About this tool" in the footer. It holds what version 1 covers, what comes next and later (How It Works sheet 16), what the tool simplifies, where the rules come from, how it's built (walkthrough page 21) and what it will never do. The year and withholding rate it names come from the latest year file. Escape and Close return focus to the footer button. Full screen below 1,100px, like the editor. axe-core finds no violations at 1,100 and 1,440px.
