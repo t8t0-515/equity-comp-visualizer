@@ -66,6 +66,9 @@ export function tf(key, rawValues = {}, view = 'participant') {
   return t(key, formatValues(rawValues), view);
 }
 
+// True when a node, or any voice of it, has plural forms.
+const hasPlural = (node) => isPlural(node) || (isVoice(node) && (isPlural(node.participant) || isPlural(node.admin)));
+
 /** The placeholder names a content node uses, in any voice or plural form. */
 export const placeholdersIn = (node) => [...new Set([...JSON.stringify(node ?? '').matchAll(/\{(\w+)\}/g)].map(([, name]) => name))];
 
@@ -74,7 +77,10 @@ export const placeholdersIn = (node) => [...new Set([...JSON.stringify(node ?? '
  * the text at key uses. A value the text needs and the map lacks still fails.
  */
 export function tfUsing(key, rawValues = {}, view = 'participant') {
-  const used = placeholdersIn(lookup(key)).filter((name) => rawValues[name] !== undefined && rawValues[name] !== null);
+  const node = lookup(key);
+  // A plural picks its form from count, even when its words don't show it.
+  const names = hasPlural(node) ? [...new Set([...placeholdersIn(node), 'count'])] : placeholdersIn(node);
+  const used = names.filter((name) => rawValues[name] !== undefined && rawValues[name] !== null);
   return tf(key, Object.fromEntries(used.map((name) => [name, rawValues[name]])), view);
 }
 

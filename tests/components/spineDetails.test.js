@@ -3,11 +3,15 @@
 // its date. Selecting one doesn't move focus.
 
 import { describe, expect, it } from 'vitest';
-import { detailsFor, spineSelection } from '../../src/components/DetailsPanel/details.js';
+import { detailsFor as linkedDetailsFor, spineSelection } from '../../src/components/DetailsPanel/details.js';
 import { compute } from '../../src/engine/compute.js';
 import { applyChanges } from '../../src/state/changes.js';
 import { defaults } from '../../src/state/defaults.js';
 import { select } from '../../src/state/ui.js';
+import { readable } from './readable.js';
+
+// Wording checks read the text without its glossary link markup.
+const detailsFor = (...args) => readable(linkedDetailsFor(...args));
 
 const details = (id, lenses = ['tax'], view = 'participant', changes = {}) => {
   const state = applyChanges(defaults, changes);

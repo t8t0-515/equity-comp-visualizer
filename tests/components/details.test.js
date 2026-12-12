@@ -2,10 +2,14 @@
 // with the section 8 figures.
 
 import { describe, expect, it } from 'vitest';
-import { detailsFor, parseSelection, suggestionsFor } from '../../src/components/DetailsPanel/details.js';
+import { detailsFor as linkedDetailsFor, parseSelection, suggestionsFor } from '../../src/components/DetailsPanel/details.js';
 import { compute } from '../../src/engine/compute.js';
 import { applyChanges } from '../../src/state/changes.js';
 import { defaults } from '../../src/state/defaults.js';
+import { readable } from './readable.js';
+
+// Wording checks read the text without its glossary link markup.
+const detailsFor = (...args) => readable(linkedDetailsFor(...args));
 
 const open = (selection, changes = {}, view = 'participant', lenses = ['tax']) => {
   const state = applyChanges(defaults, changes);

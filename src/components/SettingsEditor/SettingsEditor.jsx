@@ -19,6 +19,7 @@ import { displayValue, fieldErrors } from '../SettingsPanel/fieldText.js';
 import { changeCount, draftChanges, editDraft, isDirty } from './draft.js';
 import { draftErrors, groupBlocks, groupHeading, groupList, highlight, searchSettings, vestingSummary } from './editorModel.js';
 import { fieldNotes, impact } from './impact.js';
+import { LinkedText } from '../DetailsPanel/LinkedText.jsx';
 
 /** How long the draft waits after the last edit before it reruns (CLAUDE.md section 4). */
 export const RECOMPUTE_MS = 150;
@@ -299,7 +300,7 @@ function ImpactCard({ card, view }) {
  * state: the live state. base: the { state, results } on screen, which the
  * preview compares with. start: { group, field } to open at.
  */
-export function SettingsEditor({ view, state, base, start, onApply, onClose, onSetView }) {
+export function SettingsEditor({ view, state, base, start, onApply, onClose, onSetView, onOpenTerm = () => {} }) {
   const { t, tf } = forView(view);
   const dialogRef = useRef(null);
   const [draft, setDraft] = useState(state);
@@ -310,6 +311,8 @@ export function SettingsEditor({ view, state, base, start, onApply, onClose, onS
   const [moreOpen, setMoreOpen] = useState(true);
   const [detailsShown, setDetailsShown] = useState(true);
   const [confirming, setConfirming] = useState(false);
+  // A glossary term waiting to open in Details once the draft is discarded.
+  const [pendingTerm, setPendingTerm] = useState(null);
   const [focusPath, setFocusPath] = useState(start.field);
 
   // The draft follows the screen's view: "Edit as Administrator" keeps every edit.
@@ -361,6 +364,14 @@ export function SettingsEditor({ view, state, base, start, onApply, onClose, onS
   const cancel = () => {
     if (isDirty(state, current) && !confirming) setConfirming(true);
     else onClose();
+  };
+  // "Open in Details" closes the editor like Cancel, asking first if the
+  // draft changed (CLAUDE.md 7.12.3).
+  const openTerm = (term) => {
+    if (isDirty(state, current)) {
+      setPendingTerm(term);
+      setConfirming(true);
+    } else onOpenTerm(term);
   };
   const goToGroup = (id, path = null) => {
     setQuery('');
@@ -496,7 +507,10 @@ export function SettingsEditor({ view, state, base, start, onApply, onClose, onS
               {search.glossary.map((term) => (
                 <p key={term.term} className="glossary-row">
                   <strong>{t('editor.search.glossary')} · </strong>
-                  <mark>{term.term}</mark>: {term.text}
+                  <mark>{term.term}</mark>: <LinkedText text={term.text} />{' '}
+                  <button type="button" className="link-button" onClick={() => openTerm(term.term)}>
+                    {t('editor.search.openInDetails')}
+                  </button>
                 </p>
               ))}
             </>
@@ -535,10 +549,18 @@ export function SettingsEditor({ view, state, base, start, onApply, onClose, onS
           <h3 id="editor-confirm-title">{t('editor.discard.title')}</h3>
           <p id="editor-confirm-text">{tf('editor.discard.text', { count: changes })}</p>
           <div className="editor-actions">
-            <button type="button" className="button" autoFocus onClick={() => setConfirming(false)}>
+            <button
+              type="button"
+              className="button"
+              autoFocus
+              onClick={() => {
+                setConfirming(false);
+                setPendingTerm(null);
+              }}
+            >
               {t('editor.discard.keep')}
             </button>
-            <button type="button" className="button primary" onClick={onClose}>
+            <button type="button" className="button primary" onClick={() => (pendingTerm ? onOpenTerm(pendingTerm) : onClose())}>
               {t('editor.discard.discard')}
             </button>
           </div>

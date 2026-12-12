@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fill, forView, hasKey, lookup, t, tf } from '../../src/lib/text.js';
+import { fill, forView, hasKey, lookup, t, tf, tfUsing } from '../../src/lib/text.js';
 
 describe('t', () => {
   it('looks up a plain string', () => {
@@ -53,6 +53,12 @@ describe('helpers', () => {
     expect(hasKey('app.title')).toBe(true);
     expect(hasKey('app.nope')).toBe(false);
     expect(lookup('app.views.admin')).toBe('Administrator');
+  });
+
+  it('tfUsing passes count to a plural whose words don\'t show it', () => {
+    const key = 'wiki.articles.Section 16.scenario.companyFiles';
+    expect(tfUsing(key, { count: 1, lastDay: '2027-10-01' }, 'admin')).toBe('The company prepares and files it for the insider.');
+    expect(tfUsing(key, { count: 3 }, 'admin')).toBe('The company prepares and files them for the insider.');
   });
 
   it('fills any template', () => {

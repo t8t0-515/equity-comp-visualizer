@@ -6,6 +6,7 @@ import {
   filingItems,
   grantTimingCheck,
   makeAffiliateOn,
+  blackoutsEnd,
   makeBlackoutAppliesOn,
   makeInsiderOn,
   proxyRows,
@@ -100,6 +101,12 @@ describe('blackouts after leaving (CLAUDE.md 7.5.3)', () => {
     expect(applies('2028-06-20')).toBe(false);
     const notInBlackout = makeBlackoutAppliesOn({ section16: true, lastDay: '2027-10-01', windows });
     expect(notInBlackout('2027-12-20')).toBe(false);
+  });
+  it('end on the last day, or at the end of the blackout under way on it', () => {
+    expect(blackoutsEnd({ lastDay: '2028-03-20', windows })).toBe('2028-04-25');
+    expect(blackoutsEnd({ lastDay: '2027-10-01', windows })).toBe('2027-10-25');
+    expect(blackoutsEnd({ lastDay: '2027-11-01', windows })).toBe('2027-11-01');
+    expect(blackoutsEnd({ lastDay: null, windows })).toBeNull();
   });
 });
 
