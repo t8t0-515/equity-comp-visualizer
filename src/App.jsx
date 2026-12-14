@@ -29,6 +29,7 @@ import { ADD_EVENT } from './components/SettingsPanel/EventCards.jsx';
 import { SettingsEditor } from './components/SettingsEditor/SettingsEditor.jsx';
 import { AppliedNote } from './components/SettingsEditor/AppliedNote.jsx';
 import { appliedNote } from './components/SettingsEditor/impact.js';
+import { About } from './components/About/About.jsx';
 import { ArticleDialog } from './components/Wiki/ArticleDialog.jsx';
 import { articleFor, hasArticle } from './components/Wiki/article.js';
 
@@ -92,6 +93,9 @@ export default function App() {
   const reader = useRef(null);
   // The green note after Apply, and the bands the change moved (screen 4).
   const [applied, setApplied] = useState(null);
+  // The About page is a dialog; focus goes back to its footer button on close.
+  const [aboutOpen, setAboutOpen] = useState(false);
+  const aboutButton = useRef(null);
   const opener = useRef(null);
   const view = state.ui.view;
   const { t } = forView(view);
@@ -350,7 +354,19 @@ export default function App() {
       </div>
       <footer className="footer">
         <p>{t('app.disclaimer')}</p>
+        <button type="button" ref={aboutButton} className="link-button" onClick={() => setAboutOpen(true)}>
+          {t('app.about.open')}
+        </button>
       </footer>
+      {aboutOpen && (
+        <About
+          view={view}
+          onClose={() => {
+            setAboutOpen(false);
+            setTimeout(() => aboutButton.current?.focus(), 0);
+          }}
+        />
+      )}
       {reading && (
         <ArticleDialog
           view={view}

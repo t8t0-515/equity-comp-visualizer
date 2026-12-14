@@ -1,5 +1,19 @@
 # Changelog
 
+## Milestone 10: Ship (Dec 10, 2026)
+
+The README, an About page, a check of the deploy, a frozen share-link format, and a case study draft. No open question was settled. Merged with the wiki work on `main`; the README and About page list the wiki among what version 1 covers. `npm test`: 1,043 passed.
+
+- **Share links:** version 1 is fixed. The site was first published with Share on Dec 9, 2026 (70401d6), and the state's shape hasn't changed since. All 203 links that deploy could write (every setting at each option and limit, typed bad values, each view and lens set, a dismissal) still open with today's code. `tests/fixtures/share-links-v1.json` freezes the key tree and 11 links covering today's features (events, durations, IFRS 2, 10b5-1, a value that needs a fix); `tests/state/shareLinkV1.test.js` fails on a change to the shape until `STATE_VERSION` is bumped and a migration added. The brief's section 6 and the comments in `defaults.js` and `migrations.js` now say version 1 is fixed.
+- **About page** (`components/About/`): a dialog opened from "About this tool" in the footer. It holds what version 1 covers, what comes next and later (How It Works sheet 16), what the tool simplifies, where the rules come from, how it's built (walkthrough page 21) and what it will never do. The year and withholding rate it names come from the latest year file. Escape and Close return focus to the footer button. Full screen below 1,100px, like the editor. axe-core finds no violations at 1,100 and 1,440px.
+- **README:** what the tool does, the scope of version 1, the assumptions from the brief's section 7, the sources, the design documents, how it's built, share links, and how to run and test it.
+- **Deploy:** the last push to `main` (b3e0bb0) passed test and build, and `deploy-pages` reported success for https://t8t0-515.github.io/equity-comp-visualizer/. The live site couldn't be loaded from the build container, whose network doesn't allow github.io, so the production build was checked served under `/equity-comp-visualizer/`, as Pages serves it: it loads with no console errors and no outside requests, and every frozen link opens with no notice.
+- **Case study:** `docs/case-study.md`, a draft for Alex to edit, with bracketed notes where only Alex can supply the facts.
+
+### Differences from the wireframes
+
+- **No wireframe draws the About page.** Sheet 16 names it ("Said plainly on the About page"); its sections follow sheet 16's columns and page 21's boxes. Sell-to-cover and net exercise appear under "What it simplifies" as Not modeled, not under "Next", since open question 11 is still open.
+
 ## Milestone 9: articles reviewed (Dec 10, 2026)
 
 Alex reviewed the ten articles on Dec 10, 2026 and approved them as written (CLAUDE.md 7.12.5). The Form 4 and Form 144 articles were checked in a browser at 1,280 and 1,100px by keyboard: each opens from its link in the Section 16 and Rule 144 articles, with "Back to" and focus on the title; Escape closes it. No sideways scrolling, no console errors or warnings.

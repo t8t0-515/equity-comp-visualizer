@@ -113,7 +113,7 @@ describe('links this version can\'t read', () => {
 });
 
 describe('migrations', () => {
-  it('has no steps before the first deploy', () => {
+  it('has no steps while version 1 is current', () => {
     expect(migrate(defaults)).toEqual({ status: 'ok', state: defaults });
   });
 

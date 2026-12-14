@@ -209,12 +209,12 @@ equity-comp-visualizer/
 │   ├── content/     content.json
 │   ├── components/  Header/ SettingsPanel/ GrantStrip/ LensBar/ ConflictBanner/
 │   │                Timeline/ DetailsPanel/ panels/participant/ panels/admin/
-│   │                SettingsEditor/
+│   │                SettingsEditor/ About/
 │   └── styles/      tokens.css · app.css
 └── tests/
     ├── engine/ · rules/ · fields/ · state/ · lib/ · components/
     ├── answer-key.test.js · content.test.js · invariants.test.js
-    └── fixtures/      answer-key.json · dependency-matrix.json
+    └── fixtures/      answer-key.json · dependency-matrix.json · share-links-v1.json
 ```
 
 This differs from the How It's Built doc in five places:
@@ -234,6 +234,7 @@ This differs from the How It's Built doc in five places:
   - The Settings editor's pure models beside its components: `SettingsEditor/draft.js` (the draft, its changes and the change counts), `SettingsEditor/impact.js` (the impact preview, the notes under fields and the note after Apply) and `SettingsEditor/editorModel.js` (the groups, their rows, read-only blocks, search and "Show only changed"). `SettingsEditor/SettingsEditor.jsx` is the dialog, and `SettingsEditor/AppliedNote.jsx` the note after Apply. `tests/fields/editor.test.jsx` holds section 4's editor tests.
   - `Timeline/measure.js` (text widths for the timeline's layout, measured with a canvas), with the pure placement in `lib/layout.js`.
   - `tools/pdfpage.cjs`, which extracts a wireframe page as an image (section 11). Nothing in `src/` or `tests/` imports it.
+  - `About/About.jsx` (milestone 10): the About page, a dialog opened from the footer, following How It Works sheet 16 and walkthrough page 21. No wireframe draws it.
   - The wiki's articles (7.12.4): `Wiki/article.js` (each article's parts and its "In this scenario" paragraphs from the results) and `Wiki/ArticleDialog.jsx`, tested in `tests/components/wikiArticles.test.jsx`.
   - The wiki's form exhibits (7.12.6): `Wiki/exhibits.js` (each exhibit's boxes, values and words from the results), `Wiki/values.js` (the exercise values articles and exhibits share) and `Wiki/W2Exhibit.jsx`, tested in `tests/components/wikiExhibits.test.jsx`.
   - The wiki's glossary links (7.12): `lib/links.js` (reading `[[Term]]` markup) and `DetailsPanel/LinkedText.jsx` (drawing it as links). `tests/components/glossaryDetails.test.jsx` tests the entries, and `tests/components/readable.js` lets wording tests read Details text without its markup.
@@ -315,7 +316,8 @@ export const defaults = {
 - A link with an older `version` runs through `migrations.js`.
 - An unknown version resets to the defaults with a notice.
 - Any change to the shape of state bumps `STATE_VERSION` and adds a migration.
-- Version 1 is fixed at the first deploy, not before. No share link exists until the site is published, so changes to the shape before then edit version 1 directly, with no migration. `plan.sale.allExercised` and `ui.dismissed` were added this way.
+- Version 1 was fixed at the first deploy with Share, Dec 9, 2026 (70401d6). Before then, changes to the shape edited version 1 directly; `plan.sale.allExercised` and `ui.dismissed` were added this way. The shape didn't change after that deploy, and every link it could write still opens (checked in milestone 10).
+- `tests/fixtures/share-links-v1.json` freezes version 1: the state's key tree and a set of links. `tests/state/shareLinkV1.test.js` fails on a change to the shape until `STATE_VERSION` is bumped and a migration added, and the frozen links must still open after it. Never edit the fixture's entries.
 
 ---
 

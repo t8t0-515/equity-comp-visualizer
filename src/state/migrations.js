@@ -1,7 +1,8 @@
 // Old share links (CLAUDE.md section 6). STEPS[n] turns a version-n state into
-// a version n + 1 state. Version 1 is fixed at the first deploy, not before,
-// so there are no steps yet: until then a change to the shape edits version 1
-// directly.
+// a version n + 1 state. Version 1 was fixed at the first deploy (Dec 9, 2026)
+// and is still current, so there are no steps yet. From now on a change to the
+// shape bumps STATE_VERSION and adds a step here; tests/fixtures/
+// share-links-v1.json holds version 1 links that must keep opening.
 
 import { STATE_VERSION } from './defaults.js';
 

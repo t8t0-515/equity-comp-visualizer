@@ -344,6 +344,10 @@ button {
 }
 
 .footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
   padding: 0 32px 32px;
   color: var(--ink-600);
   font-size: 12px;
@@ -351,6 +355,117 @@ button {
 
 .footer p {
   margin: 0;
+}
+
+/* The About page (How It Works sheet 16, walkthrough page 21). */
+.about-dialog {
+  width: min(860px, calc(100vw - 48px));
+  max-width: none;
+  max-height: calc(100vh - 48px);
+  padding: 0;
+  border: 1px solid var(--ink-300);
+  border-radius: var(--radius-lg);
+  background: var(--white);
+  color: var(--ink-900);
+  box-shadow: var(--shadow-dialog);
+}
+
+.about-dialog::backdrop {
+  background: var(--backdrop);
+}
+
+.about-head {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--ink-200);
+  background: var(--white);
+}
+
+.about-head h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.about-body {
+  padding: 8px 24px 24px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.about-body h3 {
+  margin: 20px 0 6px;
+  font-size: 15px;
+}
+
+.about-body ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.about-body li + li {
+  margin-top: 2px;
+}
+
+.about-scope {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.about-column {
+  padding: 12px 14px;
+  border: 1px solid var(--ink-200);
+  border-radius: var(--radius);
+  background: var(--ink-100);
+}
+
+.about-column h4 {
+  margin: 0;
+  font-size: 13px;
+}
+
+.about-note {
+  margin: 0 0 6px;
+  color: var(--ink-600);
+  font-size: 12px;
+}
+
+.about-sources {
+  margin: 0;
+}
+
+.about-sources div {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 12px;
+  padding: 4px 0;
+}
+
+.about-sources dt {
+  font-weight: 600;
+}
+
+.about-sources dd {
+  margin: 0;
+}
+
+.about-disclaimer {
+  margin-top: 20px;
+  color: var(--ink-600);
+}
+
+@media (max-width: 1100px) {
+  .about-dialog {
+    width: 100vw;
+    max-height: 100vh;
+    height: 100vh;
+    border-radius: 0;
+  }
 }
 
 /* The lens's own panel joins Details on the left as each lens is built. */
