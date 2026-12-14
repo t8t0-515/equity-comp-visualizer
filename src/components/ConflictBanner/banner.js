@@ -120,10 +120,14 @@ export function fixedMessage(finding, button, after, view = 'participant') {
   const { t, tf } = forView(view);
   const change = button.change;
   let text;
-  if ('plan.sale.date' in change) {
+  const saleDate = change['plan.sale.date']
+    // A same-day sale moves with its exercise (CLAUDE.md 7.11.1).
+    ?? (finding.fix?.label === 'moveSale' ? change['plan.exercise.date'] : undefined);
+  if (saleDate) {
+    const sameDay = !('plan.sale.date' in change);
     const form144 = after.status === 'ok' && after.filings.items.some((i) => i.id === 'form144');
     const key = finding.id === 'coolingOff' ? 'coolingOffSaleMoved' : form144 ? 'saleMoved' : 'saleMovedNoForm144';
-    text = tf(`banner.fixed.${key}`, { newDate: change['plan.sale.date'] });
+    text = tf(`banner.fixed.${sameDay ? `${key}SameDay` : key}`, { newDate: saleDate });
   } else if ('plan.exercise.date' in change && 'plan.exercise.enabled' in change) {
     text = tf('banner.fixed.exercisePlanned', { shares: change['plan.exercise.shares'], newDate: change['plan.exercise.date'] });
   } else if ('plan.exercise.date' in change) {

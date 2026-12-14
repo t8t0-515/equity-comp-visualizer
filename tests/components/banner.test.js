@@ -70,6 +70,35 @@ describe('the blackout conflict (sheet 21, CLAUDE.md section 8)', () => {
     expect(fixed.text).toContain('Apr 26, 2029');
   });
 
+  it('moves a same-day sale by moving its exercise, since the sale follows it (7.11.1)', () => {
+    const state = applyChanges(defaults, { 'plan.exercise.method': 'sameDaySale', 'plan.exercise.date': '2028-03-20' });
+    const [finding] = bannerFindings(compute(state));
+    expect(finding.id).toBe('saleInBlackout');
+    const fix = bannerMessage(finding, state).buttons[0];
+    expect(fix.change).toEqual({ 'plan.exercise.date': '2028-04-26' });
+    const after = compute(applyChanges(state, fix.change));
+    expect(bannerFindings(after)).toEqual([]);
+    expect(after.tx.sale.date).toBe('2028-04-26');
+    expect(fixedMessage(finding, fix, after, 'participant').text).toBe(
+      'exercise and same-day sale moved to Apr 26, 2028. The blackout conflict is cleared, and the Form 4 due date moved with it.',
+    );
+  });
+
+  it('moves a same-day sale out of cooling-off the same way', () => {
+    const state = applyChanges(defaults, {
+      'plan.exercise.method': 'sameDaySale',
+      'plan.exercise.date': '2028-02-22',
+      'settings.filings.tenb51.enabled': true,
+      'settings.filings.tenb51.adoptionDate': '2028-01-10',
+    });
+    const finding = compute(state).findings.find((f) => f.id === 'coolingOff');
+    const fix = bannerMessage(finding, state).buttons[0];
+    expect(fix.change).toEqual({ 'plan.exercise.date': finding.values.firstSaleDate });
+    const after = compute(applyChanges(state, fix.change));
+    expect(after.findings.filter((f) => f.level === 'conflict')).toEqual([]);
+    expect(fixedMessage(finding, fix, after, 'participant').text).toMatch(/^exercise and same-day sale moved to .*cooling-off conflict is cleared/);
+  });
+
   it('is one Undo step, and Undo restores the state before the fix exactly', () => {
     const fix = bannerMessage(bannerFindings(compute(defaults))[0], defaults).buttons[0];
     const store = run(createStore(defaults), { type: 'change', changes: fix.change });

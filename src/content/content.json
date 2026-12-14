@@ -1824,7 +1824,10 @@
       "coolingOffSaleMoved": "sale moved to {newDate}. The cooling-off conflict is cleared, and the filings moved with it.",
       "exerciseShares": "exercise set to {shares} options. The plan conflict is cleared, and tax and the sale now use {shares} shares.",
       "exercisePlanned": "exercise of {shares} options planned for {newDate}, the day the window closes.",
-      "windowLonger": "window set to {months} months, so it closes {windowClose}. The plan conflict is cleared."
+      "windowLonger": "window set to {months} months, so it closes {windowClose}. The plan conflict is cleared.",
+      "saleMovedSameDay": "exercise and same-day sale moved to {newDate}. The blackout conflict is cleared, and Form 144 and the Form 4 due date moved with it.",
+      "saleMovedNoForm144SameDay": "exercise and same-day sale moved to {newDate}. The blackout conflict is cleared, and the Form 4 due date moved with it.",
+      "coolingOffSaleMovedSameDay": "exercise and same-day sale moved to {newDate}. The cooling-off conflict is cleared, and the filings moved with it."
     },
     "holderPossessive": {
       "officer": "the officer's",

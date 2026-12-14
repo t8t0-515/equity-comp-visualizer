@@ -35,6 +35,12 @@ function lapseFix(r, ex, w) {
   return null;
 }
 
+// Moving the sale (CLAUDE.md 7.5.7). A same-day sale is on the exercise date
+// (7.11.1), so moving it moves the exercise; the sale's own date isn't used.
+function moveSaleTo(r, date) {
+  return r.tx.sameDaySale ? { 'plan.exercise.date': date } : { 'plan.sale.date': date };
+}
+
 export const conflictRules = [
   {
     id: 'saleInBlackout',
@@ -50,7 +56,7 @@ export const conflictRules = [
         items: ['sale'],
         values: { saleDate: sale.date, blackoutStart: w.start, blackoutEnd: w.end, reopen: w.reopens },
         cite: 'Company insider trading policy',
-        fix: { label: 'moveSale', change: { 'plan.sale.date': w.reopens } },
+        fix: { label: 'moveSale', change: moveSaleTo(r, w.reopens) },
       };
     },
   },
@@ -65,7 +71,7 @@ export const conflictRules = [
         items: ['sale', 'tenb51'],
         values: { adoptionDate: c.adoptionDate, coolingOffEnds: c.through, saleDate: sale.date, report: c.report.kind, firstSaleDate: c.firstSaleDate },
         cite: c.cite,
-        fix: { label: 'moveSale', change: { 'plan.sale.date': c.firstSaleDate } },
+        fix: { label: 'moveSale', change: moveSaleTo(r, c.firstSaleDate) },
       };
     },
   },

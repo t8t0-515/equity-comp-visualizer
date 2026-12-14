@@ -1,5 +1,9 @@
 # Changelog
 
+## Fix: moving a same-day sale (Dec 14, 2026)
+
+With a same-day sale in a blackout or a 10b5-1 cooling-off, "Move sale to…" and the admin's "Suggest…" wrote the sale's own date, which a same-day sale doesn't use (CLAUDE.md 7.11.1), so the conflict stayed after the fix. The fix now moves the exercise date, which the sale follows, and the "Fixed" banner says the exercise moved too ("exercise and same-day sale moved to Apr 26, 2028…"). One Undo step, as before. A sale on its own date is unchanged. Tests: `tests/components/banner.test.js`, a blackout and a cooling-off case.
+
 ## Milestone 10: Ship (Dec 10, 2026)
 
 The README, an About page, a check of the deploy, a frozen share-link format, and a case study draft. No open question was settled. Merged with the wiki work on `main`; the README and About page list the wiki among what version 1 covers. `npm test`: 1,043 passed.
