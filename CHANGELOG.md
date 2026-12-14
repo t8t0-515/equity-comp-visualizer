@@ -1,6 +1,6 @@
 # Changelog
 
-## Milestone 9: Ship (Dec 10, 2026)
+## Milestone 10: Ship (Dec 10, 2026)
 
 The README, an About page, a check of the deploy, a frozen share-link format, and a case study draft. No open question was settled. Merged with the wiki work on `main`; the README and About page list the wiki among what version 1 covers. `npm test`: 1,043 passed.
 
