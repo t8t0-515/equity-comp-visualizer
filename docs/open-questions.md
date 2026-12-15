@@ -8,6 +8,7 @@ These questions came from comparing CLAUDE.md with the docs. Each one is settled
     - Do the shares cover the price, the tax or both?
     - Are shares rounded up to whole shares?
     - Where does leftover cash go?
+    - *Proposal drafted Dec 14, 2026, not settled:* `docs/proposals/q11-sell-to-cover-and-net-exercise.md` works through the options with the default figures and recommends price and tax, rounded up, leftover paid to the participant.
 
 ## Raised in milestone 1 (vesting)
 
@@ -38,6 +39,10 @@ These questions came from comparing CLAUDE.md with the docs. Each one is settled
 ## Raised in milestone 9 (wiki)
 
 57. **Source for a non-employee's spread on Form 1099-NEC** (CLAUDE.md 7.4.1). The 1099-NEC instructions name directors' fees and other remuneration; no IRS text in hand names an option spread. The Spread and W-2 articles state it as the tool's own treatment. Is there a source to cite? *Deferred Dec 10, 2026: the treatment stands, and the articles keep stating it as the tool's own until a source is found. It doesn't block milestone 9.*
+
+## RSUs (a later vehicle)
+
+58. **An RSU brief.** RSUs are "Later" in CLAUDE.md section 2. A draft brief with twelve judgment calls, a version 2 state shape, the vehicle split and seed figures is in `docs/proposals/rsu-brief.md`, for review. It depends on question 11.
 
 ## Settled
 
